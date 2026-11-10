@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { CATEGORY_LABELS_TH, categoryCounts } from '../../data/awsServices'
+import { useCourse } from '../../courses/CourseContext'
+import { CATEGORY_LABELS_TH } from '../../data/awsServices'
 import { useBonusRound } from '../../hooks/useBonusRound'
 import { formatSeconds, poolForMode, useMatchGame } from '../../hooks/useMatchGame'
 import { isFrameworkMode } from '../../data/frameworkMatch'
 import { useProgress } from '../../hooks/useProgress'
 import type { MatchItem, CategoryFilterValue } from '../../types'
-import { CATEGORIES, MATCH_MODES, MATCH_PAIR_COUNT } from '../../types'
+import { MATCH_PAIR_COUNT } from '../../types'
 import { matchPool, remainingInCycle } from '../../utils/matchPicker'
 import { ANONYMOUS_NAME, MAX_PLAYER_NAME_LENGTH } from '../../utils/storage'
 import { Timer } from '../ui/Timer'
@@ -21,6 +22,8 @@ interface MatchGameProps {
 
 /** Mode picker, playable board, and end-of-game summary. */
 export function MatchGame({ services, onBackHome }: MatchGameProps) {
+  const { categories, categoryCounts, matchModes } = useCourse()
+  const hasFrameworkModes = matchModes.some(isFrameworkMode)
   const {
     progress,
     bestTimeFor,
@@ -96,7 +99,8 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
           <h2 className="text-lg font-bold text-slate-900">2. เลือกหมวด (ไม่บังคับ)</h2>
           <p className="mt-1 text-sm text-slate-500">
             ถ้าหมวดที่เลือกมีไม่ถึง {MATCH_PAIR_COUNT} บริการ ระบบจะสุ่มจากทุกหมวดให้แทน
-            (ใช้กับโหมดความหมายและจำไปสอบ ส่วนโหมด CAF และ Well-Architected ใช้กองคำของตัวเอง)
+            {hasFrameworkModes &&
+              ' (ใช้กับโหมดความหมายและจำไปสอบ ส่วนโหมด CAF และ Well-Architected ใช้กองคำของตัวเอง)'}
           </p>
 
           <label className="mt-4 block">
@@ -108,7 +112,7 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 sm:max-w-sm"
             >
               <option value="all">ทุกหมวด ({categoryCounts.all} บริการ)</option>
-              {CATEGORIES.map((item) => (
+              {categories.map((item) => (
                 <option key={item} value={item}>
                   {CATEGORY_LABELS_TH[item]} — {item} ({categoryCounts[item]} บริการ)
                 </option>
@@ -129,7 +133,7 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
           </p>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {MATCH_MODES.map((mode) => {
+            {matchModes.map((mode) => {
               const meta = MODE_META[mode]
               const best = bestTimeFor(mode)
               const bestAttempts = bestScoreFor(mode)

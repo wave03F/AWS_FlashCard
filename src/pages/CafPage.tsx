@@ -243,19 +243,19 @@ export function CafPage() {
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
-            to="/custom-match"
+            to="/clf/custom-match"
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
             เกมจับคู่แบบกำหนดเอง
           </Link>
           <Link
-            to="/well-architected"
+            to="/clf/well-architected"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-purple-700 ring-1 ring-purple-200 transition-colors hover:bg-purple-50"
           >
             Well-Architected
           </Link>
           <Link
-            to="/quiz"
+            to="/clf/quiz"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
             ไปทำควิซ

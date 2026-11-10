@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { categoryCounts } from '../../data/awsServices'
+import { useCourse } from '../../courses/CourseContext'
 import { useFlashCards } from '../../hooks/useFlashCards'
 import type { AWSService, DeckMode } from '../../types'
 import { ProgressBar } from '../ui/ProgressBar'
@@ -15,6 +15,7 @@ interface FlashCardDeckProps {
 
 /** Owns the deck state, keyboard shortcuts, and every control around the card. */
 export function FlashCardDeck({ services, mode, onModeChange }: FlashCardDeckProps) {
+  const { categoryCounts } = useCourse()
   const {
     deck,
     current,

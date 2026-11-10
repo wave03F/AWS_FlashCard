@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FlashCardDeck } from '../components/flashcard/FlashCardDeck'
-import { awsServices } from '../data/awsServices'
+import { useCourse } from '../courses/CourseContext'
 import type { DeckMode } from '../types'
 
 /** Flash Card screen. The `?mode=review` query param starts in review mode. */
 export function FlashCardPage() {
+  const { services } = useCourse()
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<DeckMode>(
     searchParams.get('mode') === 'review' ? 'review' : 'all',
@@ -31,7 +32,7 @@ export function FlashCardPage() {
         </p>
       </div>
 
-      <FlashCardDeck services={awsServices} mode={mode} onModeChange={handleModeChange} />
+      <FlashCardDeck services={services} mode={mode} onModeChange={handleModeChange} />
     </div>
   )
 }

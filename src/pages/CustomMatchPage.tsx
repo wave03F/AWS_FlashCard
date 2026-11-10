@@ -297,19 +297,19 @@ export function CustomMatchPage() {
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
-            to="/well-architected"
+            to="/clf/well-architected"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-purple-700 ring-1 ring-purple-200 transition-colors hover:bg-purple-50"
           >
             Well-Architected
           </Link>
           <Link
-            to="/caf"
+            to="/clf/caf"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-50"
           >
             Cloud Adoption Framework
           </Link>
           <Link
-            to="/match"
+            to="/clf/match"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
           >
             เกมจับคู่แบบเก็บสถิติ

@@ -117,7 +117,7 @@ export function QuizQuestionCard({
           {question.relatedServices !== undefined && question.relatedServices.length > 0 && (
             <p className="text-xs text-slate-500">
               อ่านเพิ่มเกี่ยวกับบริการที่เกี่ยวข้องได้ในแท็บ{' '}
-              <Link to="/learn" className="font-semibold text-indigo-600 underline">
+              <Link to="/clf/learn" className="font-semibold text-indigo-600 underline">
                 เรียนรู้
               </Link>
             </p>

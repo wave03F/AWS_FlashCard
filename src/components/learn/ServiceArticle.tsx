@@ -1,3 +1,4 @@
+import { SERVICE_SCOPE_META } from '../../data/aif/aifServices'
 import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../../data/awsServices'
 import type { AWSService } from '../../types'
 import { ServiceIcon } from '../ui/ServiceIcon'
@@ -36,6 +37,14 @@ export function ServiceArticle({ service, status }: ServiceArticleProps) {
           {badge !== null && (
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${badge.className}`}>
               {badge.label}
+            </span>
+          )}
+          {service.scope !== undefined && (
+            <span
+              title={SERVICE_SCOPE_META[service.scope].description}
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${SERVICE_SCOPE_META[service.scope].className}`}
+            >
+              {SERVICE_SCOPE_META[service.scope].label}
             </span>
           )}
           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}>

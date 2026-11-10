@@ -1,7 +1,10 @@
 // Domain types shared across the whole app. Kept free of React imports on purpose
 // so that pure utilities can depend on them without pulling in the UI layer.
 
-/** The AWS service categories covered by the CLF-C02 exam blueprint. */
+/**
+ * Every service category used by any course. Each course picks its own ordered
+ * subset (CLF-C02 uses `CATEGORIES`, AIF-C01 uses `AIF_CATEGORIES`).
+ */
 export type Category =
   | 'Compute'
   | 'Storage'
@@ -18,8 +21,12 @@ export type Category =
   | 'AI/ML'
   | 'Migration'
   | 'Billing'
+  | 'Generative AI'
+  | 'AI Services'
+  | 'SageMaker AI'
+  | 'Containers'
 
-/** Ordered list of every category. Used for filters and validation. */
+/** Ordered CLF-C02 categories. Used for filters and validation. */
 export const CATEGORIES: readonly Category[] = [
   'Compute',
   'Storage',
@@ -37,6 +44,31 @@ export const CATEGORIES: readonly Category[] = [
   'Migration',
   'Billing',
 ] as const
+
+/** Ordered AIF-C01 categories, AI first since that is where most questions are. */
+export const AIF_CATEGORIES: readonly Category[] = [
+  'Generative AI',
+  'AI Services',
+  'SageMaker AI',
+  'Developer Tools',
+  'Analytics',
+  'Database',
+  'Compute',
+  'Containers',
+  'Storage',
+  'Networking',
+  'Security',
+  'Management',
+  'Billing',
+] as const
+
+/**
+ * Where an entry comes from in the exam guide:
+ * - `in-scope`: listed on the official In-Scope AWS Services page.
+ * - `guide-feature`: a feature named in a task statement of the exam guide.
+ * - `related`: not named by the guide, but part of an in-scope service and common in practice exams.
+ */
+export type ServiceScope = 'in-scope' | 'guide-feature' | 'related'
 
 /**
  * What the second tile of each pair shows:
@@ -95,8 +127,10 @@ export interface AWSService {
   answer: string
   /** Memory aid or a real-world use case. */
   hint: string
-  /** Points that frequently show up on the CLF-C02 exam. */
+  /** Points that frequently show up on the exam. */
   examTips?: string
+  /** Exam-guide provenance; only set by datasets that track it (AIF-C01). */
+  scope?: ServiceScope
 }
 
 /** The six pillars of the AWS Well-Architected Framework. */

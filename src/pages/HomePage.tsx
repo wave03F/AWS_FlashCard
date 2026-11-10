@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
 import { MODE_META } from '../components/match/matchLabels'
 import { Leaderboard } from '../components/ui/Leaderboard'
 import { ProgressBar } from '../components/ui/ProgressBar'
+import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { formatSeconds } from '../hooks/useMatchGame'
 import { useProgress } from '../hooks/useProgress'
 import type { MatchMode } from '../types'
-import { MATCH_MODES, MATCH_PAIR_COUNT } from '../types'
+import { MATCH_PAIR_COUNT } from '../types'
 
 interface HomeCard {
   to: string
@@ -101,14 +102,27 @@ const MORE_CARDS: HomeCard[] = [
   },
 ]
 
+/** AIF-C01 wording for MVP cards whose CLF copy mentions CLF-only modes. */
+const AIF_CARD_OVERRIDES: Record<string, (typeof MVP_CARDS)[number]> = {
+  '/match': {
+    ...MVP_CARDS[2],
+    blurb: 'จับคู่ service กับความหมายหรือคีย์เวิร์ดที่โจทย์ AIF-C01 ชอบใช้ ติดดาวคำที่อยากเน้นได้',
+  },
+}
+
 /** Landing screen: mode picker, overall stats, and a quick resume shortcut. */
 export function HomePage() {
   const { summary, bestTimeFor, bestScoreFor, resetProgress, leaderboardFor, clearLeaderboard } =
     useProgress()
+  const course = useCourse()
+  const coursePath = useCoursePath()
+  const isClf = course.id === 'clf'
+  const mvpCards = isClf ? MVP_CARDS : MVP_CARDS.map((card) => AIF_CARD_OVERRIDES[card.to] ?? card)
+  const moreCards = isClf ? MORE_CARDS : []
 
   const [boardMode, setBoardMode] = useState<MatchMode>('meaning')
   const boardEntries = leaderboardFor(boardMode)
-  const totalRuns = MATCH_MODES.reduce((sum, mode) => sum + leaderboardFor(mode).length, 0)
+  const totalRuns = course.matchModes.reduce((sum, mode) => sum + leaderboardFor(mode).length, 0)
 
   const handleReset = () => {
     if (window.confirm('ต้องการล้างความก้าวหน้าทั้งหมดหรือไม่ การกระทำนี้ย้อนกลับไม่ได้')) {
@@ -125,12 +139,12 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200 sm:p-8">
-        <p className="text-sm font-semibold text-orange-600">AWS Certified Cloud Practitioner</p>
+        <p className="text-sm font-semibold text-orange-600">{course.name}</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          ฝึกจำ AWS Services ให้พร้อมสอบ CLF-C02
+          ฝึกจำ AWS Services ให้พร้อมสอบ {course.code}
         </h1>
         <p className="mt-2 max-w-2xl text-slate-600">
-          รวม {summary.totalServices} บริการใน 10 หมวด พร้อมคำอธิบาย เคล็ดลับจำ และจุดที่มักออกสอบ
+          รวม {summary.totalServices} บริการใน {course.categories.length} หมวด พร้อมคำอธิบาย เคล็ดลับจำ และจุดที่มักออกสอบ
           ความก้าวหน้าของคุณถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น
         </p>
 
@@ -144,10 +158,10 @@ export function HomePage() {
       </section>
 
       <section aria-label="โหมดหลัก" className="grid gap-4 sm:grid-cols-3">
-        {MVP_CARDS.map((card) => (
+        {mvpCards.map((card) => (
           <Link
             key={card.to}
-            to={card.to}
+            to={coursePath(card.to)}
             aria-label={card.ariaLabel}
             className="group rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200 transition-shadow hover:shadow-lg"
           >
@@ -163,6 +177,7 @@ export function HomePage() {
         ))}
       </section>
 
+      {moreCards.length > 0 && (
       <section
         aria-labelledby="more-topics"
         className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200"
@@ -174,10 +189,10 @@ export function HomePage() {
           สรุปเฉพาะเรื่อง แบบฝึก และควิซ เปิดได้จากเมนู “เพิ่มเติม” ด้านบนด้วย
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {MORE_CARDS.map((card) => (
+          {moreCards.map((card) => (
             <li key={card.to}>
               <Link
-                to={card.to}
+                to={coursePath(card.to)}
                 aria-label={card.ariaLabel}
                 className="flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-slate-50"
               >
@@ -193,6 +208,7 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+      )}
 
       <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -215,7 +231,7 @@ export function HomePage() {
         </div>
 
         <div role="group" aria-label="เลือกโหมดของกระดานผู้นำ" className="mt-4 flex flex-wrap gap-2">
-          {MATCH_MODES.map((mode) => {
+          {course.matchModes.map((mode) => {
             const isActive = mode === boardMode
             const count = leaderboardFor(mode).length
 
@@ -299,7 +315,7 @@ export function HomePage() {
 
         <h3 className="mt-6 text-sm font-bold text-slate-700">สถิติเกมจับคู่ที่ดีที่สุด</h3>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {MATCH_MODES.map((mode) => {
+          {course.matchModes.map((mode) => {
             const time = bestTimeFor(mode)
             const attempts = bestScoreFor(mode)
 
@@ -324,7 +340,7 @@ export function HomePage() {
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {summary.hasFlashCardProgress ? (
             <Link
-              to="/flashcards?mode=review"
+              to={coursePath('/flashcards?mode=review')}
               aria-label="ฝึกต่อจากคราวที่แล้วด้วยการ์ดที่ยังไม่แม่น"
               className="rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
             >
@@ -332,7 +348,7 @@ export function HomePage() {
             </Link>
           ) : (
             <Link
-              to="/flashcards"
+              to={coursePath('/flashcards')}
               aria-label="เริ่มทบทวนการ์ดใบแรก"
               className="rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
             >

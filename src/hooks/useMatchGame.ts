@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCourse } from '../courses/CourseContext'
 import { examKeywordsFor } from '../data/examKeywords'
 import { FRAMEWORK_MATCH_ITEMS, isFrameworkMode } from '../data/frameworkMatch'
 import type {
@@ -27,6 +28,7 @@ export function buildMatchCards(
   services: readonly MatchItem[],
   mode: MatchMode = 'meaning',
   rng: RandomFn = Math.random,
+  keywordsFor: (serviceId: string) => readonly string[] = examKeywordsFor,
 ): MatchCard[] {
   const cards: MatchCard[] = []
 
@@ -41,7 +43,7 @@ export function buildMatchCards(
       isMatched: false,
     })
 
-    const keywords = mode === 'keyword' ? examKeywordsFor(service.id) : []
+    const keywords = mode === 'keyword' ? keywordsFor(service.id) : []
     cards.push({
       id: `${service.id}-description`,
       pairId: service.id,
@@ -129,6 +131,7 @@ export interface UseMatchGameResult {
 }
 
 export function useMatchGame({ services }: UseMatchGameOptions): UseMatchGameResult {
+  const { examKeywordsFor: keywordsFor } = useCourse()
   const {
     progress,
     starredSet,
@@ -197,11 +200,11 @@ export function useMatchGame({ services }: UseMatchGameOptions): UseMatchGameRes
       setRoundServices(picked)
       setState({
         ...emptyState(mode),
-        cards: buildMatchCards(picked, mode),
+        cards: buildMatchCards(picked, mode, Math.random, keywordsFor),
         startTime: Date.now(),
       })
     },
-    [clearWrongTimeout, recordDealt, services],
+    [clearWrongTimeout, recordDealt, services, keywordsFor],
   )
 
   const resetGame = useCallback(() => {

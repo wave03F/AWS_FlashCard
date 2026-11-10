@@ -2,15 +2,11 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CategoryFilter } from '../components/flashcard/CategoryFilter'
 import { ServiceArticle } from '../components/learn/ServiceArticle'
-import {
-  CATEGORY_LABELS_TH,
-  CATEGORY_STYLES,
-  awsServices,
-  categoryCounts,
-} from '../data/awsServices'
+import { useCourse, useCoursePath } from '../courses/CourseContext'
+import { SERVICE_SCOPE_META } from '../data/aif/aifServices'
+import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../data/awsServices'
 import { useProgress } from '../hooks/useProgress'
-import type { AWSService, Category, CategoryFilterValue } from '../types'
-import { CATEGORIES } from '../types'
+import type { AWSService, Category, CategoryFilterValue, ServiceScope } from '../types'
 
 /** Case-insensitive substring search across every readable field. */
 function matchesQuery(service: AWSService, query: string): boolean {
@@ -33,6 +29,9 @@ function matchesQuery(service: AWSService, query: string): boolean {
 /** Reading mode: the whole dataset as study notes, grouped by category. */
 export function LearnPage() {
   const { progress } = useProgress()
+  const course = useCourse()
+  const { services, categories, categoryCounts } = course
+  const coursePath = useCoursePath()
 
   const [category, setCategory] = useState<CategoryFilterValue>('all')
   const [query, setQuery] = useState('')
@@ -54,12 +53,12 @@ export function LearnPage() {
 
   const visible = useMemo(
     () =>
-      awsServices.filter(
+      services.filter(
         (service) =>
           (category === 'all' || service.category === category) &&
           matchesQuery(service, normalizedQuery),
       ),
-    [category, normalizedQuery],
+    [services, category, normalizedQuery],
   )
 
   // Group into the categories that actually have results, keeping the canonical order.
@@ -73,58 +72,100 @@ export function LearnPage() {
         list.push(service)
       }
     }
-    return CATEGORIES.filter((item) => byCategory.has(item)).map((item) => ({
+    return categories.filter((item) => byCategory.has(item)).map((item) => ({
       category: item,
       services: byCategory.get(item) ?? [],
     }))
-  }, [visible])
+  }, [visible, categories])
+
+  // How many entries come from each exam-guide source (AIF-C01 only).
+  const scopeCounts = useMemo(() => {
+    const counts: Partial<Record<ServiceScope, number>> = {}
+    for (const service of services) {
+      if (service.scope !== undefined) counts[service.scope] = (counts[service.scope] ?? 0) + 1
+    }
+    return counts
+  }, [services])
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">เรียนรู้</h1>
         <p className="mt-1 text-sm text-slate-600">
-          อ่านทบทวน AWS Services ทั้ง {categoryCounts.all} ตัวที่ออกสอบ CLF-C02 แยกตามหมวด
+          อ่านทบทวน AWS Services ทั้ง {categoryCounts.all} ตัวที่ออกสอบ {course.code} แยกตามหมวด
           แต่ละตัวมีหน้าที่หลัก เคล็ดลับจำ และจุดที่มักออกสอบ
         </p>
+        {course.id === 'aif' && (
+          <div className="mt-2 flex flex-col gap-2 text-sm text-slate-600">
+            <p>
+              รายการนี้รวบรวมจาก exam guide AIF-C01 version 1.2 (29 ตุลาคม 2026) ของ AWS ป้ายบนแต่ละบริการบอกที่มา:
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {(Object.keys(SERVICE_SCOPE_META) as ServiceScope[]).map((scope) => (
+                <li
+                  key={scope}
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${SERVICE_SCOPE_META[scope].className}`}
+                  title={SERVICE_SCOPE_META[scope].description}
+                >
+                  {SERVICE_SCOPE_META[scope].label} · {scopeCounts[scope] ?? 0}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-slate-500">
+              In-scope = อยู่ในรายการ In-Scope AWS Services ทางการ · ระบุใน exam guide = ฟีเจอร์ที่ task
+              statement เอ่ยชื่อ · เจอในข้อสอบฝึก = ส่วนหนึ่งของบริการ in-scope ที่ guide ไม่ได้เอ่ยชื่อ
+              แต่พบบ่อยในข้อสอบฝึก ดูที่มา{' '}
+              <a
+                href="https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/aif-01-in-scope-services.html"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-indigo-700 underline decoration-dotted"
+              >
+                In-Scope AWS Services (AIF-C01)
+              </a>
+            </p>
+          </div>
+        )}
+        {course.id === 'clf' && (
         <p className="mt-2 text-sm text-slate-600">
           หัวข้อที่ไม่ใช่ตัวบริการแยกไว้เป็นหน้าเฉพาะ:{' '}
           <Link
-            to="/well-architected"
+            to={coursePath('/well-architected')}
             className="font-semibold text-purple-700 underline decoration-dotted hover:text-purple-800"
           >
             Well-Architected Framework
           </Link>{' '}
           (6 pillar กับ design principles),{' '}
           <Link
-            to="/caf"
+            to={coursePath('/caf')}
             className="font-semibold text-indigo-700 underline decoration-dotted hover:text-indigo-800"
           >
             Cloud Adoption Framework
           </Link>{' '}
           (6 perspectives, 4 phases, 4 domains),{' '}
           <Link
-            to="/pricing"
+            to={coursePath('/pricing')}
             className="font-semibold text-emerald-700 underline decoration-dotted hover:text-emerald-800"
           >
             Pricing &amp; Billing
           </Link>{' '}
           (รูปแบบราคา ตัวเลข และเกมจับคู่),{' '}
           <Link
-            to="/support"
+            to={coursePath('/support')}
             className="font-semibold text-amber-700 underline decoration-dotted hover:text-amber-800"
           >
             AWS Support Plans
           </Link>{' '}
           (ตารางเทียบทั้ง 5 แผน) และ{' '}
           <Link
-            to="/responsibility"
+            to={coursePath('/responsibility')}
             className="font-semibold text-sky-700 underline decoration-dotted hover:text-sky-800"
           >
             Shared Responsibility Model
           </Link>{' '}
           (AWS ดูแลอะไร ลูกค้าดูแลอะไร)
         </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
@@ -205,29 +246,33 @@ export function LearnPage() {
         <p className="text-sm font-medium text-indigo-900">อ่านจบแล้ว ลองวัดความแม่นดู</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
-            to="/flashcards"
+            to={coursePath('/flashcards')}
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
             ไปทำ Flash Cards
           </Link>
           <Link
-            to="/match"
+            to={coursePath('/match')}
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
             เล่นเกมจับคู่
           </Link>
-          <Link
-            to="/well-architected"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-purple-700 ring-1 ring-purple-200 transition-colors hover:bg-purple-50"
-          >
-            ฝึกจับ 6 pillar
-          </Link>
-          <Link
-            to="/support"
-            className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-amber-700 ring-1 ring-amber-200 transition-colors hover:bg-amber-50"
-          >
-            อ่านสรุป Support Plans
-          </Link>
+          {course.id === 'clf' && (
+            <>
+              <Link
+                to={coursePath('/well-architected')}
+                className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-purple-700 ring-1 ring-purple-200 transition-colors hover:bg-purple-50"
+              >
+                ฝึกจับ 6 pillar
+              </Link>
+              <Link
+                to={coursePath('/support')}
+                className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-amber-700 ring-1 ring-amber-200 transition-colors hover:bg-amber-50"
+              >
+                อ่านสรุป Support Plans
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>

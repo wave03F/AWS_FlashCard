@@ -17,7 +17,29 @@ export const SERVICE_ICON_URLS: ReadonlyMap<string, string> = new Map(
   ]),
 )
 
+/**
+ * Features that have no icon of their own borrow the icon of the service they
+ * belong to (AWS publishes icons per service, not per feature).
+ */
+const ICON_ALIASES: Readonly<Record<string, string>> = {
+  'bedrock-knowledge-bases': 'bedrock',
+  'bedrock-agents': 'bedrock',
+  'bedrock-guardrails': 'bedrock',
+  'bedrock-model-evaluation': 'bedrock',
+  'bedrock-prompt-management': 'bedrock',
+  'agentcore-identity': 'bedrock-agentcore',
+  'agentcore-policy': 'bedrock-agentcore',
+  'sagemaker-jumpstart': 'sagemaker',
+  'sagemaker-canvas': 'sagemaker',
+  'sagemaker-data-wrangler': 'sagemaker',
+  'sagemaker-feature-store': 'sagemaker',
+  'sagemaker-clarify': 'sagemaker',
+  'sagemaker-model-monitor': 'sagemaker',
+  'sagemaker-pipelines': 'sagemaker',
+  'sagemaker-model-cards': 'sagemaker',
+}
+
 /** Icon URL for a service id, or undefined when no icon file exists. */
 export function serviceIconUrl(id: string): string | undefined {
-  return SERVICE_ICON_URLS.get(id)
+  return SERVICE_ICON_URLS.get(id) ?? SERVICE_ICON_URLS.get(ICON_ALIASES[id] ?? '')
 }

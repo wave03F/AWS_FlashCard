@@ -107,13 +107,13 @@ export function SupportPlanPage() {
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
-            to="/quiz"
+            to="/clf/quiz"
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
             ไปทำควิซ
           </Link>
           <Link
-            to="/learn"
+            to="/clf/learn"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
             กลับไปหน้าเรียนรู้

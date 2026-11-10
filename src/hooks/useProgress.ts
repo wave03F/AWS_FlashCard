@@ -1,6 +1,4 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { SERVICE_IDS, TOTAL_SERVICES } from '../data/awsServices'
-import { TRACKED_IDS } from '../data/frameworkMatch'
 import type {
   LeaderboardEntry,
   MasteryLevel,
@@ -100,9 +98,28 @@ const LIST_FOR_LEVEL: Record<MasteryLevel, MasteryList> = {
  * through on every mutation. Instantiated exactly once by ProgressProvider so
  * that every screen observes the same state.
  */
-export function useProgressState(): UseProgressResult {
+export interface ProgressStoreOptions {
+  /** localStorage key of this course's progress document. */
+  storageKey: string
+  /** Every id the store accepts; anything else is ignored or dropped on load. */
+  trackedIds: ReadonlySet<string>
+  /** The subset counted as services in the summary. */
+  serviceIds: ReadonlySet<string>
+}
+
+export function useProgressState({
+  storageKey,
+  trackedIds,
+  serviceIds,
+}: ProgressStoreOptions): UseProgressResult {
+  // The options are fixed for the lifetime of a provider (it is re-keyed per
+  // course), so callbacks below may close over them safely.
+  const totalServices = serviceIds.size
+
   // Lazy initialiser so localStorage is touched exactly once per mount.
-  const [progress, setProgress] = useState<UserProgress>(() => loadProgress(TRACKED_IDS))
+  const [progress, setProgress] = useState<UserProgress>(() =>
+    loadProgress(trackedIds, storageKey),
+  )
 
   // Mirror of the latest state, so submitScore can compute a rank synchronously
   // instead of waiting for the next render.
@@ -115,7 +132,7 @@ export function useProgressState(): UseProgressResult {
       const next = updater(current)
       progressRef.current = next
       // A failed write is non-fatal: the session continues with in-memory state.
-      saveProgress(next)
+      saveProgress(next, storageKey)
       return next
     })
   }, [])
@@ -123,7 +140,7 @@ export function useProgressState(): UseProgressResult {
   /** Shared logic for marking a card, keeping the three mastery lists disjoint. */
   const markCard = useCallback(
     (serviceId: string, target: MasteryList) => {
-      if (!TRACKED_IDS.has(serviceId)) return
+      if (!trackedIds.has(serviceId)) return
 
       commit((current) => {
         const { flashCards } = current
@@ -145,7 +162,7 @@ export function useProgressState(): UseProgressResult {
           ...current,
           flashCards: {
             totalStudied:
-              alreadyStudied || !SERVICE_IDS.has(serviceId)
+              alreadyStudied || !serviceIds.has(serviceId)
                 ? flashCards.totalStudied
                 : flashCards.totalStudied + 1,
             ...lists,
@@ -195,7 +212,7 @@ export function useProgressState(): UseProgressResult {
 
   const toggleStar = useCallback(
     (serviceId: string) => {
-      if (!TRACKED_IDS.has(serviceId)) return
+      if (!trackedIds.has(serviceId)) return
       commit((current) => ({
         ...current,
         starred: current.starred.includes(serviceId)
@@ -213,7 +230,7 @@ export function useProgressState(): UseProgressResult {
         matchGame: {
           ...current.matchGame,
           recentIds: [...new Set(dealtIds)]
-            .filter((id) => TRACKED_IDS.has(id))
+            .filter((id) => trackedIds.has(id))
             .slice(0, MAX_RECENT_IDS),
         },
       }))
@@ -339,7 +356,7 @@ export function useProgressState(): UseProgressResult {
   }, [commit])
 
   const resetProgress = useCallback(() => {
-    clearProgress()
+    clearProgress(storageKey)
     const fresh = defaultProgress()
     progressRef.current = fresh
     setProgress(fresh)
@@ -358,7 +375,7 @@ export function useProgressState(): UseProgressResult {
   const summary = useMemo<ProgressSummary>(() => {
     // Counters are about AWS services; framework words marked in the CAF / WAF
     // match modes are tracked too but stay out of the "x / total services" stats.
-    const servicesOnly = (ids: readonly string[]) => ids.filter((id) => SERVICE_IDS.has(id)).length
+    const servicesOnly = (ids: readonly string[]) => ids.filter((id) => serviceIds.has(id)).length
     const masteredCount = servicesOnly(progress.flashCards.mastered)
     const learningCount = servicesOnly(progress.flashCards.learning)
     const reviewingCount = servicesOnly(progress.flashCards.reviewing)
@@ -368,9 +385,9 @@ export function useProgressState(): UseProgressResult {
       learningCount,
       reviewingCount,
       starredCount: servicesOnly(progress.starred),
-      totalServices: TOTAL_SERVICES,
+      totalServices,
       masteredPercent:
-        TOTAL_SERVICES === 0 ? 0 : Math.round((masteredCount / TOTAL_SERVICES) * 100),
+        totalServices === 0 ? 0 : Math.round((masteredCount / totalServices) * 100),
       streak: progress.flashCards.streak,
       gamesPlayed: progress.matchGame.gamesPlayed,
       lastStudyDate: progress.flashCards.lastStudyDate,

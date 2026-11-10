@@ -1470,6 +1470,20 @@ export const serviceById: ReadonlyMap<string, AWSService> = new Map(
 export const TOTAL_SERVICES = awsServices.length
 
 /** Number of services in each category, plus the "all" total. */
+export function countByCategory(
+  services: readonly AWSService[],
+): Record<CategoryFilterValue, number> {
+  const counts = { all: services.length } as Record<CategoryFilterValue, number>
+  for (const category of Object.keys(CATEGORY_LABELS_TH) as Category[]) {
+    counts[category] = 0
+  }
+  for (const service of services) {
+    counts[service.category] += 1
+  }
+  return counts
+}
+
+/** Number of CLF-C02 services in each category, plus the "all" total. */
 export const categoryCounts: Record<CategoryFilterValue, number> = (() => {
   const counts = { all: awsServices.length } as Record<CategoryFilterValue, number>
   for (const category of CATEGORIES) {
@@ -1504,6 +1518,10 @@ export const CATEGORY_STYLES: Record<Category, { badge: string; dot: string; rin
   'AI/ML': { badge: 'bg-pink-500 text-white', dot: 'bg-pink-500', ring: 'ring-pink-500' },
   Migration: { badge: 'bg-teal-500 text-white', dot: 'bg-teal-500', ring: 'ring-teal-500' },
   Billing: { badge: 'bg-emerald-500 text-white', dot: 'bg-emerald-500', ring: 'ring-emerald-500' },
+  'Generative AI': { badge: 'bg-fuchsia-600 text-white', dot: 'bg-fuchsia-600', ring: 'ring-fuchsia-600' },
+  'AI Services': { badge: 'bg-pink-500 text-white', dot: 'bg-pink-500', ring: 'ring-pink-500' },
+  'SageMaker AI': { badge: 'bg-teal-600 text-white', dot: 'bg-teal-600', ring: 'ring-teal-600' },
+  Containers: { badge: 'bg-orange-500 text-white', dot: 'bg-orange-500', ring: 'ring-orange-500' },
 }
 
 /** Thai labels shown on the category filter buttons. */
@@ -1523,4 +1541,8 @@ export const CATEGORY_LABELS_TH: Record<Category, string> = {
   'AI/ML': 'AI / ML',
   Migration: 'ย้ายระบบ',
   Billing: 'ค่าใช้จ่าย',
+  'Generative AI': 'Generative AI',
+  'AI Services': 'AI สำเร็จรูป',
+  'SageMaker AI': 'SageMaker AI',
+  Containers: 'คอนเทนเนอร์',
 }

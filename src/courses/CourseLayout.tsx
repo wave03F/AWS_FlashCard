@@ -1,0 +1,60 @@
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { Outlet } from 'react-router-dom'
+import { Header } from '../components/layout/Header'
+import { OnlineProvider } from '../hooks/OnlineProvider'
+import { ProgressProvider } from '../hooks/ProgressProvider'
+import { useProgress } from '../hooks/useProgress'
+import { CourseContext } from './CourseContext'
+import type { CourseConfig } from './courses'
+import { saveLastCourse } from './lastCourse'
+
+interface CourseLayoutProps {
+  course: CourseConfig
+}
+
+/**
+ * Wraps every page of one course: its own progress store, the online
+ * leaderboard when the course has one, the header, and the footer.
+ */
+export function CourseLayout({ course }: CourseLayoutProps) {
+  useEffect(() => saveLastCourse(course.id), [course.id])
+
+  const shell = <CourseShell course={course} />
+  return (
+    <CourseContext.Provider value={course}>
+      <ProgressProvider>
+        {course.hasOnlineLeaderboard ? <OnlineProvider>{shell}</OnlineProvider> : shell}
+      </ProgressProvider>
+    </CourseContext.Provider>
+  )
+}
+
+function CourseShell({ course }: CourseLayoutProps) {
+  const { summary } = useProgress()
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Header masteredCount={summary.masteredCount} totalCount={summary.totalServices} />
+
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <Outlet />
+      </main>
+
+      <Footer>
+        ข้อมูลอ้างอิงสำหรับเตรียมสอบ {course.name} ({course.code}) ·{' '}
+        {course.hasOnlineLeaderboard
+          ? 'ความก้าวหน้าเก็บในเบราว์เซอร์ของคุณ และส่งขึ้นกระดานออนไลน์เฉพาะเมื่อคุณเลือกเข้าร่วม'
+          : 'ความก้าวหน้าเก็บในเบราว์เซอร์ของคุณ แยกจากคอร์สอื่น'}
+      </Footer>
+    </div>
+  )
+}
+
+function Footer({ children }: { children: ReactNode }) {
+  return (
+    <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-slate-400">
+      {children}
+    </footer>
+  )
+}

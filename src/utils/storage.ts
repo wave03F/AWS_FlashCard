@@ -1,7 +1,7 @@
 import type { LeaderboardEntry, MatchMode, StarRating, UserProgress } from '../types'
 import { MATCH_MODES } from '../types'
 
-/** The single localStorage key holding the whole progress document. */
+/** Default localStorage key: the Cloud Practitioner progress document. */
 export const STORAGE_KEY = 'aws-flashcards-progress'
 
 /** How many runs the leaderboard keeps per mode. */
@@ -340,9 +340,12 @@ export function normalizeProgress(raw: unknown, validIds?: ReadonlySet<string>):
  * Reads progress from localStorage. Never throws: a missing key, broken JSON,
  * an unexpected shape, or a blocked storage API all fall back to defaults.
  */
-export function loadProgress(validIds?: ReadonlySet<string>): UserProgress {
+export function loadProgress(
+  validIds?: ReadonlySet<string>,
+  storageKey: string = STORAGE_KEY,
+): UserProgress {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY)
+    const stored = window.localStorage.getItem(storageKey)
     if (stored === null) return defaultProgress()
     return normalizeProgress(JSON.parse(stored), validIds)
   } catch {
@@ -355,9 +358,9 @@ export function loadProgress(validIds?: ReadonlySet<string>): UserProgress {
  * Persists progress. Swallows quota and security errors so that a failed write
  * never breaks the session; in-memory state remains the source of truth.
  */
-export function saveProgress(progress: UserProgress): boolean {
+export function saveProgress(progress: UserProgress, storageKey: string = STORAGE_KEY): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+    window.localStorage.setItem(storageKey, JSON.stringify(progress))
     return true
   } catch {
     return false
@@ -365,9 +368,9 @@ export function saveProgress(progress: UserProgress): boolean {
 }
 
 /** Removes the stored document. Used by the "reset progress" action. */
-export function clearProgress(): void {
+export function clearProgress(storageKey: string = STORAGE_KEY): void {
   try {
-    window.localStorage.removeItem(STORAGE_KEY)
+    window.localStorage.removeItem(storageKey)
   } catch {
     // Nothing to recover from: the caller resets in-memory state regardless.
   }

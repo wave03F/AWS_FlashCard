@@ -1,4 +1,4 @@
-import { examKeywordsFor } from '../../data/examKeywords'
+import { useCourse } from '../../courses/CourseContext'
 import { useProgress } from '../../hooks/useProgress'
 import type { MatchItem, MatchMode } from '../../types'
 import { suggestMastery } from '../../utils/matchPicker'
@@ -18,6 +18,7 @@ interface RoundReviewProps {
  */
 export function RoundReview({ services, mode, mistakes }: RoundReviewProps) {
   const { masteryOf, setMastery, isStarred, toggleStar } = useProgress()
+  const { examKeywordsFor } = useCourse()
 
   const applySuggestions = () => {
     for (const service of services) {

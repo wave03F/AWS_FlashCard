@@ -1,6 +1,6 @@
+import { useCourse } from '../../courses/CourseContext'
 import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../../data/awsServices'
 import type { CategoryFilterValue } from '../../types'
-import { CATEGORIES } from '../../types'
 
 interface CategoryFilterProps {
   counts: Record<CategoryFilterValue, number>
@@ -10,6 +10,7 @@ interface CategoryFilterProps {
 
 /** Row of category buttons, each showing how many services it holds. */
 export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterProps) {
+  const { categories } = useCourse()
   return (
     <div role="group" aria-label="กรองการ์ดตามหมวด" className="flex flex-wrap gap-2">
       <button
@@ -27,7 +28,7 @@ export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterPro
         ทั้งหมด <span className="tabular-nums opacity-80">({counts.all})</span>
       </button>
 
-      {CATEGORIES.map((category) => {
+      {categories.map((category) => {
         const isSelected = selected === category
         const style = CATEGORY_STYLES[category]
 
