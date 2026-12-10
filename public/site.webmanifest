@@ -1,0 +1,14 @@
+{
+  "name": "CLOUD JUNIOR — AWS Certification Exam Prep",
+  "short_name": "CLOUD JUNIOR",
+  "description": "Memorise AWS for the Cloud Practitioner (CLF-C02) and AI Practitioner (AIF-C01) exams.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e7f5ff",
+  "theme_color": "#4fc0fb",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
