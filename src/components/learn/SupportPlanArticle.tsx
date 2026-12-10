@@ -1,4 +1,5 @@
 import { SEVERITY_LABELS_TH, SUPPORT_PLAN_STYLES } from '../../data/supportPlans'
+import { useLang } from '../../i18n/LanguageContext'
 import type { SupportPlan } from '../../types'
 import { SUPPORT_SEVERITIES } from '../../types'
 
@@ -9,6 +10,7 @@ interface SupportPlanArticleProps {
 /** One support plan written out as a readable study note. */
 export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
   const style = SUPPORT_PLAN_STYLES[plan.id]
+  const { tr } = useLang()
   const covered = SUPPORT_SEVERITIES.filter((severity) => plan.responseTimes[severity] !== null)
 
   return (
@@ -22,7 +24,7 @@ export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
           <p className="text-sm text-slate-500">{plan.fullName}</p>
         </div>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}>
-          {plan.id === 'basic' ? 'ฟรี' : 'มีค่าใช้จ่าย'}
+          {plan.id === 'basic' ? tr('Free', 'ฟรี') : tr('Paid', 'มีค่าใช้จ่าย')}
         </span>
       </header>
 
@@ -32,12 +34,12 @@ export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
 
       <dl className="grid gap-3 sm:grid-cols-2">
         <div>
-          <dt className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">ราคา</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">{tr('Price', 'ราคา')}</dt>
           <dd className="mt-0.5 text-sm leading-relaxed text-slate-700">{plan.price}</dd>
         </div>
         <div>
           <dt className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">
-            ช่องทางติดต่อ
+            {tr('Contact channels', 'ช่องทางติดต่อ')}
           </dt>
           <dd className="mt-0.5 text-sm leading-relaxed text-slate-700">{plan.channels}</dd>
         </div>
@@ -57,11 +59,14 @@ export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
 
       <section className={`rounded-lg p-3 ${style.soft}`}>
         <h4 className={`mb-1 text-[11px] font-bold uppercase tracking-wide ${style.text}`}>
-          เวลาตอบกลับที่ครอบคลุม
+          {tr('Response times covered', 'เวลาตอบกลับที่ครอบคลุม')}
         </h4>
         {covered.length === 0 ? (
           <p className="text-sm leading-relaxed text-slate-600">
-            ไม่มีการรับประกันเวลาตอบกลับ เพราะเปิดเคสทางเทคนิคไม่ได้
+            {tr(
+              'No response time guarantee, because you cannot open technical cases',
+              'ไม่มีการรับประกันเวลาตอบกลับ เพราะเปิดเคสทางเทคนิคไม่ได้',
+            )}
           </p>
         ) : (
           <ul className="flex flex-col gap-0.5 text-sm text-slate-700">
@@ -77,7 +82,7 @@ export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
 
       <section>
         <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          จุดที่ควรจำ
+          {tr('Key points', 'จุดที่ควรจำ')}
         </h4>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-slate-700">
           {plan.highlights.map((item) => (
@@ -88,14 +93,14 @@ export function SupportPlanArticle({ plan }: SupportPlanArticleProps) {
 
       <section className="rounded-lg bg-amber-50 p-3">
         <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-amber-700">
-          เหมาะกับใคร
+          {tr('Who it suits', 'เหมาะกับใคร')}
         </h4>
         <p className="text-sm leading-relaxed text-amber-900">{plan.bestFor}</p>
       </section>
 
       <section className="rounded-lg bg-orange-50 p-3">
         <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-orange-700">
-          จุดที่มักออกสอบ
+          {tr('Often tested', 'จุดที่มักออกสอบ')}
         </h4>
         <p className="text-sm leading-relaxed text-orange-900">{plan.examTips}</p>
       </section>

@@ -8,14 +8,27 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
-    font-family:
-      'Segoe UI', 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
+    @apply text-slate-800 antialiased;
+    font-family: 'Prompt', 'Noto Sans Thai', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    /* Daytime sky: saturated at the top, fading to a pale horizon. */
+    background: linear-gradient(180deg, #4fc0fb 0%, #a5dcff 150px, #dcf1ff 340px, #f2f9ff 100%) fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
   }
 
   /* Visible focus ring for keyboard users on every interactive element. */
   :focus-visible {
-    @apply outline-none ring-2 ring-orange-500 ring-offset-2 ring-offset-slate-50;
+    @apply outline-none ring-2 ring-orange-500 ring-offset-2 ring-offset-sky-100;
+  }
+
+  ::selection {
+    background: #ffd43b;
+    color: #0b1f38;
   }
 }
 
@@ -48,10 +61,192 @@
   .flip-face--back {
     transform: rotateY(180deg);
   }
+
+  /* Big game-logo lettering: white fill, navy outline, solid drop shadow. */
+  .title-pop {
+    color: #ffffff;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    -webkit-text-stroke: 0.14em #1b5fa8;
+    paint-order: stroke fill;
+    text-shadow: 0 0.07em 0 #12457f, 0 0.12em 0 rgba(18, 69, 127, 0.45);
+  }
+
+  /* Orange "badge" pill used for small labels next to titles. */
+  .badge-pop {
+    @apply inline-flex items-center rounded-full bg-sunny-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-slate-900;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 2px 0 rgba(22, 80, 140, 0.25);
+  }
+
+  /* Drifting cloud made of three overlapping circles. */
+  .cloud {
+    position: absolute;
+    width: 150px;
+    height: 46px;
+    border-radius: 999px;
+    background: #ffffff;
+    opacity: 0.92;
+    filter: drop-shadow(0 6px 0 rgba(120, 190, 240, 0.35));
+  }
+
+  .cloud::before,
+  .cloud::after {
+    content: '';
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+  }
+
+  .cloud::before {
+    width: 70px;
+    height: 70px;
+    left: 24px;
+    top: -34px;
+  }
+
+  .cloud::after {
+    width: 54px;
+    height: 54px;
+    left: 80px;
+    top: -22px;
+  }
+}
+
+/*
+ * Solid filled buttons and links (anything with white text on a colour) get a
+ * thick bottom edge and a press-down motion, like buttons in a game menu.
+ * Attribute selectors keep this in one place instead of editing every page.
+ */
+button[class*='text-white']:not(:disabled),
+a[class*='text-white'] {
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2), 0 3px 0 rgba(22, 80, 140, 0.25);
+  font-weight: 800;
+  transition:
+    transform 0.08s ease-out,
+    filter 0.15s ease-out;
+}
+
+button[class*='text-white']:not(:disabled):hover,
+a[class*='text-white']:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+button[class*='text-white']:not(:disabled):active,
+a[class*='text-white']:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 1px 0 rgba(22, 80, 140, 0.25);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(25deg);
+  }
+}
+
+.twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+/* Smoke puff drifting away behind the rocket. */
+@keyframes puff {
+  0% {
+    opacity: 0.85;
+    transform: translateY(0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70px) scale(1.6);
+  }
+}
+
+.puff {
+  opacity: 0;
+  animation: puff 2.4s ease-out infinite;
+}
+
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: hero-spin 12s linear infinite;
+}
+
+.spin-slow-reverse {
+  animation: hero-spin 16s linear infinite reverse;
+}
+
+/* Section headings inside cards read a little heavier in this theme. */
+h2,
+h3 {
+  font-weight: 800;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .flip-inner {
     transition-duration: 0.01ms;
   }
+
+  .cloud,
+  .spin-slow,
+  .spin-slow-reverse,
+  .twinkle,
+  .puff,
+  [class*='animate-bob'] {
+    animation: none !important;
+  }
+
+  button[class*='text-white'],
+  a[class*='text-white'] {
+    transition: none;
+  }
+}
+
+/* Exam Prepper entry points: a moving purple-pink gradient and a soft pulsing glow. */
+.prepper-glow {
+  background-image: linear-gradient(110deg, #7c3aed, #c026d3, #ec4899, #7c3aed);
+  background-size: 250% 100%;
+  animation:
+    prepper-shift 6s linear infinite,
+    prepper-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes prepper-shift {
+  to {
+    background-position: -250% 0;
+  }
+}
+
+@keyframes prepper-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(236, 72, 153, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(236, 72, 153, 0.55));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prepper-glow {
+    animation: none;
+  }
+}
+
+/* No visible page scrollbar on any page; wheel, touch and keyboard scrolling still work. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
 }

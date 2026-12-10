@@ -1,4 +1,12 @@
+import { applyEnglish, applyEnglishById, applyEnglishByIndex, applyEnglishStrings } from '../i18n/localize'
 import type { PillarDrillItem, PillarId, WellArchitectedPillar } from '../types'
+import {
+  PILLARS_EN,
+  PILLAR_CONFUSIONS_EN,
+  PILLAR_DRILL_EN,
+  PILLAR_MNEMONICS_EN,
+  WA_TOOL_FACTS_EN,
+} from './en/wellArchitected'
 
 /**
  * AWS Well-Architected Framework reference for the CLF-C02 exam.
@@ -522,3 +530,18 @@ export const WA_SOURCES: { label: string; url: string }[] = [
     url: 'https://aws.amazon.com/well-architected-tool/',
   },
 ]
+
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+for (const pillar of wellArchitectedPillars) {
+  const en = PILLARS_EN[pillar.id]
+  applyEnglish(pillar, { focus: en.focus, definition: en.definition, examTips: en.examTips })
+  applyEnglishStrings(pillar.keywords, en.keywords)
+  applyEnglishByIndex(
+    pillar.principles,
+    en.principles.map((th) => ({ th })),
+  )
+}
+applyEnglishByIndex(PILLAR_MNEMONICS, PILLAR_MNEMONICS_EN)
+applyEnglishByIndex(PILLAR_CONFUSIONS, PILLAR_CONFUSIONS_EN)
+applyEnglishStrings(WA_TOOL_FACTS, WA_TOOL_FACTS_EN)
+applyEnglishById(pillarDrillItems, PILLAR_DRILL_EN)

@@ -1,5 +1,7 @@
+import { applyEnglishById } from '../i18n/localize'
 import type { AWSService, Category, CategoryFilterValue } from '../types'
 import { CATEGORIES } from '../types'
+import { SERVICE_FULL_NAMES_EN, SERVICES_EN } from './en/services'
 
 /**
  * Static AWS service dataset for the CLF-C02 exam (128 entries across 15 categories).
@@ -1457,6 +1459,10 @@ export const awsServices: AWSService[] = [
     examTips: 'คำใบ้คือ "most comprehensive / detailed billing data" — คำตอบคือ Cost and Usage Report',
   },
 ]
+
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+applyEnglishById(awsServices, SERVICES_EN)
+applyEnglishById(awsServices, SERVICE_FULL_NAMES_EN)
 
 /** Fast lookup of every valid service id; used to sanitise stored progress. */
 export const SERVICE_IDS: ReadonlySet<string> = new Set(awsServices.map((service) => service.id))

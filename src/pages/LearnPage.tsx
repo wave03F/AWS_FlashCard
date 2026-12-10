@@ -4,8 +4,10 @@ import { CategoryFilter } from '../components/flashcard/CategoryFilter'
 import { ServiceArticle } from '../components/learn/ServiceArticle'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { SERVICE_SCOPE_META } from '../data/aif/aifServices'
-import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../data/awsServices'
+import { CATEGORY_STYLES } from '../data/awsServices'
 import { useProgress } from '../hooks/useProgress'
+import { useLang } from '../i18n/LanguageContext'
+import { categoryLabel } from '../i18n/labels'
 import type { AWSService, Category, CategoryFilterValue, ServiceScope } from '../types'
 
 /** Case-insensitive substring search across every readable field. */
@@ -29,6 +31,7 @@ function matchesQuery(service: AWSService, query: string): boolean {
 /** Reading mode: the whole dataset as study notes, grouped by category. */
 export function LearnPage() {
   const { progress } = useProgress()
+  const { lang, tr } = useLang()
   const course = useCourse()
   const { services, categories, categoryCounts } = course
   const coursePath = useCoursePath()
@@ -90,15 +93,20 @@ export function LearnPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">เรียนรู้</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{tr('Learn', 'เรียนรู้')}</h1>
         <p className="mt-1 text-sm text-slate-600">
-          อ่านทบทวน AWS Services ทั้ง {categoryCounts.all} ตัวที่ออกสอบ {course.code} แยกตามหมวด
-          แต่ละตัวมีหน้าที่หลัก เคล็ดลับจำ และจุดที่มักออกสอบ
+          {tr(
+            `Review all ${categoryCounts.all} AWS Services on the ${course.code} exam, grouped by category. Each one has what it does, a memory tip and what is often tested.`,
+            `อ่านทบทวน AWS Services ทั้ง ${categoryCounts.all} ตัวที่ออกสอบ ${course.code} แยกตามหมวด แต่ละตัวมีหน้าที่หลัก เคล็ดลับจำ และจุดที่มักออกสอบ`,
+          )}
         </p>
         {course.id === 'aif' && (
           <div className="mt-2 flex flex-col gap-2 text-sm text-slate-600">
             <p>
-              รายการนี้รวบรวมจาก exam guide AIF-C01 version 1.2 (29 ตุลาคม 2026) ของ AWS ป้ายบนแต่ละบริการบอกที่มา:
+              {tr(
+                'This list is compiled from the AWS AIF-C01 exam guide version 1.2 (29 October 2026). The badge on each service shows where it comes from:',
+                'รายการนี้รวบรวมจาก exam guide AIF-C01 version 1.2 (29 ตุลาคม 2026) ของ AWS ป้ายบนแต่ละบริการบอกที่มา:',
+              )}
             </p>
             <ul className="flex flex-wrap gap-2">
               {(Object.keys(SERVICE_SCOPE_META) as ServiceScope[]).map((scope) => (
@@ -112,9 +120,10 @@ export function LearnPage() {
               ))}
             </ul>
             <p className="text-xs text-slate-500">
-              In-scope = อยู่ในรายการ In-Scope AWS Services ทางการ · ระบุใน exam guide = ฟีเจอร์ที่ task
-              statement เอ่ยชื่อ · เจอในข้อสอบฝึก = ส่วนหนึ่งของบริการ in-scope ที่ guide ไม่ได้เอ่ยชื่อ
-              แต่พบบ่อยในข้อสอบฝึก ดูที่มา{' '}
+              {tr(
+                'In-scope = on the official In-Scope AWS Services list · Named in the exam guide = a feature a task statement mentions · Seen in practice exams = part of an in-scope service that the guide does not name but practice exams often use. Source:',
+                'In-scope = อยู่ในรายการ In-Scope AWS Services ทางการ · ระบุใน exam guide = ฟีเจอร์ที่ task statement เอ่ยชื่อ · เจอในข้อสอบฝึก = ส่วนหนึ่งของบริการ in-scope ที่ guide ไม่ได้เอ่ยชื่อ แต่พบบ่อยในข้อสอบฝึก ดูที่มา',
+              )}{' '}
               <a
                 href="https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/aif-01-in-scope-services.html"
                 target="_blank"
@@ -128,55 +137,58 @@ export function LearnPage() {
         )}
         {course.id === 'clf' && (
         <p className="mt-2 text-sm text-slate-600">
-          หัวข้อที่ไม่ใช่ตัวบริการแยกไว้เป็นหน้าเฉพาะ:{' '}
+          {tr('Topics that are not services have their own pages:', 'หัวข้อที่ไม่ใช่ตัวบริการแยกไว้เป็นหน้าเฉพาะ:')}{' '}
           <Link
             to={coursePath('/well-architected')}
             className="font-semibold text-purple-700 underline decoration-dotted hover:text-purple-800"
           >
             Well-Architected Framework
           </Link>{' '}
-          (6 pillar กับ design principles),{' '}
+          {tr('(6 pillars and design principles),', '(6 pillar กับ design principles),')}{' '}
           <Link
             to={coursePath('/caf')}
             className="font-semibold text-indigo-700 underline decoration-dotted hover:text-indigo-800"
           >
             Cloud Adoption Framework
           </Link>{' '}
-          (6 perspectives, 4 phases, 4 domains),{' '}
+          {tr('(6 perspectives, 4 phases, 4 domains),', '(6 perspectives, 4 phases, 4 domains),')}{' '}
           <Link
             to={coursePath('/pricing')}
             className="font-semibold text-emerald-700 underline decoration-dotted hover:text-emerald-800"
           >
             Pricing &amp; Billing
           </Link>{' '}
-          (รูปแบบราคา ตัวเลข และเกมจับคู่),{' '}
+          {tr('(pricing models, numbers and a match game),', '(รูปแบบราคา ตัวเลข และเกมจับคู่),')}{' '}
           <Link
             to={coursePath('/support')}
             className="font-semibold text-amber-700 underline decoration-dotted hover:text-amber-800"
           >
             AWS Support Plans
           </Link>{' '}
-          (ตารางเทียบทั้ง 5 แผน) และ{' '}
+          {tr('(comparison table of all 5 plans) and', '(ตารางเทียบทั้ง 5 แผน) และ')}{' '}
           <Link
             to={coursePath('/responsibility')}
             className="font-semibold text-sky-700 underline decoration-dotted hover:text-sky-800"
           >
             Shared Responsibility Model
           </Link>{' '}
-          (AWS ดูแลอะไร ลูกค้าดูแลอะไร)
+          {tr('(what AWS manages and what you manage)', '(AWS ดูแลอะไร ลูกค้าดูแลอะไร)')}
         </p>
         )}
       </div>
 
       <div className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
         <label className="block">
-          <span className="sr-only">ค้นหาบริการ</span>
+          <span className="sr-only">{tr('Search services', 'ค้นหาบริการ')}</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="ค้นหาชื่อบริการ คำอธิบาย หรือคำว่า serverless, DDoS, ย้ายข้อมูล…"
-            aria-label="ค้นหาบริการ AWS จากชื่อหรือคำอธิบาย"
+            placeholder={tr(
+              'Search by service name, description, or words like serverless, DDoS, migration…',
+              'ค้นหาชื่อบริการ คำอธิบาย หรือคำว่า serverless, DDoS, ย้ายข้อมูล…',
+            )}
+            aria-label={tr('Search AWS services by name or description', 'ค้นหาบริการ AWS จากชื่อหรือคำอธิบาย')}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400"
           />
         </label>
@@ -184,27 +196,33 @@ export function LearnPage() {
         <CategoryFilter counts={categoryCounts} selected={category} onSelect={setCategory} />
 
         <p className="text-sm text-slate-500" role="status">
-          แสดง <strong className="tabular-nums text-slate-700">{visible.length}</strong> บริการ
-          {normalizedQuery !== '' && <> จากคำค้น “{query.trim()}”</>}
+          {tr('Showing', 'แสดง')} <strong className="tabular-nums text-slate-700">{visible.length}</strong>{' '}
+          {tr('services', 'บริการ')}
+          {normalizedQuery !== '' && (
+            <>
+              {' '}
+              {tr('for', 'จากคำค้น')} “{query.trim()}”
+            </>
+          )}
         </p>
       </div>
 
       {visible.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-md ring-1 ring-slate-200">
-          <p className="text-lg font-semibold text-slate-800">ไม่พบบริการที่ตรงกับคำค้น</p>
+          <p className="text-lg font-semibold text-slate-800">{tr('No services match your search', 'ไม่พบบริการที่ตรงกับคำค้น')}</p>
           <p className="mt-1 text-sm text-slate-500">
-            ลองใช้คำที่สั้นลง หรือล้างตัวกรองหมวดเพื่อดูทั้งหมด
+            {tr('Try a shorter word, or clear the category filter to see everything', 'ลองใช้คำที่สั้นลง หรือล้างตัวกรองหมวดเพื่อดูทั้งหมด')}
           </p>
           <button
             type="button"
-            aria-label="ล้างคำค้นและตัวกรองหมวด"
+            aria-label={tr('Clear the search and category filter', 'ล้างคำค้นและตัวกรองหมวด')}
             onClick={() => {
               setQuery('')
               setCategory('all')
             }}
             className="mt-5 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
           >
-            ล้างตัวกรอง
+            {tr('Clear filters', 'ล้างตัวกรอง')}
           </button>
         </div>
       ) : (
@@ -215,9 +233,10 @@ export function LearnPage() {
                 aria-hidden="true"
                 className={`h-3 w-3 rounded-full ${CATEGORY_STYLES[group.category].dot}`}
               />
-              {CATEGORY_LABELS_TH[group.category]}
+              {categoryLabel(lang, group.category)}
               <span className="text-sm font-normal text-slate-500">
-                {group.category} · {group.services.length} บริการ
+                {lang === 'th' ? `${group.category} · ` : ''}
+                {group.services.length} {tr('services', 'บริการ')}
               </span>
             </h2>
 
@@ -243,19 +262,19 @@ export function LearnPage() {
       )}
 
       <div className="rounded-xl bg-indigo-50 p-5 text-center ring-1 ring-indigo-100">
-        <p className="text-sm font-medium text-indigo-900">อ่านจบแล้ว ลองวัดความแม่นดู</p>
+        <p className="text-sm font-medium text-indigo-900">{tr('Finished reading? Test yourself', 'อ่านจบแล้ว ลองวัดความแม่นดู')}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
             to={coursePath('/flashcards')}
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
-            ไปทำ Flash Cards
+            {tr('Go to Flash Cards', 'ไปทำ Flash Cards')}
           </Link>
           <Link
             to={coursePath('/match')}
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
-            เล่นเกมจับคู่
+            {tr('Play the Match Game', 'เล่นเกมจับคู่')}
           </Link>
           {course.id === 'clf' && (
             <>
@@ -263,13 +282,13 @@ export function LearnPage() {
                 to={coursePath('/well-architected')}
                 className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-purple-700 ring-1 ring-purple-200 transition-colors hover:bg-purple-50"
               >
-                ฝึกจับ 6 pillar
+                {tr('Drill the 6 pillars', 'ฝึกจับ 6 pillar')}
               </Link>
               <Link
                 to={coursePath('/support')}
                 className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-amber-700 ring-1 ring-amber-200 transition-colors hover:bg-amber-50"
               >
-                อ่านสรุป Support Plans
+                {tr('Read the Support Plans summary', 'อ่านสรุป Support Plans')}
               </Link>
             </>
           )}

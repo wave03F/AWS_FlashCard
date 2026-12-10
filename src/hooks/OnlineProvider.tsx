@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { trNow } from '../i18n/translateNow'
 import {
   OnlineApiError,
   buildOnlineStats,
@@ -20,7 +21,7 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error'
 export interface UseOnlineResult {
   settings: OnlineSettings
   status: SyncStatus
-  /** Thai error message from the last failed call; empty when fine. */
+  /** Error message from the last failed call; empty when fine. */
   error: string
   /** Turns sharing on with the given name and uploads right away. */
   join: (name: string) => Promise<boolean>
@@ -33,7 +34,7 @@ export interface UseOnlineResult {
 const OnlineContext = createContext<UseOnlineResult | null>(null)
 
 function errorText(error: unknown): string {
-  return error instanceof OnlineApiError ? error.message : 'เกิดข้อผิดพลาดที่ไม่คาดคิด'
+  return error instanceof OnlineApiError ? error.message : trNow('An unexpected error occurred', 'เกิดข้อผิดพลาดที่ไม่คาดคิด')
 }
 
 /**
@@ -90,7 +91,7 @@ export function OnlineProvider({ children }: { children: ReactNode }) {
     async (rawName: string) => {
       const cleaned = rawName.replace(/\s+/g, ' ').trim().slice(0, 20)
       if (cleaned.length === 0) {
-        setError('กรุณาใส่ชื่อเล่นก่อน')
+        setError(trNow('Please enter a nickname first', 'กรุณาใส่ชื่อเล่นก่อน'))
         setStatus('error')
         return false
       }

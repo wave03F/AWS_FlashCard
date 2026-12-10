@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_QUIZ_LENGTH, quizQuestions } from '../data/quizQuestions'
+import { useCourse } from '../courses/CourseContext'
+import { DEFAULT_QUIZ_LENGTH } from '../data/quizQuestions'
 import type {
   PreparedQuizQuestion,
   QuizDomainFilter,
@@ -41,7 +42,7 @@ export function scorePercent(correct: number, total: number): number {
   return Math.round((correct / total) * 100)
 }
 
-/** CLF-C02 needs roughly 70%, so use that as the pass mark for feedback. */
+/** CLF-C02 and AIF-C01 both pass at 700 of 1000, so use 70% as the pass mark for feedback. */
 export const PASS_PERCENT = 70
 
 export interface UseQuizResult {
@@ -68,6 +69,7 @@ export interface UseQuizResult {
 
 export function useQuiz(): UseQuizResult {
   const { recordQuizResult } = useProgress()
+  const bank = useCourse().quiz.questions
 
   const [questions, setQuestions] = useState<PreparedQuizQuestion[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -78,14 +80,14 @@ export function useQuiz(): UseQuizResult {
 
   const startQuiz = useCallback(
     (domain: QuizDomainFilter = 'all', count: number = DEFAULT_QUIZ_LENGTH) => {
-      setQuestions(prepareQuestions(quizQuestions, count, domain))
+      setQuestions(prepareQuestions(bank, count, domain))
       setCurrentIndex(0)
       setSelectedIndex(null)
       setResults([])
       setIsComplete(false)
       setHasStarted(true)
     },
-    [],
+    [bank],
   )
 
   const current = questions.length === 0 ? null : (questions[currentIndex] ?? null)

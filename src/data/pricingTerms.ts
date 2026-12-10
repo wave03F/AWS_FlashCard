@@ -1,4 +1,15 @@
+import { applyEnglishById, applyEnglishByIndex, applyEnglishByKey } from '../i18n/localize'
 import type { MatchPair } from '../types'
+import {
+  COMPUTE_ROWS_EN,
+  FREE_TIER_EN,
+  FUNDAMENTALS_EN,
+  PRICING_DRILL_EN,
+  PRICING_NUMBERS_EN,
+  PRICING_OPTION_SUBLABELS_EN,
+  PRICING_PAIRS_EN,
+  TRANSFER_RULES_EN,
+} from './en/pricingTerms'
 
 /**
  * Pricing and billing terms written as match pairs, for the pricing decks in
@@ -361,3 +372,16 @@ export const PRICING_SOURCES: { label: string; url: string }[] = [
     url: 'https://aws.amazon.com/ec2/pricing/reserved-instances/',
   },
 ]
+
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+applyEnglishByKey([...pricingModelPairs, ...pricingToolPairs, ...pricingRulePairs], 'pairId', PRICING_PAIRS_EN)
+applyEnglishByIndex(PRICING_FUNDAMENTALS, FUNDAMENTALS_EN)
+applyEnglishByIndex(COMPUTE_MODEL_ROWS, COMPUTE_ROWS_EN)
+applyEnglishByIndex(FREE_TIER_TYPES, FREE_TIER_EN)
+applyEnglishByIndex(DATA_TRANSFER_RULES, TRANSFER_RULES_EN)
+applyEnglishById(pricingDrillItems, PRICING_DRILL_EN)
+applyEnglishById(
+  PRICING_DRILL_OPTIONS,
+  Object.fromEntries(Object.entries(PRICING_OPTION_SUBLABELS_EN).map(([id, sublabel]) => [id, { sublabel }])),
+)
+applyEnglishByIndex(PRICING_NUMBERS, PRICING_NUMBERS_EN)

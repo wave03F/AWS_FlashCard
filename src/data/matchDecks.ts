@@ -1,3 +1,5 @@
+import { live } from '../i18n/localize'
+import { currentLang, trNow } from '../i18n/translateNow'
 import type { MatchDeck, MatchGroup, MatchPair } from '../types'
 import { CATEGORIES } from '../types'
 import { CATEGORY_LABELS_TH, awsServices } from './awsServices'
@@ -12,57 +14,93 @@ import { wellArchitectedPillars } from './wellArchitected'
  * A group is the smallest selectable unit; a deck is just a tab that groups
  * related groups together. Pair ids are namespaced per group so that mixing
  * groups on one board can never collide.
+ *
+ * Pairs, groups, decks and presets expose their text through getters, so the
+ * module-level objects follow the language toggle without being rebuilt.
  */
 
-/** One group per service category: service name ↔ Thai description. */
+type Text = () => string
+
+/** Thai-only subtitles (e.g. `nameTh`) are shown only while Thai is active. */
+const thaiOnly = (value: string): string | undefined => (currentLang() === 'th' ? value : undefined)
+
+/** A pair whose term / subtitle / meaning are recomputed from the localized source data. */
+const pair = (build: () => MatchPair): MatchPair => live(build)
+
+/** Defines `label` / `hint` (or any text field) as getters on a plain object. */
+function withText<T extends object, K extends string>(base: T, texts: Record<K, Text>): T & Record<K, string> {
+  const out = { ...base } as T & Record<K, string>
+  for (const key of Object.keys(texts) as K[]) {
+    Object.defineProperty(out, key, {
+      configurable: true,
+      enumerable: true,
+      get: () => texts[key](),
+    })
+  }
+  return out
+}
+
+function group(id: string, label: Text, hint: Text, pairs: MatchPair[]): MatchGroup {
+  return withText({ id, pairs }, { label, hint }) as MatchGroup
+}
+
+/** One group per service category: service name ↔ description. */
 function serviceGroups(): MatchGroup[] {
   return CATEGORIES.map((category) => {
     const pairs: MatchPair[] = awsServices
       .filter((service) => service.category === category)
-      .map((service) => ({
-        pairId: `svc-${service.id}`,
-        term: service.name,
-        ...(service.fullName !== service.name ? { termSubtitle: service.fullName } : {}),
-        meaning: service.description,
-      }))
+      .map((service) =>
+        pair(() => ({
+          pairId: `svc-${service.id}`,
+          term: service.name,
+          termSubtitle: service.fullName !== service.name ? service.fullName : undefined,
+          meaning: service.description,
+        })),
+      )
 
-    return {
-      id: `services-${category}`,
-      label: `${CATEGORY_LABELS_TH[category]} — ${category}`,
-      hint: 'ชื่อบริการ ↔ หน้าที่',
+    return group(
+      `services-${category}`,
+      () => (currentLang() === 'th' ? `${CATEGORY_LABELS_TH[category]} — ${category}` : category),
+      () => trNow('Service name ↔ what it does', 'ชื่อบริการ ↔ หน้าที่'),
       pairs,
-    }
+    )
   })
 }
 
 /** Pillar name ↔ what the pillar is about. */
 function pillarGroup(): MatchGroup {
-  return {
-    id: 'wa-pillars',
-    label: '6 pillars',
-    hint: 'ชื่อ pillar ↔ เรื่องที่ pillar นั้นดู',
-    pairs: wellArchitectedPillars.map((pillar) => ({
-      pairId: `wa-pillar-${pillar.id}`,
-      term: pillar.name,
-      termSubtitle: pillar.nameTh,
-      meaning: pillar.focus,
-    })),
-  }
+  return group(
+    'wa-pillars',
+    () => '6 pillars',
+    () => trNow('Pillar name ↔ what the pillar looks at', 'ชื่อ pillar ↔ เรื่องที่ pillar นั้นดู'),
+    wellArchitectedPillars.map((pillar) =>
+      pair(() => ({
+        pairId: `wa-pillar-${pillar.id}`,
+        term: pillar.name,
+        termSubtitle: thaiOnly(pillar.nameTh),
+        meaning: pillar.focus,
+      })),
+    ),
+  )
 }
 
-/** One group per pillar: design principle (English) ↔ Thai meaning. */
+/** One group per pillar: design principle (English) ↔ its meaning. */
 function principleGroups(): MatchGroup[] {
-  return wellArchitectedPillars.map((pillar) => ({
-    id: `wa-principles-${pillar.id}`,
-    label: `Design principles — ${pillar.name}`,
-    hint: 'ชื่อหลักการภาษาอังกฤษ ↔ ความหมาย',
-    pairs: pillar.principles.map((principle, index) => ({
-      pairId: `wa-dp-${pillar.id}-${index}`,
-      term: principle.en,
-      termSubtitle: pillar.name,
-      meaning: principle.th,
-    })),
-  }))
+  return wellArchitectedPillars.map((pillar) =>
+    group(
+      `wa-principles-${pillar.id}`,
+      () => `Design principles — ${pillar.name}`,
+      () => trNow('Principle name ↔ meaning', 'ชื่อหลักการภาษาอังกฤษ ↔ ความหมาย'),
+      pillar.principles.map((principle, index) =>
+        pair(() => ({
+          pairId: `wa-dp-${pillar.id}-${index}`,
+          term: principle.en,
+          termSubtitle: pillar.name,
+          meaning: principle.th,
+        })),
+      ),
+    ),
+  )
 }
 
 /**
@@ -74,35 +112,43 @@ function principleToPillarGroup(): MatchGroup {
 
   for (const pillar of wellArchitectedPillars) {
     for (const [index, principle] of pillar.principles.entries()) {
-      pairs.push({
-        pairId: `wa-map-${pillar.id}-${index}`,
-        term: principle.en,
-        meaning: `อยู่ใน ${pillar.name} — ${principle.th}`,
-      })
+      pairs.push(
+        pair(() => ({
+          pairId: `wa-map-${pillar.id}-${index}`,
+          term: principle.en,
+          termSubtitle: undefined,
+          meaning: trNow(
+            `Belongs to ${pillar.name} — ${principle.th}`,
+            `อยู่ใน ${pillar.name} — ${principle.th}`,
+          ),
+        })),
+      )
     }
   }
 
-  return {
-    id: 'wa-principle-to-pillar',
-    label: 'หลักการอยู่ pillar ไหน (รวมทุก pillar)',
-    hint: 'ชื่อหลักการ ↔ pillar ที่สังกัด',
+  return group(
+    'wa-principle-to-pillar',
+    () => trNow('Which pillar a principle belongs to (all pillars)', 'หลักการอยู่ pillar ไหน (รวมทุก pillar)'),
+    () => trNow('Principle name ↔ its pillar', 'ชื่อหลักการ ↔ pillar ที่สังกัด'),
     pairs,
-  }
+  )
 }
 
 /** CAF perspective ↔ what it covers. */
 function cafPerspectiveGroup(): MatchGroup {
-  return {
-    id: 'caf-perspectives',
-    label: '6 perspectives',
-    hint: 'ชื่อ perspective ↔ เรื่องที่ดู',
-    pairs: cafPerspectives.map((perspective) => ({
-      pairId: `caf-p-${perspective.id}`,
-      term: perspective.name,
-      termSubtitle: perspective.nameTh,
-      meaning: perspective.focus,
-    })),
-  }
+  return group(
+    'caf-perspectives',
+    () => '6 perspectives',
+    () => trNow('Perspective name ↔ what it covers', 'ชื่อ perspective ↔ เรื่องที่ดู'),
+    cafPerspectives.map((perspective) =>
+      pair(() => ({
+        pairId: `caf-p-${perspective.id}`,
+        term: perspective.name,
+        termSubtitle: thaiOnly(perspective.nameTh),
+        meaning: perspective.focus,
+      })),
+    ),
+  )
 }
 
 /** CAF capability ↔ what it does, tagged with its perspective. */
@@ -111,126 +157,157 @@ function cafCapabilityGroup(): MatchGroup {
 
   for (const perspective of cafPerspectives) {
     for (const capability of perspective.capabilities) {
-      pairs.push({
-        pairId: `caf-cap-${perspective.id}-${capability.name}`,
-        term: capability.name,
-        meaning: `${perspective.name} — ${capability.th}`,
-      })
+      pairs.push(
+        pair(() => ({
+          pairId: `caf-cap-${perspective.id}-${capability.name}`,
+          term: capability.name,
+          termSubtitle: undefined,
+          meaning: `${perspective.name} — ${capability.th}`,
+        })),
+      )
     }
   }
 
-  return {
-    id: 'caf-capabilities',
-    label: 'Capabilities อยู่ perspective ไหน',
-    hint: 'ชื่อ capability ↔ perspective และหน้าที่',
+  return group(
+    'caf-capabilities',
+    () => trNow('Which perspective a capability belongs to', 'Capabilities อยู่ perspective ไหน'),
+    () => trNow('Capability name ↔ perspective and purpose', 'ชื่อ capability ↔ perspective และหน้าที่'),
     pairs,
-  }
+  )
 }
 
 /** CAF phase ↔ what happens in it. */
 function cafPhaseGroup(): MatchGroup {
-  return {
-    id: 'caf-phases',
-    label: '4 transformation phases',
-    hint: 'ชื่อเฟส ↔ สิ่งที่ทำในเฟสนั้น',
-    pairs: cafPhases.map((phase) => ({
-      pairId: `caf-phase-${phase.id}`,
-      term: phase.name,
-      termSubtitle: phase.nameTh,
-      meaning: phase.description,
-    })),
-  }
+  return group(
+    'caf-phases',
+    () => '4 transformation phases',
+    () => trNow('Phase name ↔ what happens in it', 'ชื่อเฟส ↔ สิ่งที่ทำในเฟสนั้น'),
+    cafPhases.map((phase) =>
+      pair(() => ({
+        pairId: `caf-phase-${phase.id}`,
+        term: phase.name,
+        termSubtitle: thaiOnly(phase.nameTh),
+        meaning: phase.description,
+      })),
+    ),
+  )
 }
 
 /** CAF transformation domain ↔ what it changes. */
 function cafDomainGroup(): MatchGroup {
-  return {
-    id: 'caf-domains',
-    label: '4 transformation domains',
-    hint: 'ชื่อ domain ↔ สิ่งที่เปลี่ยน',
-    pairs: cafDomains.map((domain) => ({
-      pairId: `caf-domain-${domain.id}`,
-      term: domain.name,
-      termSubtitle: domain.nameTh,
-      meaning: domain.description,
-    })),
-  }
+  return group(
+    'caf-domains',
+    () => '4 transformation domains',
+    () => trNow('Domain name ↔ what it changes', 'ชื่อ domain ↔ สิ่งที่เปลี่ยน'),
+    cafDomains.map((domain) =>
+      pair(() => ({
+        pairId: `caf-domain-${domain.id}`,
+        term: domain.name,
+        termSubtitle: thaiOnly(domain.nameTh),
+        meaning: domain.description,
+      })),
+    ),
+  )
+}
+
+function deck(id: string, label: Text, description: Text, groups: MatchGroup[]): MatchDeck {
+  return withText({ id, groups }, { label, description }) as MatchDeck
 }
 
 /** All decks, in the order the builder shows them. */
 export const matchDecks: MatchDeck[] = [
-  {
-    id: 'services',
-    label: 'AWS Services',
-    description: 'จับคู่ชื่อบริการกับหน้าที่ เลือกได้ทีละหมวดหรือหลายหมวดพร้อมกัน',
-    groups: serviceGroups(),
-  },
-  {
-    id: 'well-architected',
-    label: 'Well-Architected',
-    description: '6 pillars และ design principles ทั้งหมด เลือกฝึกทีละ pillar ได้',
-    groups: [pillarGroup(), principleToPillarGroup(), ...principleGroups()],
-  },
-  {
-    id: 'caf',
-    label: 'Cloud Adoption Framework',
-    description: '6 perspectives, 4 phases, 4 domains และ capabilities ที่ออกสอบบ่อย',
-    groups: [cafPerspectiveGroup(), cafPhaseGroup(), cafDomainGroup(), cafCapabilityGroup()],
-  },
-  {
-    id: 'pricing',
-    label: 'Pricing & Billing',
-    description: 'รูปแบบราคา เครื่องมือดูค่าใช้จ่าย และกฎการคิดเงินที่ออกสอบ',
-    groups: [
-      {
-        id: 'pricing-models',
-        label: 'รูปแบบการซื้อและ Free Tier',
-        hint: 'ชื่อรูปแบบราคา ↔ เงื่อนไข',
-        pairs: pricingModelPairs,
-      },
-      {
-        id: 'pricing-tools',
-        label: 'เครื่องมือด้านค่าใช้จ่าย',
-        hint: 'ชื่อเครื่องมือ ↔ หน้าที่',
-        pairs: pricingToolPairs,
-      },
-      {
-        id: 'pricing-rules',
-        label: 'กฎการคิดเงินที่ต้องจำ',
-        hint: 'สิ่งที่คิดเงิน ↔ วิธีคิด',
-        pairs: pricingRulePairs,
-      },
+  deck(
+    'services',
+    () => 'AWS Services',
+    () =>
+      trNow(
+        'Match service names to what they do. Pick one category or several at once.',
+        'จับคู่ชื่อบริการกับหน้าที่ เลือกได้ทีละหมวดหรือหลายหมวดพร้อมกัน',
+      ),
+    serviceGroups(),
+  ),
+  deck(
+    'well-architected',
+    () => 'Well-Architected',
+    () =>
+      trNow(
+        'All 6 pillars and design principles. Practice one pillar at a time if you like.',
+        '6 pillars และ design principles ทั้งหมด เลือกฝึกทีละ pillar ได้',
+      ),
+    [pillarGroup(), principleToPillarGroup(), ...principleGroups()],
+  ),
+  deck(
+    'caf',
+    () => 'Cloud Adoption Framework',
+    () =>
+      trNow(
+        '6 perspectives, 4 phases, 4 domains and the capabilities most often tested',
+        '6 perspectives, 4 phases, 4 domains และ capabilities ที่ออกสอบบ่อย',
+      ),
+    [cafPerspectiveGroup(), cafPhaseGroup(), cafDomainGroup(), cafCapabilityGroup()],
+  ),
+  deck(
+    'pricing',
+    () => 'Pricing & Billing',
+    () =>
+      trNow(
+        'Pricing models, cost tools and the billing rules that show up on the exam',
+        'รูปแบบราคา เครื่องมือดูค่าใช้จ่าย และกฎการคิดเงินที่ออกสอบ',
+      ),
+    [
+      group(
+        'pricing-models',
+        () => trNow('Purchase options and Free Tier', 'รูปแบบการซื้อและ Free Tier'),
+        () => trNow('Pricing model name ↔ conditions', 'ชื่อรูปแบบราคา ↔ เงื่อนไข'),
+        pricingModelPairs,
+      ),
+      group(
+        'pricing-tools',
+        () => trNow('Cost management tools', 'เครื่องมือด้านค่าใช้จ่าย'),
+        () => trNow('Tool name ↔ what it does', 'ชื่อเครื่องมือ ↔ หน้าที่'),
+        pricingToolPairs,
+      ),
+      group(
+        'pricing-rules',
+        () => trNow('Billing rules to remember', 'กฎการคิดเงินที่ต้องจำ'),
+        () => trNow('What is charged ↔ how it is charged', 'สิ่งที่คิดเงิน ↔ วิธีคิด'),
+        pricingRulePairs,
+      ),
     ],
-  },
-  {
-    id: 'responsibility',
-    label: 'Shared Responsibility',
-    description: 'ใครรับผิดชอบอะไร: OF vs IN the cloud, ชนิดของ control และเส้นแบ่งตามชนิดบริการ',
-    groups: [
-      {
-        id: 'srm-concepts',
-        label: 'แนวคิดและชนิดของ control',
-        hint: 'ชื่อแนวคิด ↔ ความหมาย',
-        pairs: srmConceptPairs,
-      },
-      {
-        id: 'srm-services',
-        label: 'เส้นแบ่งตามชนิดบริการ',
-        hint: 'ชื่อบริการ ↔ ใครทำอะไร',
-        pairs: srmServicePairs,
-      },
+  ),
+  deck(
+    'responsibility',
+    () => 'Shared Responsibility',
+    () =>
+      trNow(
+        'Who is responsible for what: OF vs IN the cloud, control types and the line by service type',
+        'ใครรับผิดชอบอะไร: OF vs IN the cloud, ชนิดของ control และเส้นแบ่งตามชนิดบริการ',
+      ),
+    [
+      group(
+        'srm-concepts',
+        () => trNow('Concepts and control types', 'แนวคิดและชนิดของ control'),
+        () => trNow('Concept name ↔ meaning', 'ชื่อแนวคิด ↔ ความหมาย'),
+        srmConceptPairs,
+      ),
+      group(
+        'srm-services',
+        () => trNow('The line by service type', 'เส้นแบ่งตามชนิดบริการ'),
+        () => trNow('Service name ↔ who does what', 'ชื่อบริการ ↔ ใครทำอะไร'),
+        srmServicePairs,
+      ),
     ],
-  },
+  ),
 ]
 
 /** Flat lookup of every group by id. */
 export const matchGroupById: Map<string, MatchGroup> = new Map(
-  matchDecks.flatMap((deck) => deck.groups.map((group) => [group.id, group] as const)),
+  matchDecks.flatMap((item) => item.groups.map((g) => [g.id, g] as const)),
 )
 
 /** Which deck a group belongs to, so the builder can label selections. */
 export const deckIdByGroupId: Map<string, string> = new Map(
-  matchDecks.flatMap((deck) => deck.groups.map((group) => [group.id, deck.id] as const)),
+  matchDecks.flatMap((item) => item.groups.map((g) => [g.id, item.id] as const)),
 )
 
 /**
@@ -241,80 +318,106 @@ export const deckIdByGroupId: Map<string, string> = new Map(
  * ids, and two tiles showing the same term would make the board guesswork.
  */
 export function pairsForGroups(groupIds: readonly string[]): MatchPair[] {
+  return pairsFromGroups(
+    groupIds
+      .map((id) => matchGroupById.get(id))
+      .filter((group): group is MatchGroup => group !== undefined),
+  )
+}
+
+/** Same as `pairsForGroups`, for groups that are not in the CLF lookup (e.g. AIF decks). */
+export function pairsFromGroups(groups: readonly MatchGroup[]): MatchPair[] {
   const pairs: MatchPair[] = []
   const seenIds = new Set<string>()
   const seenTerms = new Set<string>()
 
-  for (const groupId of groupIds) {
-    const group = matchGroupById.get(groupId)
-    if (group === undefined) continue
-
-    for (const pair of group.pairs) {
-      if (seenIds.has(pair.pairId) || seenTerms.has(pair.term)) continue
-      seenIds.add(pair.pairId)
-      seenTerms.add(pair.term)
-      pairs.push(pair)
+  for (const found of groups) {
+    for (const item of found.pairs) {
+      if (seenIds.has(item.pairId) || seenTerms.has(item.term)) continue
+      seenIds.add(item.pairId)
+      seenTerms.add(item.term)
+      pairs.push(item)
     }
   }
 
   return pairs
 }
 
-/** Ready-made selections for the quick-start buttons. */
-export const MATCH_PRESETS: {
+export interface MatchPreset {
   id: string
   label: string
   blurb: string
   groupIds: string[]
   pairCount: number
-}[] = [
-  {
-    id: 'preset-wa-pillars',
-    label: 'Well-Architected: 6 pillars',
-    blurb: 'จับคู่ชื่อ pillar กับเรื่องที่ดู 6 คู่',
-    groupIds: ['wa-pillars'],
-    pairCount: 6,
-  },
-  {
-    id: 'preset-wa-principles',
-    label: 'Well-Architected: design principles',
-    blurb: 'สุ่มหลักการจากทุก pillar แล้วทายว่าอยู่ pillar ไหน',
-    groupIds: ['wa-principle-to-pillar'],
-    pairCount: 8,
-  },
-  {
-    id: 'preset-caf-core',
-    label: 'CAF: perspectives + phases + domains',
-    blurb: 'โครงสร้างหลักของ CAF ครบทั้ง 6-4-4',
-    groupIds: ['caf-perspectives', 'caf-phases', 'caf-domains'],
-    pairCount: 8,
-  },
-  {
-    id: 'preset-caf-capabilities',
-    label: 'CAF: capabilities',
-    blurb: 'ทายว่า capability อยู่ perspective ไหน',
-    groupIds: ['caf-capabilities'],
-    pairCount: 8,
-  },
-  {
-    id: 'preset-pricing',
-    label: 'Pricing ทั้งชุด',
-    blurb: 'รูปแบบราคา เครื่องมือ และกฎการคิดเงิน',
-    groupIds: ['pricing-models', 'pricing-tools', 'pricing-rules'],
-    pairCount: 8,
-  },
-  {
-    id: 'preset-srm',
-    label: 'Shared Responsibility',
-    blurb: 'แนวคิด OF/IN the cloud และเส้นแบ่งของ EC2, RDS, Lambda, S3',
-    groupIds: ['srm-concepts', 'srm-services'],
-    pairCount: 8,
-  },
-  {
-    id: 'preset-mixed',
-    label: 'รวมทุกกรอบแนวคิด',
-    blurb: 'ผสม Well-Architected, CAF และ Pricing ในกระดานเดียว',
-    groupIds: [
+}
+
+function preset(id: string, label: Text, blurb: Text, groupIds: string[], pairCount: number): MatchPreset {
+  return withText({ id, groupIds, pairCount }, { label, blurb })
+}
+
+/** Ready-made selections for the quick-start buttons. */
+export const MATCH_PRESETS: MatchPreset[] = [
+  preset(
+    'preset-wa-pillars',
+    () => 'Well-Architected: 6 pillars',
+    () =>
+      trNow('Match 6 pillar names to what they look at', 'จับคู่ชื่อ pillar กับเรื่องที่ดู 6 คู่'),
+    ['wa-pillars'],
+    6,
+  ),
+  preset(
+    'preset-wa-principles',
+    () => 'Well-Architected: design principles',
+    () =>
+      trNow(
+        'Random principles from every pillar. Guess which pillar each belongs to.',
+        'สุ่มหลักการจากทุก pillar แล้วทายว่าอยู่ pillar ไหน',
+      ),
+    ['wa-principle-to-pillar'],
+    8,
+  ),
+  preset(
+    'preset-caf-core',
+    () => 'CAF: perspectives + phases + domains',
+    () => trNow('The core CAF structure, the full 6-4-4', 'โครงสร้างหลักของ CAF ครบทั้ง 6-4-4'),
+    ['caf-perspectives', 'caf-phases', 'caf-domains'],
+    8,
+  ),
+  preset(
+    'preset-caf-capabilities',
+    () => 'CAF: capabilities',
+    () => trNow('Guess which perspective a capability belongs to', 'ทายว่า capability อยู่ perspective ไหน'),
+    ['caf-capabilities'],
+    8,
+  ),
+  preset(
+    'preset-pricing',
+    () => trNow('All of Pricing', 'Pricing ทั้งชุด'),
+    () =>
+      trNow('Pricing models, tools and billing rules', 'รูปแบบราคา เครื่องมือ และกฎการคิดเงิน'),
+    ['pricing-models', 'pricing-tools', 'pricing-rules'],
+    8,
+  ),
+  preset(
+    'preset-srm',
+    () => 'Shared Responsibility',
+    () =>
+      trNow(
+        'OF/IN the cloud concepts and where the line falls for EC2, RDS, Lambda and S3',
+        'แนวคิด OF/IN the cloud และเส้นแบ่งของ EC2, RDS, Lambda, S3',
+      ),
+    ['srm-concepts', 'srm-services'],
+    8,
+  ),
+  preset(
+    'preset-mixed',
+    () => trNow('All frameworks mixed', 'รวมทุกกรอบแนวคิด'),
+    () =>
+      trNow(
+        'Well-Architected, CAF and Pricing mixed on one board',
+        'ผสม Well-Architected, CAF และ Pricing ในกระดานเดียว',
+      ),
+    [
       'wa-pillars',
       'caf-perspectives',
       'caf-phases',
@@ -322,8 +425,8 @@ export const MATCH_PRESETS: {
       'pricing-models',
       'pricing-tools',
     ],
-    pairCount: 10,
-  },
+    10,
+  ),
 ]
 
 /** Pair counts offered in the builder. */

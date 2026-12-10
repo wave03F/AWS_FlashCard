@@ -1,4 +1,13 @@
+import { applyEnglish, applyEnglishById, applyEnglishByIndex, applyEnglishStrings } from '../i18n/localize'
 import type { CafPerspective, ConceptDrillItem } from '../types'
+import {
+  CAF_DRILL_EN,
+  CAF_MNEMONICS_EN,
+  CAF_VS_WAF_EN,
+  DOMAINS_EN,
+  PERSPECTIVES_EN,
+  PHASES_EN,
+} from './en/cloudAdoptionFramework'
 
 /**
  * AWS Cloud Adoption Framework (AWS CAF) reference for the CLF-C02 exam.
@@ -359,3 +368,26 @@ export const CAF_SOURCES: { label: string; url: string }[] = [
     url: 'https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/your-cloud-transformation-journey.html',
   },
 ]
+
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+for (const perspective of cafPerspectives) {
+  const en = PERSPECTIVES_EN[perspective.id]
+  if (en === undefined) continue
+  applyEnglish(perspective, { focus: en.focus, definition: en.definition, examTips: en.examTips })
+  applyEnglishStrings(perspective.stakeholders, en.stakeholders)
+  applyEnglishByIndex(
+    perspective.capabilities,
+    en.capabilities.map((th) => ({ th })),
+  )
+}
+applyEnglishById(
+  cafPhases,
+  Object.fromEntries(Object.entries(PHASES_EN).map(([id, description]) => [id, { description }])),
+)
+applyEnglishById(
+  cafDomains,
+  Object.fromEntries(Object.entries(DOMAINS_EN).map(([id, description]) => [id, { description }])),
+)
+applyEnglishByIndex(CAF_MNEMONICS, CAF_MNEMONICS_EN)
+applyEnglishByIndex(CAF_VS_WAF, CAF_VS_WAF_EN)
+applyEnglishById(cafDrillItems, CAF_DRILL_EN)

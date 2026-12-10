@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
+import { useLang } from '../../i18n/LanguageContext'
 import type { ConceptDrillItem } from '../../types'
 import { shuffle } from '../../utils/shuffle'
+import { IconCheck, IconCross } from '../../components/ui/Icons'
 
 /** One answer button in the drill. */
 export interface DrillOption {
   id: string
   label: string
-  /** Secondary line, usually the Thai name. */
+  /** Secondary line, usually the Thai name (shown in Thai mode only). */
   sublabel?: string
   /** Tailwind background class for the colour dot. */
   dot?: string
@@ -37,6 +39,7 @@ export function ConceptDrill({
   items,
   roundLength = 8,
 }: ConceptDrillProps) {
+  const { lang, tr } = useLang()
   const buildRound = () => shuffle(items).slice(0, roundLength)
 
   const [round, setRound] = useState<ConceptDrillItem[]>(buildRound)
@@ -73,23 +76,29 @@ export function ConceptDrill({
   if (current === undefined) {
     return (
       <section className="rounded-xl bg-white p-6 text-center shadow-md ring-1 ring-slate-200">
-        <h2 className="text-lg font-bold text-slate-900">จบรอบแล้ว</h2>
+        <h2 className="text-lg font-bold text-slate-900">{tr('Round finished', 'จบรอบแล้ว')}</h2>
         <p className="mt-2 text-3xl font-bold tabular-nums text-indigo-700">
           {correctCount}/{round.length}
           <span className="ml-2 text-base font-medium text-slate-500">({percent}%)</span>
         </p>
         <p className="mt-2 text-sm text-slate-600">
           {percent === 100
-            ? 'แม่นทั้งรอบ ลองสลับโจทย์ใหม่เพื่อยืนยันว่าจำได้จริง'
-            : 'ยังพลาดอยู่บ้าง อ่านหัวข้อที่พลาดอีกรอบแล้วกลับมาลองใหม่'}
+            ? tr(
+                'Perfect round! Shuffle new questions to prove you really know it',
+                'แม่นทั้งรอบ ลองสลับโจทย์ใหม่เพื่อยืนยันว่าจำได้จริง',
+              )
+            : tr(
+                'A few misses. Re-read the topics you missed, then try again',
+                'ยังพลาดอยู่บ้าง อ่านหัวข้อที่พลาดอีกรอบแล้วกลับมาลองใหม่',
+              )}
         </p>
         <button
           type="button"
           onClick={handleRestart}
-          aria-label="เริ่มฝึกรอบใหม่"
+          aria-label={tr('Start a new drill round', 'เริ่มฝึกรอบใหม่')}
           className="mt-4 rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
         >
-          เริ่มรอบใหม่
+          {tr('New round', 'เริ่มรอบใหม่')}
         </button>
       </section>
     )
@@ -100,8 +109,8 @@ export function ConceptDrill({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold text-slate-900">{title}</h2>
         <p className="text-sm text-slate-500">
-          ข้อ <strong className="tabular-nums text-slate-700">{index + 1}</strong>/{round.length} ·
-          ถูก <strong className="tabular-nums text-emerald-700">{correctCount}</strong>
+          {tr('Question', 'ข้อ')} <strong className="tabular-nums text-slate-700">{index + 1}</strong>/{round.length} ·{' '}
+          {tr('Correct', 'ถูก')} <strong className="tabular-nums text-emerald-700">{correctCount}</strong>
         </p>
       </div>
       <p className="mt-1 text-sm text-slate-600">{blurb}</p>
@@ -112,7 +121,7 @@ export function ConceptDrill({
 
       <div
         role="group"
-        aria-label="เลือกคำตอบที่ตรงกับสถานการณ์"
+        aria-label={tr('Choose the answer that fits the scenario', 'เลือกคำตอบที่ตรงกับสถานการณ์')}
         className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
       >
         {options.map((option) => {
@@ -126,7 +135,7 @@ export function ConceptDrill({
               type="button"
               disabled={answered !== null}
               onClick={() => handlePick(option.id)}
-              aria-label={`ตอบ ${option.label}`}
+              aria-label={`${tr('Answer', 'ตอบ')} ${option.label}`}
               className={[
                 'rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors',
                 isAnswerKey
@@ -147,7 +156,7 @@ export function ConceptDrill({
                 )}
                 {option.label}
               </span>
-              {option.sublabel !== undefined && (
+              {option.sublabel !== undefined && lang === 'th' && (
                 <span className="mt-0.5 block text-xs font-normal opacity-80">
                   {option.sublabel}
                 </span>
@@ -166,8 +175,11 @@ export function ConceptDrill({
                 : 'bg-red-50 text-red-900 ring-red-200'
             }`}
           >
-            <p className="text-sm font-bold">
-              {answered.isCorrect ? '✓ ถูกต้อง' : `✕ ยังไม่ใช่ คำตอบคือ ${answerLabel}`}
+            <p className="flex items-center gap-1.5 text-sm font-bold">
+              {answered.isCorrect ? <IconCheck /> : <IconCross />}
+              {answered.isCorrect
+                ? tr('Correct', 'ถูกต้อง')
+                : tr(`Not quite. The answer is ${answerLabel}`, `ยังไม่ใช่ คำตอบคือ ${answerLabel}`)}
             </p>
             <p className="mt-1 text-sm leading-relaxed">{current.why}</p>
           </div>
@@ -182,18 +194,18 @@ export function ConceptDrill({
             setAnswered(null)
             setIndex((value) => value + 1)
           }}
-          aria-label={isLast ? 'ดูผลรอบนี้' : 'ไปข้อถัดไป'}
+          aria-label={isLast ? tr('See this round result', 'ดูผลรอบนี้') : tr('Next question', 'ไปข้อถัดไป')}
           className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400"
         >
-          {isLast ? 'ดูผล' : 'ข้อถัดไป'}
+          {isLast ? tr('See result', 'ดูผล') : tr('Next question', 'ข้อถัดไป')}
         </button>
         <button
           type="button"
           onClick={handleRestart}
-          aria-label="สลับโจทย์และเริ่มรอบใหม่"
+          aria-label={tr('Shuffle the questions and start a new round', 'สลับโจทย์และเริ่มรอบใหม่')}
           className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
         >
-          สลับโจทย์ใหม่
+          {tr('Shuffle questions', 'สลับโจทย์ใหม่')}
         </button>
       </div>
     </section>

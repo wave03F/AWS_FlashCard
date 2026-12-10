@@ -1,0 +1,875 @@
+Question 401
+A company wants to make an upfront commitment for continued use of its production Amazon EC2 instances in exchange for a reduced overall cost.
+Which pricing options meet these requirements with the LOWEST cost? (Choose two.)
+A. Spot Instances
+B. On-Demand Instances
+C. Reserved Instances
+D. Savings Plans
+E. Dedicated Hosts
+Answer: C, D
+
+Question 402
+A company runs an on-premises contact center for customers. The company needs to migrate to a cloud-based solution that can deliver artificial intelligence features to improve user experience.
+Which AWS service will meet these requirements?
+A. AWS Wavelength
+B. AWS IAM Identity Center (AWS Single Sign-On)
+C. AWS Direct Connect
+D. Amazon Connect
+Answer: D
+
+Question 403
+A company needs the ability to acquire resources when the resources are needed. The company also needs the ability to release the resources when the resources are no longer needed.
+Which AWS concept represents the company's goals?
+A. Scalability
+B. Sustainability
+C. Elasticity
+D. Operational excellence
+Answer: C
+
+Question 404
+A company wants to use Amazon EC2 instances for a stable production workload that will run for 1 year.
+Which instance purchasing option meets these requirements MOST cost-effectively?
+A. Dedicated Hosts
+B. Reserved Instances
+C. On-Demand Instances
+D. Spot Instances
+Answer: B
+
+Question 405
+A company wants to log in securely to Linux Amazon EC2 instances.
+How can the company accomplish this goal?
+A. Use SSH keys.
+B. Use a VPN.
+C. Use end-to-end encryption.
+D. Use Amazon Route 53.
+Answer: A
+
+Question 406
+A company wants to use a serverless compute service for an application.
+Which AWS service will meet this requirement?
+A. AWS Lambda
+B. AWS CloudFormation
+C. AWS Elastic Beanstalk
+D. Elastic Load Balancing
+Answer: A
+
+Question 407
+A company wants a solution that will automatically adjust the number of Amazon EC2 instances that are being used based on the current load.
+Which AWS offering will meet these requirements?
+A. Dedicated Hosts
+B. Placement groups
+C. Auto Scaling groups
+D. Reserved Instances
+Answer: C
+
+Question 408
+A company is building AWS architecture to deliver real-time data feeds from an on-premises data center into an application that runs on AWS. The company needs a consistent network connection with minimal latency.
+What should the company use to connect the application and the data center to meet these requirements?
+A. AWS Direct Connect
+B. Public internet
+C. AWS VPN
+D. Amazon Connect
+Answer: A
+
+Question 409
+A company plans to migrate its custom marketing application and order-processing application to AWS. The company needs to deploy the applications on different types of instances with various configurations of CPU, memory, storage, and networking capacity.
+Which AWS service should the company use to meet these requirements?
+A. AWS Lambda
+B. Amazon Cognito
+C. Amazon Athena
+D. Amazon EC2
+Answer: D
+
+Question 410
+A company wants to monitor and block malicious HTTP and HTTPS requests that its Amazon CloudFront distributions receive.
+Which AWS service should the company use to meet these requirements?
+A. Amazon GuardDuty
+B. Amazon Inspector
+C. AWS WAF
+D. Amazon Detective
+Answer: C
+
+Question 411
+Which AWS services can host PostgreSQL databases? (Choose two.)
+A. Amazon S3
+B. Amazon Aurora
+C. Amazon EC2
+D. Amazon OpenSearch Service
+E. Amazon Elastic File System (Amazon EFS)
+Answer: B, C
+
+Question 412
+A company wants to migrate its on-premises relational databases to the AWS Cloud. The company wants to use infrastructure as close to its current geographical location as possible.
+Which AWS service or resource should the company use to select its Amazon RDS deployment area?
+A. Amazon Connect
+B. AWS Wavelength
+C. AWS Regions
+D. AWS Direct Connect
+Answer: C
+
+Question 413
+Which AWS service can generate information that can be used by external auditors?
+A. Amazon Cognito
+B. Amazon FSx
+C. AWS Config
+D. Amazon Inspector
+Answer: C
+
+Question 414
+Which AWS service or feature requires an internet service provider (ISP) and a colocation facility to be implemented?
+A. AWS VPN
+B. Amazon Connect
+C. AWS Direct Connect
+D. Internet gateway
+Answer: C
+
+Question 415
+A company wants its Amazon EC2 instances to operate in a highly available environment, even if there is a natural disaster in a particular geographic area.
+Which solution achieves this goal?
+A. Use EC2 instances in multiple AWS Regions.
+B. Use EC2 instances in multiple edge locations.
+C. Use EC2 instances in the same Availability Zone but in different AWS Regions.
+D. Use Amazon CloudFront with the EC2 instances configured as the source.
+Answer: A
+
+Question 416
+Which AWS service allows for file sharing between multiple Amazon EC2 instances?
+A. AWS Direct Connect
+B. AWS Snowball Edge
+C. AWS Backup
+D. Amazon Elastic File System (Amazon EFS)
+Answer: D
+
+Question 417
+A company needs to manage multiple logins across AWS accounts within the same organization in AWS Organizations.
+Which AWS service should the company use to meet this requirement?
+A. Amazon VPC
+B. Amazon GuardDuty
+C. Amazon Cognito
+D. AWS IAM Identity Center
+Answer: D
+
+Question 418
+A company uses Amazon WorkSpaces.
+Which task is the responsibility of AWS, according to the AWS shared responsibility model?
+A. Set up multi-factor authentication (MFA) for each WorkSpaces user account.
+B. Ensure the environmental safety and security of the AWS infrastructure that hosts WorkSpaces.
+C. Provide security for WorkSpaces user accounts through AWS Identity and Access Management (IAM).
+D. Configure AWS CloudTrail to log API calls and user activity.
+Answer: B
+
+Question 419
+A company is migrating its public website to AWS. The company wants to host the domain name for the website on AWS.
+Which AWS service should the company use to meet this requirement?
+A. AWS Lambda
+B. Amazon Route 53
+C. Amazon CloudFront
+D. AWS Direct Connect
+Answer: B
+
+Question 420
+A company uses a third-party identity provider (IdP). The company wants to provide its employees with access to AWS accounts and services without requiring another set of login credentials.
+Which AWS service will meet this requirement?
+A. AWS Directory Service
+B. Amazon Cognito
+C. AWS IAM Identity Center
+D. AWS Resource Access Manager (AWS RAM)
+Answer: C
+
+Question 421
+Which combination of AWS services can be used to move a commercial relational database to an Amazon-managed open-source database? (Choose two.)
+A. AWS Database Migration Service (AWS DMS)
+B. AWS software development kits (SDKs)
+C. AWS Schema Conversion Tool
+D. AWS Systems Manager
+E. Amazon EMR
+Answer: A, C
+
+Question 422
+Which AWS service gives users on-demand, self-service access to AWS compliance control reports?
+A. AWS Config
+B. Amazon GuardDuty
+C. AWS Trusted Advisor
+D. AWS Artifact
+Answer: D
+
+Question 423
+A company is exploring the use of the AWS Cloud, and needs to create a cost estimate for a project before the infrastructure is provisioned.
+Which AWS service or feature can be used to estimate costs before deployment?
+A. AWS Free Tier
+B. AWS Pricing Calculator
+C. AWS Billing and Cost Management
+D. AWS Cost and Usage Report
+Answer: B
+
+Question 424
+A company runs a legacy workload in an on-premises data center. The company wants to migrate the workload to AWS. The company does not want to make any changes to the workload.
+Which migration strategy should the company use?
+A. Repurchase
+B. Replatform
+C. Rehost
+D. Refactor
+Answer: C
+
+Question 425
+A company is planning to migrate applications to the AWS Cloud. During a system audit, the company finds that its content management system (CMS) application is incompatible with cloud environments.
+Which migration strategies will help the company to migrate the CMS application with the LEAST effort? (Choose two.)
+A. Retire
+B. Rehost
+C. Repurchase
+D. Replatform
+E. Refactor
+Answer: C, D
+Note: Review: sources disagree on this one. Because the CMS cannot run in the cloud as it is, rehosting is ruled out; repurchasing (a SaaS CMS) and replatforming need the least effort.
+
+Question 426
+Which of the following are AWS best practice recommendations for the use of AWS Identity and Access Management (IAM)? (Choose two.)
+A. Use the AWS account root user for daily access.
+B. Use access keys and secret access keys on Amazon EC2.
+C. Rotate credentials on a regular basis.
+D. Create a shared set of access keys for system administrators.
+E. Configure multi-factor authentication (MFA).
+Answer: C, E
+
+Question 427
+Which option is AWS responsible for under the AWS shared responsibility model?
+A. Network and firewall configuration
+B. Client-side data encryption
+C. Management of user permissions
+D. Hardware and infrastructure
+Answer: D
+
+Question 428
+A company wants to run a graph query that provides credit card users’ names, addresses, and transactions. The company wants the graph to show if the names, addresses, and transactions indicates possible fraud.
+Which AWS database service will meet these requirements?
+A. Amazon DocumentDB (with MongoDB compatibility)
+B. Amazon Timestream
+C. Amazon DynamoDB
+D. Amazon Neptune
+Answer: D
+
+Question 429
+Which AWS service provides machine learning capability to detect and analyze content in images and videos?
+A. Amazon Connect
+B. Amazon Lightsail
+C. Amazon Personalize
+D. Amazon Rekognition
+Answer: D
+
+Question 430
+A company wants its AWS usage to be more sustainable. The company wants to track, measure, review, and forecast polluting emissions that result from its AWS applications.
+Which AWS service or tool can the company use to meet these requirements?
+A. AWS Health Dashboard
+B. AWS customer carbon footprint tool
+C. AWS Support Center
+D. Amazon QuickSight
+Answer: B
+
+Question 431
+Which AWS service gives users the ability to deploy highly repeatable infrastructure configurations?
+A. AWS CloudFormation
+B. AWS CodeDeploy
+C. AWS CodeBuild
+D. AWS Systems Manager
+Answer: A
+
+Question 432
+A company needs to provide customer service by using voice calls and web chat features.
+Which AWS service should the company use to meet these requirements?
+A. Amazon Aurora
+B. Amazon Connect
+C. Amazon WorkSpaces
+D. AWS Organizations
+Answer: B
+
+Question 433
+Which AWS service is designed to help users handle large amounts of data in a data warehouse environment?
+A. Amazon RDS
+B. Amazon DynamoDB
+C. Amazon Redshift
+D. Amazon Aurora
+Answer: C
+
+Question 434
+A company is building an application that needs to deliver images and videos globally with minimal latency.
+Which approach can the company use to accomplish this in a cost effective manner?
+A. Deliver the content through Amazon CloudFront.
+B. Store the content on Amazon S3 and enable S3 cross-region replication.
+C. Implement a VPN across multiple AWS Regions.
+D. Deliver the content through AWS PrivateLink.
+Answer: A
+
+Question 435
+A company is building a web application using AWS.
+Which AWS service will help prevent network layer DDoS attacks against the web application?
+A. AWS WAF
+B. AWS Firewall Manager
+C. Amazon GuardDuty
+D. AWS Shield
+Answer: D
+
+Question 436
+Which of the following are advantages of moving to the AWS Cloud? (Choose two.)
+A. Users can implement all AWS services in seconds.
+B. AWS assumes all responsibility for the security of infrastructure and applications.
+C. Users experience increased speed and agility.
+D. Users benefit from massive economies of scale.
+E. Users can move hardware from their data center to the AWS Cloud.
+Answer: C, D
+
+Question 437
+Which AWS compute service gives users the ability to securely and reliably run containers at scale?
+A. Amazon Elastic Container Service (Amazon ECS)
+B. Amazon Aurora
+C. Amazon Athena
+D. Amazon Polly
+Answer: A
+
+Question 438
+Which AWS tool or feature acts as a VPC firewall at the subnet level?
+A. Security group
+B. Network ACL
+C. Traffic Mirroring
+D. Internet gateway
+Answer: B
+
+Question 439
+A company runs an application on AWS that performs batch jobs. The application is fault-tolerant and can handle interruptions. The company wants to optimize the cost to run the application.
+Which AWS offering will meet these requirements?
+A. Amazon Macie
+B. Amazon Neptune
+C. Amazon EC2 Spot Instances
+D. Amazon EC2 On-Demand Instances
+Answer: C
+
+Question 440
+Which AWS service can be used to send alerts when a specific Amazon CloudWatch alarm is invoked?
+A. AWS CloudTrail
+B. Amazon Simple Notification Service (Amazon SNS)
+C. Amazon Simple Queue Service (Amazon SQS)
+D. Amazon EventBridge
+Answer: B
+
+Question 441
+A cloud practitioner wants to use a highly available and scalable DNS service for its AWS workload.
+Which AWS service will meet this requirement?
+A. Amazon Route 53
+B. Amazon Lightsail
+C. AWS Amplify Hosting
+D. Amazon S3
+Answer: A
+
+Question 442
+According to the AWS shared responsibility model, which task is the customer's responsibility?
+A. Maintaining the infrastructure needed to run AWS Lambda
+B. Updating the operating system of Amazon DynamoDB instances
+C. Maintaining Amazon S3 infrastructure
+D. Updating the guest operating system on Amazon EC2 instances
+Answer: D
+
+Question 443
+A company is learning about its responsibilities that are related to the management of Amazon EC2 instances.
+Which tasks for EC2 instances are the company’s responsibility, according to the AWS shared responsibility model? (Choose two.)
+A. Install and patch the machine hypervisor.
+B. Patch the guest operating system.
+C. Encrypt data at rest on associated storage.
+D. Install the physical hardware and cabling.
+E. Provide physical security for the EC2 instances.
+Answer: B, C
+
+Question 444
+A company runs MySQL database workloads on self-managed servers in an on-premises data center. The company wants to migrate the database workloads to an AWS managed service.
+Which migration strategy should the company use?
+A. Rehost
+B. Repurchase
+C. Refactor
+D. Replatform
+Answer: D
+
+Question 445
+Which option is a customer responsibility when using Amazon DynamoDB under the AWS Shared Responsibility Model?
+A. Physical security of DynamoDB
+B. Patching of DynamoDB
+C. Access to DynamoDB tables
+D. Encryption of data at rest in DynamoDB
+Answer: C
+
+Question 446
+Which option is a benefit of the economies of scale based on the advantages of cloud computing?
+A. The ability to trade variable expense for fixed expense
+B. Increased speed and agility
+C. Lower variable costs over fixed costs
+D. Increased operational costs across data centers
+Answer: C
+
+Question 447
+A company is planning to migrate a monolithic application to AWS. The company wants to modernize the application by splitting it into microservices. The company will deploy the microservices on AWS.
+Which migration strategy should the company use?
+A. Rehost
+B. Repurchase
+C. Replatform
+D. Refactor
+Answer: D
+
+Question 448
+A company wants to implement detailed tracking of its cloud costs by department and project.
+Which AWS feature or service should the company use?
+A. Consolidated billing
+B. Cost allocation tags
+C. AWS Marketplace
+D. AWS Budgets
+Answer: B
+
+Question 449
+A user wants to invoke an AWS Lambda function when an Amazon EC2 instance enters the “stopping” state.
+Which AWS service is appropriate for this use case?
+A. Amazon EventBridge
+B. AWS Config
+C. Amazon Simple Notification Service (Amazon SNS)
+D. AWS CloudFormation
+Answer: A
+
+Question 450
+A company has a MariaDB database on premises. The company wants to move the data to the AWS Cloud.
+Which AWS service will host this database with the LEAST amount of operational overhead?
+A. Amazon RDS
+B. Amazon Neptune
+C. Amazon S3
+D. Amazon DynamoDB
+Answer: A
+
+Question 451
+Which AWS service or feature supports governance, compliance, and risk auditing of AWS accounts?
+A. Multi-factor authentication (MFA)
+B. AWS Lambda
+C. Amazon Simple Notification Service (Amazon SNS)
+D. AWS CloudTrail
+Answer: D
+
+Question 452
+Which AWS Cloud design principle is a company using when the company implements AWS CloudTrail?
+A. Activate traceability.
+B. Use serverless compute architectures.
+C. Perform operations as code.
+D. Go global in minutes.
+Answer: A
+
+Question 453
+A company needs a threat detection service that will continuously monitor its AWS accounts, workloads, and Amazon S3 buckets for malicious activity and unauthorized behavior.
+Which AWS service meets these requirements?
+A. AWS Shield
+B. AWS Firewall Manager
+C. Amazon GuardDuty
+D. Amazon Inspector
+Answer: C
+
+Question 454
+A company is planning to migrate to the AWS Cloud. The company is conducting organizational transformation and wants to become more responsive to customer inquiries and feedback.
+Which task should the company perform to meet these requirements, according to the AWS Cloud Adoption Framework (AWS CAF)?
+A. Realign teams to focus on products and value streams.
+B. Create new value propositions with new products and services.
+C. Use a new data and analytics platform to create actionable insights.
+D. Migrate and modernize legacy infrastructure.
+Answer: A
+
+Question 455
+A company wants to rightsize its Amazon EC2 instances.
+Which configuration change will meet this requirement with the LEAST operational overhead?
+A. Add EC2 instances in another Availability Zone.
+B. Change the size and type of the EC2 instances based on utilization.
+C. Convert the payment method from On-Demand to Savings Plans.
+D. Reprovision the EC2 instances with a larger instance type.
+Answer: B
+
+Question 456
+Which AWS service supports user sign-up functionality and authentication to mobile and web applications?
+A. Amazon Cognito
+B. AWS Config
+C. Amazon GuardDuty
+D. AWS Systems Manager
+Answer: A
+
+Question 457
+Which of the following is a software development framework that a company can use to define cloud resources as code and provision the resources through AWS CloudFormation?
+A. AWS CLI
+B. AWS Developer Center
+C. AWS Cloud Development Kit (AWS CDK)
+D. AWS CodeStar
+Answer: C
+
+Question 458
+Which benefit of the AWS Cloud helps companies achieve lower usage costs because of the aggregate usage of all AWS users?
+A. No need to guess capacity
+B. Ability to go global in minutes
+C. Economies of scale
+D. Increased speed and agility
+Answer: C
+
+Question 459
+Which task is the responsibility of the customer, according to the AWS shared responsibility model?
+A. Patch the Amazon DynamoDB operating system.
+B. Secure Amazon CloudFront edge locations by allowing physical access according to the principle of least privilege.
+C. Protect the hardware that runs AWS services.
+D. Use AWS Identity and Access Management (IAM) according to the principle of least privilege.
+Answer: D
+
+Question 460
+A company wants to manage its cloud resources by using infrastructure as code (IaC) templates. The company needs to meet compliance requirements.
+Which AWS service should the company use to meet these requirements?
+A. AWS Artifact
+B. AWS Resource Explorer
+C. AWS License Manager
+D. AWS Service Catalog
+Answer: D
+
+Question 461
+A systems administrator wants to monitor the CPU utilization of a company's Amazon EC2 instances.
+Which AWS service can provide this information?
+A. AWS Config
+B. AWS Trusted Advisor
+C. AWS CloudTrail
+D. Amazon CloudWatch
+Answer: D
+
+Question 462
+A company wants to migrate all of its on-premises infrastructure to the AWS Cloud. Before migration, the company wants estimate of costs for running its as-is infrastructure.
+Which AWS service or principle should the company use to meet this requirement?
+A. AWS Pricing Calculator
+B. AWS Well-Architected Framework
+C. AWS shared responsibility model
+D. AWS Cloud Adoption Framework (AWS CAF)
+Answer: A
+
+Question 463
+An independent software vendor wants to deliver and share its custom Amazon Machine Images (AMIs) to prospective customers.
+Which AWS service will meet these requirements?
+A. AWS Marketplace
+B. AWS Data Exchange
+C. Amazon EC2
+D. AWS Organizations
+Answer: A
+
+Question 464
+Which component must be attached to a VPC to enable inbound internet access?
+A. NAT gateway
+B. VPC endpoint
+C. VPN connection
+D. Internet gateway
+Answer: D
+
+Question 465
+Which AWS service supports a company's ability to treat infrastructure as code?
+A. AWS CodeDeploy
+B. AWS Elastic Beanstalk
+C. Amazon API Gateway
+D. AWS CloudFormation
+Answer: D
+
+Question 466
+A company is building an application that will receive millions of database queries each second. The company needs the data store for the application to scale to meet these needs.
+Which AWS service will meet this requirement?
+A. Amazon DynamoDB
+B. AWS Cloud9
+C. Amazon ElastiCache for Memcached
+D. Amazon Neptune
+Answer: A
+
+Question 467
+An AWS user wants to proactively detect when an instance or account might be compromised or if there are threats from attacks.
+Which AWS service should the user choose?
+A. Amazon GuardDuty
+B. AWS WAF
+C. AWS Shield
+D. Amazon Inspector
+Answer: A
+
+Question 468
+A company is developing an application that uses multiple AWS services. The application needs to use temporary, limited-privilege credentials for authentication with other AWS APIs.
+Which AWS service or feature should the company use to meet these authentication requirements?
+A. Amazon API Gateway
+B. IAM users
+C. AWS Security Token Service (AWS STS)
+D. IAM instance profiles
+Answer: C
+
+Question 469
+Which AWS Support plan provides the full set of AWS Trusted Advisor checks at the LOWEST cost?
+A. AWS Developer Support
+B. AWS Business Support
+C. AWS Enterprise On-Ramp Support
+D. AWS Enterprise Support
+Answer: B
+
+Question 470
+A company's application is running on Amazon EC2 instances. The company is planning a partial migration to a serverless architecture in the next year and wants to pay for resources up front.
+Which AWS purchasing option will optimize the company's costs?
+A. Convertible Reserved Instances
+B. Spot Instances
+C. EC2 Instance Savings Plans
+D. Compute Savings Plan
+Answer: D
+Note: Compute Savings Plans also cover AWS Lambda and AWS Fargate, so the commitment still applies after the move to serverless.
+
+Question 471
+A retail company is building a new mobile app. The company is evaluating whether to build the app at an on-premises data center or in the AWS Cloud.
+Which of the following are benefits of building this app in the AWS Cloud? (Choose two.)
+A. A large, upfront capital expense and low variable expenses
+B. Increased speed for trying out new projects
+C. Complete control over the physical security of the infrastructure
+D. Flexibility to scale up in minutes as the application becomes popular
+E. Ability to pick the specific data centers that will host the application servers
+Answer: B, D
+
+Question 472
+A company must archive its documents by using a write-once, read-many (WORM) model to meet legal and compliance obligations.
+Which feature of Amazon S3 can the company use to meet this requirement?
+A. S3 Versioning
+B. S3 bucket policy
+C. S3 Glacier Vault Lock
+D. S3 multi-factor authentication (MFA) delete
+Answer: C
+
+Question 473
+A company has batch workloads that need to run for short periods of time on Amazon EC2. The workloads can handle interruptions and can start again from where they ended.
+What is the MOST cost-effective EC2 instance purchasing option to meet these requirements?
+A. Reserved Instances
+B. Spot Instances
+C. Dedicated Instances
+D. On-Demand Instances
+Answer: B
+
+Question 474
+A company needs to deploy a PostgreSQL database into Amazon RDS. The database must be highly available and fault tolerant.
+Which AWS solution should the company use to meet these requirements?
+A. Amazon RDS with a single Availability Zone
+B. Amazon RDS snapshots
+C. Amazon RDS with multiple Availability Zones
+D. AWS Database Migration Service (AWS DMS)
+Answer: C
+
+Question 475
+What is the MOST secure way to store passwords on AWS?
+A. Store passwords in an Amazon S3 bucket.
+B. Store passwords as AWS CloudFormation parameters.
+C. Store passwords in AWS Storage Gateway.
+D. Store passwords in AWS Secrets Manager.
+Answer: D
+
+Question 476
+Which statements accurately describe the relationships among components of AWS global infrastructure? (Choose two.)
+A. There are more AWS Regions than Availability Zones.
+B. There are more edge locations than AWS Regions.
+C. An edge location is an Availability Zone.
+D. There are more AWS Regions than edge locations.
+E. There are more Availability Zones than AWS Regions.
+Answer: B, E
+
+Question 477
+Which AWS service provides DNS resolution?
+A. Amazon CloudFront
+B. Amazon VPC
+C. Amazon Route 53
+D. AWS Direct Connect
+Answer: C
+
+Question 478
+A company needs to host an application in a specific geographic area to comply with regulations.
+Which feature of the AWS global infrastructure will help the company meet this requirement?
+A. Scalability
+B. Global footprint
+C. Availability
+D. Performance
+Answer: B
+
+Question 479
+Which AWS service is a cloud security posture management (CSPM) service that aggregates alerts from various AWS services and partner products in a standardized format?
+A. AWS Security Hub
+B. AWS Trusted Advisor
+C. Amazon EventBridge
+D. Amazon GuardDuty
+Answer: A
+
+Question 480
+An ecommerce company plans to move its data center workload to the AWS Cloud to support highly dynamic usage patterns.
+Which benefits make the AWS Cloud cost-effective for the migration of this type of workload? (Choose two.)
+A. Reliability
+B. Security
+C. Elasticity
+D. Pay-as-you-go resource
+E. High availability
+Answer: C, D
+
+Question 481
+When designing AWS workloads to be operational even when there are component failures, what is an AWS best practice?
+A. Perform quarterly disaster recovery tests.
+B. Place the main component on the us-east-1 Region.
+C. Design for automatic failover to healthy resources.
+D. Design workloads to fit on a single Amazon EC2 instance.
+Answer: C
+
+Question 482
+Which of the following can the AWS Pricing Calculator do?
+A. Project monthly AWS costs.
+B. Calculate historical AWS costs.
+C. Provide in-depth information about AWS pricing strategies.
+D. Provide users with access to their monthly bills.
+Answer: A
+
+Question 483
+Which AWS solution gives companies the ability to use protocols such as NFS to store and retrieve objects in Amazon S3?
+A. Amazon FSx for Lustre
+B. AWS Storage Gateway volume gateway
+C. AWS Storage Gateway file gateway
+D. Amazon Elastic File System (Amazon EFS)
+Answer: C
+
+Question 484
+A user has been granted permission to change their own IAM user password.
+Which AWS services can the user use to change the password? (Choose two.)
+A. AWS Command Line Interface (AWS CLI)
+B. AWS Key Management Service (AWS KMS)
+C. AWS Management Console
+D. AWS Resource Access Manager (AWS RAM)
+E. AWS Secrets Manager
+Answer: A, C
+
+Question 485
+Which task is the customer's responsibility, according to the AWS shared responsibility model?
+A. Patch a guest operating system that is deployed on an Amazon EC2 instance.
+B. Control physical access to an AWS data center.
+C. Control access to AWS underlying hardware.
+D. Patch a host operating system that is deployed on Amazon S3.
+Answer: A
+
+Question 486
+Which AWS service or feature provides a firewall at the subnet level within a VPC?
+A. Security group
+B. Network ACL
+C. Elastic network interface
+D. AWS WAF
+Answer: B
+
+Question 487
+A company wants to use automated video analysis to identify employees that are accessing its offices.
+Which AWS service will meet this requirement?
+A. Amazon Rekognition
+B. Amazon Polly
+C. Amazon Cognito
+D. AWS Lambda
+Answer: A
+
+Question 488
+A company needs to host a web server on Amazon EC2 instances for at least 1 year. The web server cannot tolerate interruption.
+Which EC2 instance purchasing option will meet these requirements MOST cost-effectively?
+A. On-Demand Instances
+B. Partial Upfront Reserved Instances
+C. Spot Instances
+D. No Upfront Reserved Instances
+Answer: B
+Note: Paying more up front gives a bigger Reserved Instance discount, so Partial Upfront is cheaper overall than No Upfront.
+
+Question 489
+Which guidelines are best practices for using AWS Identity and Access Management (IAM)? (Choose two.)
+A. Share access keys.
+B. Create individual IAM users.
+C. Use inline policies instead of customer managed policies.
+D. Grant maximum privileges to IAM users.
+E. Use groups to assign permissions to IAM users.
+Answer: B, E
+
+Question 490
+Which AWS service is always provided at no charge?
+A. Amazon S3
+B. AWS Identity and Access Management (IAM)
+C. Elastic Load Balancers
+D. AWS WAF
+Answer: B
+
+Question 491
+Which advantage of cloud computing allows users to scale resources up and down based on the amount of load that an application supports?
+A. Go global in minutes
+B. Stop guessing capacity
+C. Benefit from massive economies of scale
+D. Trade fixed expense for variable expense
+Answer: B
+
+Question 492
+A company is requesting Payment Card Industry (PCI) reports that validate the operating effectiveness of AWS security controls.
+How should the company obtain these reports?
+A. Contact AWS Support.
+B. Download reports from AWS Artifact.
+C. Download reports from AWS Security Hub.
+D. Contact an AWS technical account manager (TAM).
+Answer: B
+
+Question 493
+An ecommerce company wants to distribute traffic between the Amazon EC2 instances that host its website.
+Which AWS service or resource will meet these requirements?
+A. Application Load Balancer
+B. AWS WAF
+C. AWS CloudHSM
+D. AWS Direct Connect
+Answer: A
+
+Question 494
+Which AWS services or features form the AWS Cloud global infrastructure? (Choose two.)
+A. Availability Zones
+B. Amazon ElastiCache
+C. AWS Regions
+D. Amazon S3
+E. Amazon VPC
+Answer: A, C
+
+Question 495
+According to the AWS shared responsibility model, which of the following are AWS responsibilities? (Choose two.)
+A. Network infrastructure and virtualization of infrastructure
+B. Security of application data
+C. Guest operating systems
+D. Physical security of hardware
+E. Credentials and policies
+Answer: A, D
+
+Question 496
+A company uses Amazon Aurora as its database service. The company wants to encrypt its databases and database backups.
+Which party manages the encryption of the database clusters and database snapshots, according to the AWS shared responsibility model?
+A. AWS
+B. The company
+C. AWS Marketplace partners
+D. Third-party partners
+Answer: B
+
+Question 497
+A company is hosting a web application on Amazon EC2 instances. The company wants to implement custom conditions to filter and control inbound web traffic.
+Which AWS service will meet these requirements?
+A. Amazon GuardDuty
+B. AWS WAF
+C. Amazon Macie
+D. AWS Shield
+Answer: B
+
+Question 498
+A company wants to maintain bandwidth throughput and provide a more consistent network experience than public internet-based connections.
+Which AWS service should the company choose?
+A. AWS VPN
+B. AWS Direct Connect
+C. Amazon Connect
+D. Amazon CloudFront
+Answer: B
+
+Question 499
+A company has temporary workload that is also variable. The company needs to use Amazon EC2 instances for the workload. The EC2 instances need to handle short bursts of work that cannot stop before finishing.
+Which purchase option will meet these requirements?
+A. Spot Instances
+B. On-Demand Instances
+C. Savings Plan
+D. Reserved Instances
+Answer: B
+
+Question 500
+A company's employees are working from home. The company wants its employees to use their personal devices to connect to a managed workstation in the AWS Cloud.
+Which AWS service should the company use to provide the remote environment?
+A. Amazon Workspaces
+B. AWS Cloud9
+C. AWS Outposts
+D. Amazon Lightsail
+Answer: A

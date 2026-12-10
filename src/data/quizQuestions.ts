@@ -1,5 +1,7 @@
+import { applyEnglishById } from '../i18n/localize'
 import type { QuizDomain, QuizDomainFilter, QuizQuestion } from '../types'
 import { QUIZ_DOMAINS } from '../types'
+import { QUIZ_EN } from './en/quiz-2'
 
 /**
  * Scenario-based practice questions written for this app.
@@ -760,6 +762,9 @@ export const quizQuestions: QuizQuestion[] = [
   },
 ]
 
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+applyEnglishById(quizQuestions, QUIZ_EN)
+
 /** Number of questions in the bank. */
 export const TOTAL_QUESTIONS = quizQuestions.length
 
@@ -784,6 +789,11 @@ export const QUIZ_DOMAIN_LABELS_TH: Record<QuizDomain, string> = {
   'Security & Compliance': 'ความปลอดภัยและการกำกับ',
   Technology: 'เทคโนโลยีและบริการ',
   'Billing & Support': 'ค่าใช้จ่ายและซัพพอร์ต',
+  'AI & ML Fundamentals': 'พื้นฐาน AI และ ML',
+  'GenAI Fundamentals': 'พื้นฐาน Generative AI',
+  'Foundation Model Applications': 'การใช้งาน Foundation Model',
+  'Responsible AI': 'Responsible AI',
+  'AI Security & Governance': 'ความปลอดภัยและการกำกับดูแล AI',
 }
 
 /** Tailwind accents per domain. */
@@ -792,4 +802,20 @@ export const QUIZ_DOMAIN_STYLES: Record<QuizDomain, { badge: string; dot: string
   'Security & Compliance': { badge: 'bg-red-500 text-white', dot: 'bg-red-500' },
   Technology: { badge: 'bg-indigo-500 text-white', dot: 'bg-indigo-500' },
   'Billing & Support': { badge: 'bg-emerald-500 text-white', dot: 'bg-emerald-500' },
+  'AI & ML Fundamentals': { badge: 'bg-sky-500 text-white', dot: 'bg-sky-500' },
+  'GenAI Fundamentals': { badge: 'bg-fuchsia-600 text-white', dot: 'bg-fuchsia-600' },
+  'Foundation Model Applications': { badge: 'bg-indigo-500 text-white', dot: 'bg-indigo-500' },
+  'Responsible AI': { badge: 'bg-emerald-500 text-white', dot: 'bg-emerald-500' },
+  'AI Security & Governance': { badge: 'bg-red-500 text-white', dot: 'bg-red-500' },
+}
+
+/** Counts questions per domain for any bank, plus the "all" total. */
+export function countQuizDomains(
+  bank: readonly QuizQuestion[],
+  domains: readonly QuizDomain[],
+): Record<QuizDomainFilter, number> {
+  const counts = { all: bank.length } as Record<QuizDomainFilter, number>
+  for (const domain of domains) counts[domain] = 0
+  for (const question of bank) counts[question.domain] = (counts[question.domain] ?? 0) + 1
+  return counts
 }

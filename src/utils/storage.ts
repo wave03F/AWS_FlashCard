@@ -1,4 +1,5 @@
 import type { LeaderboardEntry, MatchMode, StarRating, UserProgress } from '../types'
+import { trNow } from '../i18n/translateNow'
 import { MATCH_MODES } from '../types'
 
 /** Default localStorage key: the Cloud Practitioner progress document. */
@@ -24,7 +25,9 @@ const LEGACY_DIFFICULTY_TO_MODE: Record<string, MatchMode> = { hard: 'meaning' }
 export const MAX_PLAYER_NAME_LENGTH = 20
 
 /** Name used when the player leaves the field blank. */
-export const ANONYMOUS_NAME = 'ผู้เล่นนิรนาม'
+export function anonymousName(): string {
+  return trNow('Anonymous player', 'ผู้เล่นนิรนาม')
+}
 
 /** Progress used for a brand new user, or whenever stored data is unusable. */
 export const DEFAULT_PROGRESS: UserProgress = {
@@ -70,10 +73,10 @@ export function defaultProgress(): UserProgress {
 
 /** Trims and length-caps a player name, falling back to the anonymous label. */
 export function sanitizePlayerName(value: unknown): string {
-  if (typeof value !== 'string') return ANONYMOUS_NAME
+  if (typeof value !== 'string') return anonymousName()
   // Collapse whitespace so names cannot be padded to fake a different entry.
   const cleaned = value.replace(/\s+/g, ' ').trim().slice(0, MAX_PLAYER_NAME_LENGTH)
-  return cleaned.length === 0 ? ANONYMOUS_NAME : cleaned
+  return cleaned.length === 0 ? anonymousName() : cleaned
 }
 
 /**

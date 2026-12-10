@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatSeconds } from '../../hooks/useMatchGame'
+import { useLang } from '../../i18n/LanguageContext'
 
 interface TimerProps {
   /** Epoch ms when the game started; null means it has not started yet. */
@@ -15,6 +16,7 @@ interface TimerProps {
  */
 export function Timer({ startTime, isRunning, frozenSeconds = null }: TimerProps) {
   const [elapsed, setElapsed] = useState(0)
+  const { tr } = useLang()
 
   useEffect(() => {
     if (startTime === null || !isRunning) return
@@ -36,7 +38,7 @@ export function Timer({ startTime, isRunning, frozenSeconds = null }: TimerProps
   return (
     <span
       className="tabular-nums font-semibold text-slate-700"
-      aria-label={`เวลาที่ใช้ ${seconds} วินาที`}
+      aria-label={`${tr('Time used', 'เวลาที่ใช้')} ${seconds} ${tr('seconds', 'วินาที')}`}
     >
       {formatSeconds(seconds)}
     </span>

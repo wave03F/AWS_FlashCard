@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useLang } from '../../i18n/LanguageContext'
 import { SUPPORT_PLAN_STYLES, supportPlanById, supportPlans } from '../../data/supportPlans'
 import {
   SUPPORT_TABLES,
@@ -8,20 +9,21 @@ import {
   type SupportTableId,
   type TableBlank,
 } from '../../data/supportTableGame'
+import { IconCheck, IconCross } from '../../components/ui/Icons'
 
 type TableChoice = SupportTableId | 'both'
 type BlankCount = 6 | 12 | 'all'
 
-const TABLE_CHOICES: { id: TableChoice; label: string }[] = [
-  { id: 'response', label: 'ตารางเวลาตอบกลับ' },
-  { id: 'features', label: 'ตารางสิทธิ์ที่ได้' },
-  { id: 'both', label: 'ทั้งสองตาราง' },
+const TABLE_CHOICES: { id: TableChoice; label: string; labelTh: string }[] = [
+  { id: 'response', label: 'Response time table', labelTh: 'ตารางเวลาตอบกลับ' },
+  { id: 'features', label: 'Entitlements table', labelTh: 'ตารางสิทธิ์ที่ได้' },
+  { id: 'both', label: 'Both tables', labelTh: 'ทั้งสองตาราง' },
 ]
 
-const COUNT_CHOICES: { id: BlankCount; label: string }[] = [
-  { id: 6, label: '6 ช่อง' },
-  { id: 12, label: '12 ช่อง' },
-  { id: 'all', label: 'ปิดทั้งตาราง' },
+const COUNT_CHOICES: { id: BlankCount; label: string; labelTh: string }[] = [
+  { id: 6, label: '6 blanks', labelTh: '6 ช่อง' },
+  { id: 12, label: '12 blanks', labelTh: '12 ช่อง' },
+  { id: 'all', label: 'Hide the whole table', labelTh: 'ปิดทั้งตาราง' },
 ]
 
 function tableIdsFor(choice: TableChoice): SupportTableId[] {
@@ -31,11 +33,12 @@ function tableIdsFor(choice: TableChoice): SupportTableId[] {
 const CELL = 'px-2.5 py-2 text-sm align-top'
 
 /**
- * "เกมจำตาราง": the two support plan tables with random cells blanked. Pick a
+ * Table memory game: the two support plan tables with random cells blanked. Pick a
  * blank, choose its value, and the game moves on to the next blank. Nothing is
  * persisted; it is a scratchpad for memorising the tables.
  */
 export function SupportTableGame() {
+  const { tr } = useLang()
   const [tableChoice, setTableChoice] = useState<TableChoice>('response')
   const [countChoice, setCountChoice] = useState<BlankCount>(6)
   const [blanks, setBlanks] = useState<TableBlank[] | null>(null)
@@ -85,19 +88,21 @@ export function SupportTableGame() {
         id="table-game"
         className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200"
       >
-        <h2 className="text-lg font-bold text-slate-900">เกมจำตาราง Support Plan</h2>
+        <h2 className="text-lg font-bold text-slate-900">{tr('Support Plan table memory game', 'เกมจำตาราง Support Plan')}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          ระบบจะปิดช่องในตารางแบบสุ่ม คลิกช่อง “?” แล้วเลือกค่าที่ถูก ช่องที่ไม่ได้ปิดคือตัวช่วย
-          ถ้าอยากทดสอบจริงให้เลือก “ปิดทั้งตาราง” ผลตรงนี้ไม่ถูกบันทึก ฝึกซ้ำได้ไม่จำกัด
+          {tr(
+            'Random cells in the tables are hidden. Click a “?” cell and pick the right value. The cells left visible are hints. For a real test choose “Hide the whole table”. Results are not saved, so you can repeat as often as you like.',
+            'ระบบจะปิดช่องในตารางแบบสุ่ม คลิกช่อง “?” แล้วเลือกค่าที่ถูก ช่องที่ไม่ได้ปิดคือตัวช่วย ถ้าอยากทดสอบจริงให้เลือก “ปิดทั้งตาราง” ผลตรงนี้ไม่ถูกบันทึก ฝึกซ้ำได้ไม่จำกัด',
+          )}
         </p>
 
         <fieldset className="mt-4">
-          <legend className="text-xs font-bold uppercase tracking-wide text-slate-500">ตาราง</legend>
+          <legend className="text-xs font-bold uppercase tracking-wide text-slate-500">{tr('Table', 'ตาราง')}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {TABLE_CHOICES.map((item) => (
               <ChoiceChip
                 key={item.id}
-                label={item.label}
+                label={tr(item.label, item.labelTh)}
                 isActive={tableChoice === item.id}
                 onClick={() => setTableChoice(item.id)}
               />
@@ -107,13 +112,17 @@ export function SupportTableGame() {
 
         <fieldset className="mt-4">
           <legend className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            จำนวนช่องที่ปิด
+            {tr('Number of hidden cells', 'จำนวนช่องที่ปิด')}
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {COUNT_CHOICES.map((item) => (
               <ChoiceChip
                 key={String(item.id)}
-                label={item.id === 'all' ? `${item.label} (${poolSize} ช่อง)` : item.label}
+                label={
+                  item.id === 'all'
+                    ? `${tr(item.label, item.labelTh)} (${poolSize} ${tr('cells', 'ช่อง')})`
+                    : tr(item.label, item.labelTh)
+                }
                 isActive={countChoice === item.id}
                 onClick={() => setCountChoice(item.id)}
               />
@@ -126,7 +135,7 @@ export function SupportTableGame() {
           onClick={startNew}
           className="mt-5 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
         >
-          เริ่มเล่น
+          {tr('Start playing', 'เริ่มเล่น')}
         </button>
       </section>
     )
@@ -142,10 +151,10 @@ export function SupportTableGame() {
   return (
     <section id="table-game" className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-slate-900">เกมจำตาราง Support Plan</h2>
+        <h2 className="text-lg font-bold text-slate-900">{tr('Support Plan table memory game', 'เกมจำตาราง Support Plan')}</h2>
         <p className="text-sm text-slate-500">
-          ตอบแล้ว <strong className="tabular-nums text-slate-700">{answeredCount}</strong>/
-          {blanks.length} · ถูก{' '}
+          {tr('Answered', 'ตอบแล้ว')} <strong className="tabular-nums text-slate-700">{answeredCount}</strong>/
+          {blanks.length} · {tr('Correct', 'ถูก')}{' '}
           <strong className="tabular-nums text-emerald-700">{correctCount}</strong>
         </p>
       </div>
@@ -158,7 +167,7 @@ export function SupportTableGame() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse">
                 <caption className="sr-only">
-                  {table.title} บางช่องถูกปิดไว้ให้ทาย
+                  {table.title} {tr('Some cells are hidden for you to guess', 'บางช่องถูกปิดไว้ให้ทาย')}
                 </caption>
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50">
@@ -166,7 +175,7 @@ export function SupportTableGame() {
                       scope="col"
                       className="sticky left-0 bg-slate-50 px-2.5 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-500"
                     >
-                      {tableId === 'response' ? 'ระดับความรุนแรง' : 'สิทธิ์ที่ได้'}
+                      {tableId === 'response' ? tr('Severity', 'ระดับความรุนแรง') : tr('Entitlement', 'สิทธิ์ที่ได้')}
                     </th>
                     {supportPlans.map((plan) => (
                       <th key={plan.id} scope="col" className="px-2.5 py-2 text-left">
@@ -204,7 +213,7 @@ export function SupportTableGame() {
                                 blank={blank}
                                 picked={answers[blank.key]}
                                 isActive={blank.key === activeKey}
-                                label={`${row.label} แผน ${plan.name}`}
+                                label={`${row.label} · ${plan.name}`}
                                 onActivate={() => setActiveKey(blank.key)}
                               />
                             )}
@@ -222,7 +231,9 @@ export function SupportTableGame() {
 
       <div aria-live="polite" className="sr-only">
         {lastResult !== null &&
-          (lastResult.ok ? 'ถูกต้อง' : `ยังไม่ใช่ คำตอบคือ ${lastResult.answer}`)}
+          (lastResult.ok
+            ? tr('Correct', 'ถูกต้อง')
+            : tr(`Not quite. The answer is ${lastResult.answer}`, `ยังไม่ใช่ คำตอบคือ ${lastResult.answer}`))}
       </div>
 
       {isDone ? (
@@ -233,8 +244,14 @@ export function SupportTableGame() {
           </p>
           <p className="mt-2 text-sm text-slate-600">
             {percent === 100
-              ? 'จำตารางได้แม่นทั้งรอบ ลองเพิ่มจำนวนช่องหรือปิดทั้งตาราง'
-              : 'ช่องสีแดงคือช่องที่พลาด ดูคำตอบที่ถูกในช่องนั้นแล้วลองฝึกซ้ำ'}
+              ? tr(
+                  'You nailed the tables this round. Try more hidden cells or hide the whole table.',
+                  'จำตารางได้แม่นทั้งรอบ ลองเพิ่มจำนวนช่องหรือปิดทั้งตาราง',
+                )
+              : tr(
+                  'Red cells are the ones you missed. Check the right answer in each, then practise again.',
+                  'ช่องสีแดงคือช่องที่พลาด ดูคำตอบที่ถูกในช่องนั้นแล้วลองฝึกซ้ำ',
+                )}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {percent < 100 && (
@@ -243,7 +260,7 @@ export function SupportTableGame() {
                 onClick={retryMistakes}
                 className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
               >
-                ฝึกเฉพาะช่องที่พลาด
+                {tr('Practise only the missed cells', 'ฝึกเฉพาะช่องที่พลาด')}
               </button>
             )}
             <button
@@ -251,14 +268,14 @@ export function SupportTableGame() {
               onClick={startNew}
               className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-50"
             >
-              สุ่มช่องใหม่
+              {tr('Reshuffle cells', 'สุ่มช่องใหม่')}
             </button>
             <button
               type="button"
               onClick={() => setBlanks(null)}
               className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
             >
-              เปลี่ยนการตั้งค่า
+              {tr('Change settings', 'เปลี่ยนการตั้งค่า')}
             </button>
           </div>
         </div>
@@ -266,7 +283,7 @@ export function SupportTableGame() {
         active !== undefined && (
           <div className="sticky bottom-2 z-10 rounded-xl bg-indigo-50 p-4 shadow-lg ring-1 ring-indigo-200">
             <p className="text-sm text-indigo-900">
-              ช่องนี้:{' '}
+              {tr('This cell:', 'ช่องนี้:')}{' '}
               <strong className="font-bold">{activeRow?.label}</strong> ·{' '}
               <span
                 className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${SUPPORT_PLAN_STYLES[active.planId].badge}`}
@@ -276,15 +293,18 @@ export function SupportTableGame() {
               {lastResult !== null && (
                 <span
                   aria-hidden="true"
-                  className={`ml-3 font-semibold ${lastResult.ok ? 'text-emerald-700' : 'text-red-700'}`}
+                  className={`ml-3 inline-flex items-center gap-1 font-semibold ${lastResult.ok ? 'text-emerald-700' : 'text-red-700'}`}
                 >
-                  {lastResult.ok ? '✓ ข้อก่อนหน้าถูก' : `✕ ข้อก่อนหน้าคือ “${lastResult.answer}”`}
+                  {lastResult.ok ? <IconCheck /> : <IconCross />}
+                  {lastResult.ok
+                    ? tr('Previous one was right', 'ข้อก่อนหน้าถูก')
+                    : tr(`Previous one was “${lastResult.answer}”`, `ข้อก่อนหน้าคือ “${lastResult.answer}”`)}
                 </span>
               )}
             </p>
             <div
               role="group"
-              aria-label="เลือกค่าที่ถูกสำหรับช่องนี้"
+              aria-label={tr('Choose the right value for this cell', 'เลือกค่าที่ถูกสำหรับช่องนี้')}
               className="mt-3 flex flex-wrap gap-2"
             >
               {active.choices.map((choice) => (
@@ -308,7 +328,7 @@ export function SupportTableGame() {
           onClick={() => setBlanks(null)}
           className="self-start rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
         >
-          เลิกเล่นรอบนี้
+          {tr('Quit this round', 'เลิกเล่นรอบนี้')}
         </button>
       )}
     </section>
@@ -355,13 +375,14 @@ function BlankCell({
   label: string
   onActivate: () => void
 }) {
+  const { tr } = useLang()
   if (picked === undefined) {
     return (
       <button
         type="button"
         onClick={onActivate}
         aria-pressed={isActive}
-        aria-label={`ทายช่อง ${label}`}
+        aria-label={`${tr('Guess cell', 'ทายช่อง')} ${label}`}
         className={[
           'w-full rounded-md px-2 py-1.5 text-center text-sm font-bold transition-colors',
           isActive
@@ -383,11 +404,13 @@ function BlankCell({
           : 'bg-red-50 text-red-800 ring-red-200'
       }`}
     >
-      <span className="sr-only">{isCorrect ? 'ตอบถูก: ' : 'ตอบผิด คำตอบที่ถูกคือ '}</span>
+      <span className="sr-only">
+        {isCorrect ? tr('Correct: ', 'ตอบถูก: ') : tr('Wrong. The right answer is ', 'ตอบผิด คำตอบที่ถูกคือ ')}
+      </span>
       <span className="font-semibold">{blank.answer}</span>
       {!isCorrect && (
         <span className="mt-0.5 block text-xs line-through opacity-70">
-          <span className="sr-only">คุณตอบ </span>
+          <span className="sr-only">{tr('You answered ', 'คุณตอบ ')}</span>
           {picked}
         </span>
       )}

@@ -10,9 +10,11 @@ import {
   cafPerspectives,
   cafPhases,
 } from '../data/cloudAdoptionFramework'
+import { useLang } from '../i18n/LanguageContext'
 
 /** Reading + drilling mode for the AWS Cloud Adoption Framework. */
 export function CafPage() {
+  const { lang, tr } = useLang()
   const drillOptions = cafPerspectives.map((perspective) => ({
     id: perspective.id,
     label: perspective.name,
@@ -27,13 +29,15 @@ export function CafPage() {
           AWS Cloud Adoption Framework
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          CAF คือกรอบสำหรับวางแผนพาองค์กรขึ้นคลาวด์ ไม่ใช่กรอบออกแบบระบบ ตัวเลขที่ต้องจำคือ 6
-          perspectives, 4 transformation domains และ 4 transformation phases
+          {tr(
+            'CAF is a framework for planning an organisation’s move to the cloud, not for designing systems. The numbers to remember are 6 perspectives, 4 transformation domains and 4 transformation phases.',
+            'CAF คือกรอบสำหรับวางแผนพาองค์กรขึ้นคลาวด์ ไม่ใช่กรอบออกแบบระบบ ตัวเลขที่ต้องจำคือ 6 perspectives, 4 transformation domains และ 4 transformation phases',
+          )}
         </p>
       </div>
 
       <section className="rounded-xl bg-indigo-50 p-5 ring-1 ring-indigo-100">
-        <h2 className="text-lg font-bold text-indigo-900">ตัวช่วยจำ</h2>
+        <h2 className="text-lg font-bold text-indigo-900">{tr('Memory aids', 'ตัวช่วยจำ')}</h2>
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
           {CAF_MNEMONICS.map((item) => (
             <div key={item.label} className="rounded-lg bg-white p-3 ring-1 ring-indigo-100">
@@ -48,8 +52,11 @@ export function CafPage() {
       </section>
 
       <ConceptDrill
-        title="ฝึกจับ perspective ให้ไว"
-        blurb="อ่านสถานการณ์แล้วเลือกว่าอยู่ perspective ไหน ผลตรงนี้ไม่ถูกบันทึก ฝึกซ้ำได้ไม่จำกัด"
+        title={tr('Quick perspective drill', 'ฝึกจับ perspective ให้ไว')}
+        blurb={tr(
+          'Read the scenario and pick which perspective it belongs to. Results are not saved, so you can repeat as often as you like.',
+          'อ่านสถานการณ์แล้วเลือกว่าอยู่ perspective ไหน ผลตรงนี้ไม่ถูกบันทึก ฝึกซ้ำได้ไม่จำกัด',
+        )}
         options={drillOptions}
         items={cafDrillItems}
       />
@@ -76,7 +83,7 @@ export function CafPage() {
                     <h3 className="text-xl font-bold leading-tight text-slate-900">
                       {perspective.name}
                     </h3>
-                    <p className="text-sm text-slate-500">{perspective.nameTh}</p>
+                    {lang === 'th' && <p className="text-sm text-slate-500">{perspective.nameTh}</p>}
                   </div>
                 </header>
 
@@ -90,7 +97,7 @@ export function CafPage() {
 
                 <section>
                   <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    ตัวอย่าง capabilities
+                    {tr('Example capabilities', 'ตัวอย่าง capabilities')}
                   </h4>
                   <ul className="flex flex-col gap-1.5">
                     {perspective.capabilities.map((capability) => (
@@ -111,7 +118,7 @@ export function CafPage() {
 
                 <section>
                   <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    ผู้มีส่วนได้ส่วนเสียหลัก
+                    {tr('Key stakeholders', 'ผู้มีส่วนได้ส่วนเสียหลัก')}
                   </h4>
                   <ul className="flex flex-wrap gap-1.5">
                     {perspective.stakeholders.map((stakeholder) => (
@@ -127,7 +134,7 @@ export function CafPage() {
 
                 <section className="rounded-lg bg-orange-50 p-3">
                   <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-orange-700">
-                    จุดที่มักออกสอบ
+                    {tr('Often tested', 'จุดที่มักออกสอบ')}
                   </h4>
                   <p className="text-sm leading-relaxed text-orange-900">{perspective.examTips}</p>
                 </section>
@@ -140,7 +147,10 @@ export function CafPage() {
       <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
         <h2 className="text-lg font-bold text-slate-900">4 transformation phases</h2>
         <p className="mt-1 text-sm text-slate-600">
-          ลำดับสำคัญ ข้อสอบชอบถามว่าเฟสไหนทำอะไร หรือเฟสไหนมาก่อนหลัง
+          {tr(
+            'Order matters. The exam likes to ask what each phase does, or which phase comes first.',
+            'ลำดับสำคัญ ข้อสอบชอบถามว่าเฟสไหนทำอะไร หรือเฟสไหนมาก่อนหลัง',
+          )}
         </p>
         <ol className="mt-3 grid gap-2 sm:grid-cols-2">
           {cafPhases.map((phase, index) => (
@@ -148,7 +158,7 @@ export function CafPage() {
               <p className="text-sm font-bold text-slate-900">
                 <span className="tabular-nums text-slate-400">{index + 1}. </span>
                 {phase.name}
-                <span className="ml-2 text-xs font-normal text-slate-500">{phase.nameTh}</span>
+                {lang === 'th' && <span className="ml-2 text-xs font-normal text-slate-500">{phase.nameTh}</span>}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">{phase.description}</p>
             </li>
@@ -159,8 +169,10 @@ export function CafPage() {
       <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
         <h2 className="text-lg font-bold text-slate-900">4 transformation domains</h2>
         <p className="mt-1 text-sm text-slate-600">
-          เรียงเป็นห่วงโซ่คุณค่า: Technology → Process → Organization → Product
-          แต่ละขั้นเปิดทางให้ขั้นถัดไป
+          {tr(
+            'A value chain: Technology → Process → Organization → Product. Each step opens the way for the next.',
+            'เรียงเป็นห่วงโซ่คุณค่า: Technology → Process → Organization → Product แต่ละขั้นเปิดทางให้ขั้นถัดไป',
+          )}
         </p>
         <ol className="mt-3 grid gap-2 sm:grid-cols-2">
           {cafDomains.map((domain, index) => (
@@ -168,7 +180,7 @@ export function CafPage() {
               <p className="text-sm font-bold text-slate-900">
                 <span className="tabular-nums text-slate-400">{index + 1}. </span>
                 {domain.name}
-                <span className="ml-2 text-xs font-normal text-slate-500">{domain.nameTh}</span>
+                {lang === 'th' && <span className="ml-2 text-xs font-normal text-slate-500">{domain.nameTh}</span>}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">{domain.description}</p>
             </li>
@@ -177,11 +189,14 @@ export function CafPage() {
       </section>
 
       <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
-        <h2 className="text-lg font-bold text-slate-900">CAF ต่างจาก Well-Architected อย่างไร</h2>
+        <h2 className="text-lg font-bold text-slate-900">{tr('How CAF differs from Well-Architected', 'CAF ต่างจาก Well-Architected อย่างไร')}</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse">
             <caption className="sr-only">
-              ตารางเปรียบเทียบ AWS Cloud Adoption Framework กับ AWS Well-Architected Framework
+              {tr(
+                'Comparison of the AWS Cloud Adoption Framework and the AWS Well-Architected Framework',
+                'ตารางเปรียบเทียบ AWS Cloud Adoption Framework กับ AWS Well-Architected Framework',
+              )}
             </caption>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
@@ -189,7 +204,7 @@ export function CafPage() {
                   scope="col"
                   className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-slate-500"
                 >
-                  ประเด็น
+                  {tr('Aspect', 'ประเด็น')}
                 </th>
                 <th scope="col" className="px-3 py-2.5 text-left">
                   <span className="inline-block rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
@@ -220,7 +235,7 @@ export function CafPage() {
           </table>
         </div>
         <p className="mt-4 text-xs text-slate-400">
-          ที่มา:{' '}
+          {tr('Source:', 'ที่มา:')}{' '}
           {CAF_SOURCES.map((source, index) => (
             <span key={source.url}>
               {index > 0 && ' · '}
@@ -239,14 +254,14 @@ export function CafPage() {
 
       <div className="rounded-xl bg-white p-5 text-center shadow-md ring-1 ring-slate-200">
         <p className="text-sm font-medium text-slate-700">
-          อ่านจบแล้วลองเล่นเกมจับคู่ CAF เพื่อวัดว่าจำได้จริง
+          {tr('Finished reading? Play the CAF match game to check you really remember', 'อ่านจบแล้วลองเล่นเกมจับคู่ CAF เพื่อวัดว่าจำได้จริง')}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
             to="/clf/custom-match"
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
-            เกมจับคู่แบบกำหนดเอง
+            {tr('Custom Match', 'เกมจับคู่แบบกำหนดเอง')}
           </Link>
           <Link
             to="/clf/well-architected"
@@ -258,7 +273,7 @@ export function CafPage() {
             to="/clf/quiz"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
-            ไปทำควิซ
+            {tr('Take the quiz', 'ไปทำควิซ')}
           </Link>
         </div>
       </div>

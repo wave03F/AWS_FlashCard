@@ -1,12 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { setCurrentLang } from '../i18n/translateNow'
 import { matchGroupById, pairsForGroups } from './matchDecks'
 import { OWNER_IDS, responsibilityItems } from './sharedResponsibility'
 import {
-  NOT_COVERED,
   SUPPORT_TABLES,
   blankableCells,
   choicesForRow,
   dealBlanks,
+  notCovered,
 } from './supportTableGame'
 
 /** Deterministic rng so dealing is reproducible. */
@@ -39,9 +40,12 @@ describe('shared responsibility data', () => {
 })
 
 describe('support table game', () => {
+  beforeAll(() => setCurrentLang('th'))
+  afterAll(() => setCurrentLang('en'))
+
   it('maps uncovered severities and boolean features to text', () => {
     const basic = SUPPORT_TABLES.response.rows.map((row) => row.values.basic)
-    expect(basic.every((value) => value === NOT_COVERED)).toBe(true)
+    expect(basic.every((value) => value === notCovered())).toBe(true)
     expect(SUPPORT_TABLES.response.rows.find((row) => row.id === 'business-critical-down')?.values.enterprise).toBe(
       'ภายใน 15 นาที',
     )

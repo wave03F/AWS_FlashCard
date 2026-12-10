@@ -1,5 +1,7 @@
 import { memo } from 'react'
+import { useLang } from '../../i18n/LanguageContext'
 import type { MatchCard as MatchCardModel } from '../../types'
+import { IconStar } from '../../components/ui/Icons'
 
 interface MatchCardProps {
   card: MatchCardModel
@@ -25,6 +27,8 @@ export const MatchCard = memo(function MatchCard({
   isStarred,
   onSelect,
 }: MatchCardProps) {
+  const { tr } = useLang()
+
   // Solved tiles leave their grid slot in place so the board never reflows.
   if (card.isMatched) {
     return (
@@ -45,10 +49,10 @@ export const MatchCard = memo(function MatchCard({
 
   const label =
     card.type === 'service'
-      ? `ชื่อบริการ ${card.content}${card.subtitle === undefined ? '' : ` (${card.subtitle})`}${showStar ? ' ติดดาว' : ''}`
+      ? `${tr('Service', 'ชื่อบริการ')} ${card.content}${card.subtitle === undefined ? '' : ` (${card.subtitle})`}${showStar ? ` ${tr('starred', 'ติดดาว')}` : ''}`
       : card.keywords !== undefined
-        ? `คีย์เวิร์ด ${card.keywords.join(', ')}`
-        : `คำอธิบาย ${card.content}`
+        ? `${tr('Keywords', 'คีย์เวิร์ด')} ${card.keywords.join(', ')}`
+        : `${tr('Description', 'คำอธิบาย')} ${card.content}`
 
   return (
     <button
@@ -62,9 +66,7 @@ export const MatchCard = memo(function MatchCard({
       ].join(' ')}
     >
       {showStar && (
-        <span aria-hidden="true" className="absolute right-2 top-1.5 text-sm text-amber-400">
-          ★
-        </span>
+        <IconStar className="absolute right-2 top-2 h-4 w-4" />
       )}
 
       {card.keywords !== undefined ? (

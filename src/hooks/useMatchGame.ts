@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCourse } from '../courses/CourseContext'
 import { examKeywordsFor } from '../data/examKeywords'
 import { FRAMEWORK_MATCH_ITEMS, isFrameworkMode } from '../data/frameworkMatch'
+import { trNow } from '../i18n/translateNow'
 import type {
   MatchItem,
   CategoryFilterValue,
@@ -188,9 +189,21 @@ export function useMatchGame({ services }: UseMatchGameOptions): UseMatchGameRes
       recordDealt(pick.nextDealtIds)
 
       const notices: string[] = []
-      if (usedFallback) notices.push('หมวดนี้มีการ์ดไม่พอสำหรับ 8 คู่ ระบบสุ่มจากทุกหมวดให้แทน')
+      if (usedFallback) {
+        notices.push(
+          trNow(
+            'This category has fewer than 8 pairs of cards, so words are drawn from every category instead',
+            'หมวดนี้มีการ์ดไม่พอสำหรับ 8 คู่ ระบบสุ่มจากทุกหมวดให้แทน',
+          ),
+        )
+      }
       if (pick.cycleRestarted) {
-        notices.push(`เล่นครบทั้ง ${pick.poolSize} คำแล้ว 🎉 เริ่มสับกองใหม่ คำจะเริ่มวนกลับมาอีกครั้ง`)
+        notices.push(
+          trNow(
+            `You have played all ${pick.poolSize} words! The deck is reshuffled, so words will start coming back`,
+            `เล่นครบทั้ง ${pick.poolSize} คำแล้ว! เริ่มสับกองใหม่ คำจะเริ่มวนกลับมาอีกครั้ง`,
+          ),
+        )
       }
       setNotice(notices.length > 0 ? notices.join(' · ') : null)
       setCycle({ remaining: pick.remaining, poolSize: pick.poolSize })

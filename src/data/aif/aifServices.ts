@@ -1,4 +1,6 @@
+import { applyEnglish, applyEnglishById } from '../../i18n/localize'
 import type { AWSService, ServiceScope } from '../../types'
+import { AIF_SERVICES_EN, SCOPE_META_EN } from '../en/aif-3'
 
 /** Badge copy for each exam-guide provenance level. */
 export const SERVICE_SCOPE_META: Record<
@@ -909,6 +911,12 @@ export const aifServices: AWSService[] = [
     examTips: 'ค่า GenAI ส่วนใหญ่มาจากจำนวน token, Provisioned Throughput และ instance ที่ใช้ host โมเดล',
   },
 ]
+
+// English text is layered on top through getters; Thai stays as the fallback and for Thai mode.
+applyEnglishById(aifServices, AIF_SERVICES_EN)
+for (const scope of Object.keys(SCOPE_META_EN) as ServiceScope[]) {
+  applyEnglish(SERVICE_SCOPE_META[scope], SCOPE_META_EN[scope])
+}
 
 /** Fast lookup of every AIF-C01 service id; used to sanitise stored progress. */
 export const AIF_SERVICE_IDS: ReadonlySet<string> = new Set(aifServices.map((service) => service.id))

@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { useCourse } from '../../courses/CourseContext'
-import { CATEGORY_LABELS_TH } from '../../data/awsServices'
+
 import { useBonusRound } from '../../hooks/useBonusRound'
 import { formatSeconds, poolForMode, useMatchGame } from '../../hooks/useMatchGame'
 import { isFrameworkMode } from '../../data/frameworkMatch'
 import { useProgress } from '../../hooks/useProgress'
+import { useLang } from '../../i18n/LanguageContext'
+import { categoryLabel } from '../../i18n/labels'
 import type { MatchItem, CategoryFilterValue } from '../../types'
 import { MATCH_PAIR_COUNT } from '../../types'
 import { matchPool, remainingInCycle } from '../../utils/matchPicker'
-import { ANONYMOUS_NAME, MAX_PLAYER_NAME_LENGTH } from '../../utils/storage'
+import { MAX_PLAYER_NAME_LENGTH, anonymousName } from '../../utils/storage'
 import { Timer } from '../ui/Timer'
 import { BonusRound } from './BonusRound'
 import { MatchCard } from './MatchCard'
@@ -23,6 +25,7 @@ interface MatchGameProps {
 /** Mode picker, playable board, and end-of-game summary. */
 export function MatchGame({ services, onBackHome }: MatchGameProps) {
   const { categories, categoryCounts, matchModes } = useCourse()
+  const { lang, tr } = useLang()
   const hasFrameworkModes = matchModes.some(isFrameworkMode)
   const {
     progress,
@@ -76,45 +79,57 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
     return (
       <div className="flex flex-col gap-6">
         <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
-          <h2 className="text-lg font-bold text-slate-900">1. ใส่ชื่อผู้เล่น</h2>
+          <h2 className="text-lg font-bold text-slate-900">{tr('1. Enter a player name', '1. ใส่ชื่อผู้เล่น')}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            ชื่อนี้จะขึ้นบนกระดานผู้นำเมื่อเล่นจบ เว้นว่างได้ ระบบจะใช้ชื่อ “{ANONYMOUS_NAME}” แทน
+            {tr(
+              `This name appears on the leaderboard when you finish. You can leave it empty and “${anonymousName()}” will be used.`,
+              `ชื่อนี้จะขึ้นบนกระดานผู้นำเมื่อเล่นจบ เว้นว่างได้ ระบบจะใช้ชื่อ “${anonymousName()}” แทน`,
+            )}
           </p>
 
           <label className="mt-4 block">
-            <span className="sr-only">ชื่อผู้เล่น</span>
+            <span className="sr-only">{tr('Player name', 'ชื่อผู้เล่น')}</span>
             <input
               type="text"
               value={playerName}
               onChange={(event) => setPlayerName(event.target.value)}
               maxLength={MAX_PLAYER_NAME_LENGTH}
-              placeholder="เช่น ปองภัย"
-              aria-label="ชื่อผู้เล่นสำหรับบันทึกลงกระดานผู้นำ"
+              placeholder={tr('e.g. Alex', 'เช่น ปองภัย')}
+              aria-label={tr('Player name to save on the leaderboard', 'ชื่อผู้เล่นสำหรับบันทึกลงกระดานผู้นำ')}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 sm:max-w-sm"
             />
           </label>
         </section>
 
         <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
-          <h2 className="text-lg font-bold text-slate-900">2. เลือกหมวด (ไม่บังคับ)</h2>
+          <h2 className="text-lg font-bold text-slate-900">{tr('2. Choose a category (optional)', '2. เลือกหมวด (ไม่บังคับ)')}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            ถ้าหมวดที่เลือกมีไม่ถึง {MATCH_PAIR_COUNT} บริการ ระบบจะสุ่มจากทุกหมวดให้แทน
+            {tr(
+              `If the category has fewer than ${MATCH_PAIR_COUNT} services, words are drawn from every category instead.`,
+              `ถ้าหมวดที่เลือกมีไม่ถึง ${MATCH_PAIR_COUNT} บริการ ระบบจะสุ่มจากทุกหมวดให้แทน`,
+            )}
             {hasFrameworkModes &&
-              ' (ใช้กับโหมดความหมายและจำไปสอบ ส่วนโหมด CAF และ Well-Architected ใช้กองคำของตัวเอง)'}
+              ` ${tr(
+                '(Applies to the Meaning and Exam keywords modes. CAF and Well-Architected use their own word decks.)',
+                '(ใช้กับโหมดความหมายและจำไปสอบ ส่วนโหมด CAF และ Well-Architected ใช้กองคำของตัวเอง)',
+              )}`}
           </p>
 
           <label className="mt-4 block">
-            <span className="sr-only">เลือกหมวดของ AWS Services</span>
+            <span className="sr-only">{tr('Choose an AWS Services category', 'เลือกหมวดของ AWS Services')}</span>
             <select
               value={category}
               onChange={(event) => setCategory(event.target.value as CategoryFilterValue)}
-              aria-label="เลือกหมวดของ AWS Services สำหรับเกมจับคู่"
+              aria-label={tr('Choose an AWS Services category for the match game', 'เลือกหมวดของ AWS Services สำหรับเกมจับคู่')}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 sm:max-w-sm"
             >
-              <option value="all">ทุกหมวด ({categoryCounts.all} บริการ)</option>
+              <option value="all">
+                {tr('All categories', 'ทุกหมวด')} ({categoryCounts.all} {tr('services', 'บริการ')})
+              </option>
               {categories.map((item) => (
                 <option key={item} value={item}>
-                  {CATEGORY_LABELS_TH[item]} — {item} ({categoryCounts[item]} บริการ)
+                  {lang === 'th' ? `${categoryLabel(lang, item)} — ${item}` : item} ({categoryCounts[item]}{' '}
+                  {tr('services', 'บริการ')})
                 </option>
               ))}
             </select>
@@ -122,14 +137,18 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
         </section>
 
         <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
-          <h2 className="text-lg font-bold text-slate-900">3. เลือกโหมดเพื่อเริ่มเล่น</h2>
+          <h2 className="text-lg font-bold text-slate-900">{tr('3. Pick a mode to start', '3. เลือกโหมดเพื่อเริ่มเล่น')}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            กระดานละ {MATCH_PAIR_COUNT} คู่ · {MATCH_PAIR_COUNT * 2} การ์ด
-            ระบบสุ่มแบบกองไพ่: คำที่เล่นไปแล้วจะไม่กลับมาจนกว่าจะเล่นครบทุกคำ คำที่ติดดาว ({summary.starredCount} คำ)
-            หรือจำไม่ได้จะถูกหยิบมาก่อน
+            {tr(
+              `${MATCH_PAIR_COUNT} pairs per board · ${MATCH_PAIR_COUNT * 2} cards. Words are drawn like a deck: a word you have played will not return until you have played every word. Starred words (${summary.starredCount}) and words you do not know are picked first.`,
+              `กระดานละ ${MATCH_PAIR_COUNT} คู่ · ${MATCH_PAIR_COUNT * 2} การ์ด ระบบสุ่มแบบกองไพ่: คำที่เล่นไปแล้วจะไม่กลับมาจนกว่าจะเล่นครบทุกคำ คำที่ติดดาว (${summary.starredCount} คำ) หรือจำไม่ได้จะถูกหยิบมาก่อน`,
+            )}
           </p>
           <p className="mt-2 w-fit rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-            กองนี้เหลือ {setupRemaining}/{setupPool.length} คำที่ยังไม่ได้เล่น
+            {tr(
+              `${setupRemaining}/${setupPool.length} words left unplayed in this deck`,
+              `กองนี้เหลือ ${setupRemaining}/${setupPool.length} คำที่ยังไม่ได้เล่น`,
+            )}
           </p>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -145,27 +164,33 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
                 <button
                   key={mode}
                   type="button"
-                  aria-label={`เริ่มเกมโหมด${meta.label} ${MATCH_PAIR_COUNT} คู่`}
+                  aria-label={tr(
+                    `Start ${meta.label} mode, ${MATCH_PAIR_COUNT} pairs`,
+                    `เริ่มเกมโหมด${meta.labelTh} ${MATCH_PAIR_COUNT} คู่`,
+                  )}
                   onClick={() => startGame(mode, category)}
                   className={`rounded-xl bg-white p-4 text-left ring-2 transition-colors ${meta.tone}`}
                 >
-                  <p className="text-xl font-bold text-slate-900">{meta.label}</p>
-                  <p className="mt-0.5 text-sm text-slate-500">{meta.blurb}</p>
+                  <p className="text-xl font-bold text-slate-900">{tr(meta.label, meta.labelTh)}</p>
+                  <p className="mt-0.5 text-sm text-slate-500">{tr(meta.blurb, meta.blurbTh)}</p>
                   {modePool !== null && (
                     <p className="mt-2 w-fit rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                      เหลือ {modeRemaining}/{modePool.length} คำที่ยังไม่ได้เล่น
+                      {tr(
+                        `${modeRemaining}/${modePool.length} words left unplayed`,
+                        `เหลือ ${modeRemaining}/${modePool.length} คำที่ยังไม่ได้เล่น`,
+                      )}
                     </p>
                   )}
                   <p className="mt-3 text-xs text-slate-500">
-                    สถิติดีที่สุด:{' '}
+                    {tr('Best record:', 'สถิติดีที่สุด:')}{' '}
                     <span className="font-semibold tabular-nums text-emerald-700">
-                      {best === null ? 'ยังไม่มี' : formatSeconds(best)}
+                      {best === null ? tr('none yet', 'ยังไม่มี') : formatSeconds(best)}
                     </span>
                     {bestAttempts !== null && (
                       <>
                         {' · '}
                         <span className="font-semibold tabular-nums text-emerald-700">
-                          {bestAttempts} ครั้ง
+                          {bestAttempts} {tr('tries', 'ครั้ง')}
                         </span>
                       </>
                     )}
@@ -192,10 +217,10 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl bg-white px-5 py-3 shadow-md ring-1 ring-slate-200">
         <p className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-          โหมด{MODE_META[state.mode].label}
+          {tr('Mode:', 'โหมด')} {tr(MODE_META[state.mode].label, MODE_META[state.mode].labelTh)}
         </p>
         <p className="text-sm text-slate-500">
-          เวลา{' '}
+          {tr('Time', 'เวลา')}{' '}
           <Timer
             startTime={state.startTime}
             isRunning={!state.isComplete}
@@ -203,38 +228,38 @@ export function MatchGame({ services, onBackHome }: MatchGameProps) {
           />
         </p>
         <p className="text-sm text-slate-500">
-          ทายไปแล้ว{' '}
-          <strong className="tabular-nums text-slate-700">{state.attempts}</strong> ครั้ง
+          {tr('Guesses', 'ทายไปแล้ว')}{' '}
+          <strong className="tabular-nums text-slate-700">{state.attempts}</strong> {tr('', 'ครั้ง')}
         </p>
         <p className="text-sm text-slate-500">
-          จับคู่ได้{' '}
+          {tr('Matched', 'จับคู่ได้')}{' '}
           <strong className="tabular-nums text-slate-700">
             {state.matchedPairs.length}/{pairCount}
           </strong>
         </p>
         {cycle !== null && (
           <p className="text-sm text-slate-500">
-            เหลือในกอง{' '}
+            {tr('Left in deck', 'เหลือในกอง')}{' '}
             <strong className="tabular-nums text-slate-700">
               {cycle.remaining}/{cycle.poolSize}
             </strong>{' '}
-            คำ
+            {tr('words', 'คำ')}
           </p>
         )}
 
         <button
           type="button"
-          aria-label="เริ่มเกมใหม่และกลับไปหน้าเลือกโหมด"
+          aria-label={tr('Start over and go back to mode selection', 'เริ่มเกมใหม่และกลับไปหน้าเลือกโหมด')}
           onClick={resetGame}
           className="ml-auto rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100"
         >
-          เลือกโหมดใหม่
+          {tr('Choose a new mode', 'เลือกโหมดใหม่')}
         </button>
       </div>
 
       <div
         role="group"
-        aria-label="กระดานเกมจับคู่"
+        aria-label={tr('Match game board', 'กระดานเกมจับคู่')}
         className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
       >
         {state.cards.map((card) => (

@@ -1,17 +1,36 @@
 import { aifExamKeywordsFor } from '../data/aif/aifExamKeywords'
+import { AIF_MATCH_PRESETS, aifMatchDecks, aifMatchGroupById } from '../data/aif/aifMatchDecks'
+import { aifQuizQuestions } from '../data/aif/aifQuiz'
 import { AIF_SERVICE_IDS, aifServices } from '../data/aif/aifServices'
+import { AIF_TOPICS } from '../data/aif/topics'
 import { SERVICE_IDS, awsServices, categoryCounts, countByCategory } from '../data/awsServices'
 import { examKeywordsFor } from '../data/examKeywords'
 import { TRACKED_IDS } from '../data/frameworkMatch'
-import type { AWSService, Category, CategoryFilterValue, MatchMode } from '../types'
-import { AIF_CATEGORIES, CATEGORIES } from '../types'
+import type { MatchPreset } from '../data/matchDecks'
+import { MATCH_PRESETS, matchDecks, matchGroupById } from '../data/matchDecks'
+import { quizQuestions } from '../data/quizQuestions'
+import type { Topic } from '../data/topics/topicTypes'
+import type {
+  AWSService,
+  Category,
+  CategoryFilterValue,
+  MatchDeck,
+  MatchGroup,
+  MatchMode,
+  QuizDomain,
+  QuizQuestion,
+} from '../types'
+import { AIF_CATEGORIES, AIF_QUIZ_DOMAINS, CATEGORIES, QUIZ_DOMAINS } from '../types'
 
 export type CourseId = 'clf' | 'aif'
 
 export interface CourseLink {
   /** Path relative to the course base, e.g. "/learn". "" is the course home. */
   to: string
+  /** English label (default language). */
   label: string
+  /** Thai label. */
+  labelTh: string
 }
 
 /** Everything that differs between the exam courses. */
@@ -37,10 +56,18 @@ export interface CourseConfig {
   matchModes: readonly MatchMode[]
   /** Tabs always visible in the header. */
   mainLinks: readonly CourseLink[]
-  /** Tabs under the "เพิ่มเติม" menu; empty hides the menu. */
+  /** Tabs under the "More" menu; empty hides the menu. */
   moreLinks: readonly CourseLink[]
   /** Whether the online leaderboard (backed by the Lambda API) applies. */
   hasOnlineLeaderboard: boolean
+  /** Scenario quiz bank and its exam domains, in exam-guide order. */
+  quiz: { questions: readonly QuizQuestion[]; domains: readonly QuizDomain[] }
+  /** Decks, lookup and quick-start presets of the Custom Match builder. */
+  matchDecks: readonly MatchDeck[]
+  matchGroupById: ReadonlyMap<string, MatchGroup>
+  matchPresets: readonly MatchPreset[]
+  /** Data-driven topic pages (route = topic id). CLF uses hand-built pages instead. */
+  topics: readonly Topic[]
 }
 
 export const CLF_COURSE: CourseConfig = {
@@ -58,22 +85,27 @@ export const CLF_COURSE: CourseConfig = {
   examKeywordsFor,
   matchModes: ['meaning', 'keyword', 'caf', 'waf'],
   mainLinks: [
-    { to: '', label: 'หน้าแรก' },
-    { to: '/learn', label: 'เรียนรู้' },
-    { to: '/flashcards', label: 'Flash Cards' },
-    { to: '/match', label: 'เกมจับคู่' },
-    { to: '/leaderboard', label: 'อันดับออนไลน์' },
+    { to: '', label: 'Home', labelTh: 'หน้าแรก' },
+    { to: '/learn', label: 'Learn', labelTh: 'เรียนรู้' },
+    { to: '/flashcards', label: 'Flash Cards', labelTh: 'Flash Cards' },
+    { to: '/match', label: 'Match Game', labelTh: 'เกมจับคู่' },
+    { to: '/leaderboard', label: 'Leaderboard', labelTh: 'อันดับออนไลน์' },
   ],
   moreLinks: [
-    { to: '/quiz', label: 'ควิซ' },
-    { to: '/well-architected', label: 'Well-Architected' },
-    { to: '/caf', label: 'CAF' },
-    { to: '/pricing', label: 'Pricing' },
-    { to: '/support', label: 'Support Plans' },
-    { to: '/responsibility', label: 'Shared Responsibility' },
-    { to: '/custom-match', label: 'จับคู่กำหนดเอง' },
+    { to: '/quiz', label: 'Quiz', labelTh: 'ควิซ' },
+    { to: '/well-architected', label: 'Well-Architected', labelTh: 'Well-Architected' },
+    { to: '/caf', label: 'CAF', labelTh: 'CAF' },
+    { to: '/pricing', label: 'Pricing', labelTh: 'Pricing' },
+    { to: '/support', label: 'Support Plans', labelTh: 'Support Plans' },
+    { to: '/responsibility', label: 'Shared Responsibility', labelTh: 'Shared Responsibility' },
+    { to: '/custom-match', label: 'Custom Match', labelTh: 'จับคู่กำหนดเอง' },
   ],
   hasOnlineLeaderboard: true,
+  quiz: { questions: quizQuestions, domains: QUIZ_DOMAINS },
+  matchDecks,
+  matchGroupById,
+  matchPresets: MATCH_PRESETS,
+  topics: [],
 }
 
 export const AIF_COURSE: CourseConfig = {
@@ -90,13 +122,22 @@ export const AIF_COURSE: CourseConfig = {
   examKeywordsFor: aifExamKeywordsFor,
   matchModes: ['meaning', 'keyword'],
   mainLinks: [
-    { to: '', label: 'หน้าแรก' },
-    { to: '/learn', label: 'เรียนรู้' },
-    { to: '/flashcards', label: 'Flash Cards' },
-    { to: '/match', label: 'เกมจับคู่' },
+    { to: '', label: 'Home', labelTh: 'หน้าแรก' },
+    { to: '/learn', label: 'Learn', labelTh: 'เรียนรู้' },
+    { to: '/flashcards', label: 'Flash Cards', labelTh: 'Flash Cards' },
+    { to: '/match', label: 'Match Game', labelTh: 'เกมจับคู่' },
   ],
-  moreLinks: [],
+  moreLinks: [
+    { to: '/quiz', label: 'Quiz', labelTh: 'ควิซ' },
+    ...AIF_TOPICS.map((topic) => ({ to: `/${topic.id}`, label: topic.title, labelTh: topic.title })),
+    { to: '/custom-match', label: 'Custom Match', labelTh: 'จับคู่กำหนดเอง' },
+  ],
   hasOnlineLeaderboard: false,
+  quiz: { questions: aifQuizQuestions, domains: AIF_QUIZ_DOMAINS },
+  matchDecks: aifMatchDecks,
+  matchGroupById: aifMatchGroupById,
+  matchPresets: AIF_MATCH_PRESETS,
+  topics: AIF_TOPICS,
 }
 
 export const COURSES: readonly CourseConfig[] = [CLF_COURSE, AIF_COURSE]

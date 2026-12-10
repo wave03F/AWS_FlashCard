@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from 'react'
-import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../../data/awsServices'
+import { CATEGORY_STYLES } from '../../data/awsServices'
+import { useLang } from '../../i18n/LanguageContext'
+import { categoryLabel } from '../../i18n/labels'
 import type { AWSService } from '../../types'
 import { ServiceIcon } from '../ui/ServiceIcon'
 
@@ -12,6 +14,7 @@ interface FlashCardProps {
 /** A single study card that flips in 3D to reveal the answer, hint, and tips. */
 export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
   const style = CATEGORY_STYLES[service.category]
+  const { lang, tr } = useLang()
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // Space is handled globally by the deck; Enter flips the focused card.
@@ -29,8 +32,8 @@ export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
         aria-pressed={isFlipped}
         aria-label={
           isFlipped
-            ? `ด้านหลังการ์ด ${service.name} กด Enter เพื่อพลิกกลับ`
-            : `ด้านหน้าการ์ด ${service.name} กด Enter เพื่อดูคำตอบ`
+            ? tr(`Back of the ${service.name} card. Press Enter to flip back`, `ด้านหลังการ์ด ${service.name} กด Enter เพื่อพลิกกลับ`)
+            : tr(`Front of the ${service.name} card. Press Enter to see the answer`, `ด้านหน้าการ์ด ${service.name} กด Enter เพื่อดูคำตอบ`)
         }
         onClick={onFlip}
         onKeyDown={handleKeyDown}
@@ -41,7 +44,7 @@ export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${style.badge}`}
           >
-            {CATEGORY_LABELS_TH[service.category]} · {service.category}
+            {lang === 'th' ? `${categoryLabel(lang, service.category)} · ${service.category}` : service.category}
           </span>
 
           <ServiceIcon serviceId={service.id} size={72} className="mt-2" />
@@ -51,7 +54,7 @@ export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
           </h2>
           <p className="text-lg text-slate-500">{service.fullName}</p>
 
-          <p className="mt-4 text-sm text-slate-400">คลิกการ์ด หรือกด Space เพื่อดูคำตอบ</p>
+          <p className="mt-4 text-sm text-slate-400">{tr('Click the card or press Space to see the answer', 'คลิกการ์ด หรือกด Space เพื่อดูคำตอบ')}</p>
         </div>
 
         {/* Back: answer, memory hint, and exam tips when available. */}
@@ -64,14 +67,14 @@ export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
 
           <section>
             <h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-indigo-600">
-              หน้าที่หลัก
+              {tr('What it does', 'หน้าที่หลัก')}
             </h4>
             <p className="text-[15px] leading-relaxed text-slate-700">{service.answer}</p>
           </section>
 
           <section className="rounded-lg bg-amber-50 p-3">
             <h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-amber-700">
-              เคล็ดลับจำ
+              {tr('Memory tip', 'เคล็ดลับจำ')}
             </h4>
             <p className="text-sm leading-relaxed text-amber-900">{service.hint}</p>
           </section>
@@ -79,7 +82,7 @@ export function FlashCard({ service, isFlipped, onFlip }: FlashCardProps) {
           {service.examTips ? (
             <section className="rounded-lg bg-orange-50 p-3">
               <h4 className="mb-1 text-xs font-bold uppercase tracking-wide text-orange-700">
-                จุดที่มักออกสอบ
+                {tr('Often tested', 'จุดที่มักออกสอบ')}
               </h4>
               <p className="text-sm leading-relaxed text-orange-900">{service.examTips}</p>
             </section>

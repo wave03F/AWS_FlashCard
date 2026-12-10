@@ -1,4 +1,5 @@
 import type { FrameworkMatchMode, MatchItem, MatchMode, MatchPair } from '../types'
+import { live } from '../i18n/localize'
 import { SERVICE_IDS } from './awsServices'
 import { pairsForGroups } from './matchDecks'
 
@@ -8,12 +9,12 @@ import { pairsForGroups } from './matchDecks'
  */
 
 function toMatchItem(pair: MatchPair): MatchItem {
-  return {
+  return live(() => ({
     id: pair.pairId,
     name: pair.term,
     fullName: pair.termSubtitle ?? pair.term,
     description: pair.meaning,
-  }
+  }))
 }
 
 /** Groups dealt by each framework mode. */

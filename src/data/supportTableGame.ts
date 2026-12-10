@@ -1,3 +1,4 @@
+import { currentLang, trNow } from '../i18n/translateNow'
 import type { RandomFn, SupportPlanTier } from '../types'
 import { SUPPORT_PLAN_TIERS, SUPPORT_SEVERITIES } from '../types'
 import { shuffle } from '../utils/shuffle'
@@ -14,10 +15,10 @@ export type SupportTableId = 'response' | 'features'
 export const SUPPORT_TABLE_IDS: readonly SupportTableId[] = ['response', 'features'] as const
 
 /** Text shown for a severity a plan does not cover. */
-export const NOT_COVERED = 'ไม่ครอบคลุม'
+export const notCovered = (): string => trNow('Not covered', 'ไม่ครอบคลุม')
 /** Text shown for `true` / `false` feature cells. */
-export const HAS_FEATURE = 'มี'
-export const NO_FEATURE = 'ไม่มี'
+export const hasFeature = (): string => trNow('Yes', 'มี')
+export const noFeature = (): string => trNow('No', 'ไม่มี')
 /** Placeholder cells that carry no information and are never blanked. */
 const PLACEHOLDER = '—'
 
@@ -40,45 +41,69 @@ export interface SupportTable {
 }
 
 function featureText(value: string | boolean): string {
-  if (value === true) return HAS_FEATURE
-  if (value === false) return NO_FEATURE
+  if (value === true) return hasFeature()
+  if (value === false) return noFeature()
   return value
 }
 
-const responseRows: SupportTableRow[] = SUPPORT_SEVERITIES.map((severity) => ({
-  id: severity,
-  label: SEVERITY_LABELS_TH[severity].label,
-  sublabel: SEVERITY_LABELS_TH[severity].example.split(' — ')[0],
-  values: Object.fromEntries(
-    supportPlans.map((plan) => [plan.id, plan.responseTimes[severity] ?? NOT_COVERED]),
-  ) as Record<SupportPlanTier, string>,
-}))
+const buildResponseRows = (): SupportTableRow[] =>
+  SUPPORT_SEVERITIES.map((severity) => ({
+    id: severity,
+    label: SEVERITY_LABELS_TH[severity].label,
+    sublabel: SEVERITY_LABELS_TH[severity].example.split(/ — |: /)[0],
+    values: Object.fromEntries(
+      supportPlans.map((plan) => [plan.id, plan.responseTimes[severity] ?? notCovered()]),
+    ) as Record<SupportPlanTier, string>,
+  }))
 
-const featureRows: SupportTableRow[] = supportFeatureRows.map((row, index) => ({
-  id: `feature-${index}`,
-  label: row.label,
-  values: Object.fromEntries(
-    SUPPORT_PLAN_TIERS.map((tier) => [tier, featureText(row.values[tier])]),
-  ) as Record<SupportPlanTier, string>,
-}))
+const buildFeatureRows = (): SupportTableRow[] =>
+  supportFeatureRows.map((row, index) => ({
+    id: `feature-${index}`,
+    label: row.label,
+    values: Object.fromEntries(
+      SUPPORT_PLAN_TIERS.map((tier) => [tier, featureText(row.values[tier])]),
+    ) as Record<SupportPlanTier, string>,
+  }))
 
-/** Every response time in the table, so any time can be offered on any row. */
-const allResponseTimes = [
-  ...new Set(responseRows.flatMap((row) => Object.values(row.values))),
-]
+function buildTables(): Record<SupportTableId, SupportTable> {
+  const responseRows = buildResponseRows()
+  /** Every response time in the table, so any time can be offered on any row. */
+  const allResponseTimes = [...new Set(responseRows.flatMap((row) => Object.values(row.values)))]
+  return {
+    response: {
+      id: 'response',
+      title: trNow('Response time by severity', 'เวลาตอบกลับตามระดับความรุนแรง'),
+      rows: responseRows,
+      sharedChoices: allResponseTimes,
+    },
+    features: {
+      id: 'features',
+      title: trNow('What each plan includes', 'สิทธิ์ที่ได้ในแต่ละแผน'),
+      rows: buildFeatureRows(),
+      sharedChoices: [hasFeature(), noFeature()],
+    },
+  }
+}
 
+let cachedLang: string | undefined
+let cachedTables: Record<SupportTableId, SupportTable> | undefined
+
+function tables(): Record<SupportTableId, SupportTable> {
+  const lang = currentLang()
+  if (cachedTables === undefined || cachedLang !== lang) {
+    cachedTables = buildTables()
+    cachedLang = lang
+  }
+  return cachedTables
+}
+
+/** Tables are rebuilt when the language changes, so cells and titles follow the toggle. */
 export const SUPPORT_TABLES: Record<SupportTableId, SupportTable> = {
-  response: {
-    id: 'response',
-    title: 'เวลาตอบกลับตามระดับความรุนแรง',
-    rows: responseRows,
-    sharedChoices: allResponseTimes,
+  get response() {
+    return tables().response
   },
-  features: {
-    id: 'features',
-    title: 'สิทธิ์ที่ได้ในแต่ละแผน',
-    rows: featureRows,
-    sharedChoices: [HAS_FEATURE, NO_FEATURE],
+  get features() {
+    return tables().features
   },
 }
 

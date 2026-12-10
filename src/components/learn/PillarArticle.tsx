@@ -1,5 +1,6 @@
 import { serviceById } from '../../data/awsServices'
 import { PILLAR_STYLES } from '../../data/wellArchitected'
+import { useLang } from '../../i18n/LanguageContext'
 import type { WellArchitectedPillar } from '../../types'
 
 interface PillarArticleProps {
@@ -11,6 +12,7 @@ interface PillarArticleProps {
 /** One Well-Architected pillar written out as a readable study note. */
 export function PillarArticle({ pillar, order }: PillarArticleProps) {
   const style = PILLAR_STYLES[pillar.id]
+  const { lang, tr } = useLang()
 
   return (
     <article
@@ -26,7 +28,7 @@ export function PillarArticle({ pillar, order }: PillarArticleProps) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-xl font-bold leading-tight text-slate-900">{pillar.name}</h3>
-          <p className="text-sm text-slate-500">{pillar.nameTh}</p>
+          {lang === 'th' && <p className="text-sm text-slate-500">{pillar.nameTh}</p>}
         </div>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}>
           {pillar.principles.length} design principles
@@ -39,7 +41,7 @@ export function PillarArticle({ pillar, order }: PillarArticleProps) {
 
       <section>
         <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-indigo-600">
-          นิยาม
+          {tr('Definition', 'นิยาม')}
         </h4>
         <p className="text-[15px] leading-relaxed text-slate-700">{pillar.definition}</p>
       </section>
@@ -63,7 +65,7 @@ export function PillarArticle({ pillar, order }: PillarArticleProps) {
 
       <section>
         <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          คำใบ้ในโจทย์ที่ชี้มาที่ pillar นี้
+          {tr('Question clues that point to this pillar', 'คำใบ้ในโจทย์ที่ชี้มาที่ pillar นี้')}
         </h4>
         <ul className="flex flex-wrap gap-1.5">
           {pillar.keywords.map((keyword) => (
@@ -79,7 +81,7 @@ export function PillarArticle({ pillar, order }: PillarArticleProps) {
 
       <section>
         <h4 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          บริการที่มักมาคู่กัน
+          {tr('Services that often go with it', 'บริการที่มักมาคู่กัน')}
         </h4>
         <ul className="flex flex-wrap gap-1.5">
           {pillar.services.map((id) => {
@@ -100,7 +102,7 @@ export function PillarArticle({ pillar, order }: PillarArticleProps) {
 
       <section className="rounded-lg bg-orange-50 p-3">
         <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-orange-700">
-          จุดที่มักออกสอบ
+          {tr('Often tested', 'จุดที่มักออกสอบ')}
         </h4>
         <p className="text-sm leading-relaxed text-orange-900">{pillar.examTips}</p>
       </section>

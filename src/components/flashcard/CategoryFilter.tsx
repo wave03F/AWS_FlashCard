@@ -1,5 +1,7 @@
 import { useCourse } from '../../courses/CourseContext'
-import { CATEGORY_LABELS_TH, CATEGORY_STYLES } from '../../data/awsServices'
+import { CATEGORY_STYLES } from '../../data/awsServices'
+import { useLang } from '../../i18n/LanguageContext'
+import { categoryLabel } from '../../i18n/labels'
 import type { CategoryFilterValue } from '../../types'
 
 interface CategoryFilterProps {
@@ -11,12 +13,13 @@ interface CategoryFilterProps {
 /** Row of category buttons, each showing how many services it holds. */
 export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterProps) {
   const { categories } = useCourse()
+  const { lang, tr } = useLang()
   return (
-    <div role="group" aria-label="กรองการ์ดตามหมวด" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={tr('Filter cards by category', 'กรองการ์ดตามหมวด')} className="flex flex-wrap gap-2">
       <button
         type="button"
         aria-pressed={selected === 'all'}
-        aria-label={`ดูทั้งหมด ${counts.all} การ์ด`}
+        aria-label={`${tr('Show all', 'ดูทั้งหมด')} ${counts.all} ${tr('cards', 'การ์ด')}`}
         onClick={() => onSelect('all')}
         className={[
           'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
@@ -25,7 +28,7 @@ export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterPro
             : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100',
         ].join(' ')}
       >
-        ทั้งหมด <span className="tabular-nums opacity-80">({counts.all})</span>
+        {tr('All', 'ทั้งหมด')} <span className="tabular-nums opacity-80">({counts.all})</span>
       </button>
 
       {categories.map((category) => {
@@ -37,7 +40,7 @@ export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterPro
             key={category}
             type="button"
             aria-pressed={isSelected}
-            aria-label={`หมวด ${CATEGORY_LABELS_TH[category]} ${counts[category]} การ์ด`}
+            aria-label={`${tr('Category', 'หมวด')} ${categoryLabel(lang, category)} ${counts[category]} ${tr('cards', 'การ์ด')}`}
             onClick={() => onSelect(category)}
             className={[
               'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
@@ -49,7 +52,7 @@ export function CategoryFilter({ counts, selected, onSelect }: CategoryFilterPro
             {!isSelected && (
               <span aria-hidden="true" className={`h-2 w-2 rounded-full ${style.dot}`} />
             )}
-            {CATEGORY_LABELS_TH[category]}{' '}
+            {categoryLabel(lang, category)}{' '}
             <span className="tabular-nums opacity-80">({counts[category]})</span>
           </button>
         )

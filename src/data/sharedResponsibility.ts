@@ -1,4 +1,17 @@
+import { applyEnglish, applyEnglishById, applyEnglishByIndex, applyEnglishByKey, applyEnglishStrings } from '../i18n/localize'
 import type { MatchPair, ResponsibilityItem, ResponsibilityOwner } from '../types'
+import {
+  CUSTOMER_LABEL_EN,
+  RESPONSIBILITY_ITEMS_EN,
+  SERVICE_MODEL_ROWS_EN,
+  SHARED_CONTROLS_EN,
+  SHARED_LABEL_EN,
+  SRM_CONCEPT_PAIRS_EN,
+  SRM_CONTROL_TYPES_EN,
+  SRM_EXAM_TIPS_EN,
+  SRM_SERVICE_PAIRS_EN,
+  SRM_SIDES_EN,
+} from './en/sharedResponsibility'
 
 /**
  * AWS Shared Responsibility Model study notes for CLF-C02 (Security & Compliance
@@ -379,3 +392,22 @@ export const SRM_SOURCES: { label: string; url: string }[] = [
     url: 'https://aws.amazon.com/compliance/shared-responsibility-model/',
   },
 ]
+
+applyEnglish(OWNER_META.customer, { label: CUSTOMER_LABEL_EN })
+applyEnglish(OWNER_META.shared, { label: SHARED_LABEL_EN })
+SRM_SIDES.forEach((side, index) => {
+  const en = SRM_SIDES_EN[index]
+  if (en === undefined) return
+  applyEnglish(side, { title: en.title })
+  applyEnglishStrings(side.points, en.points)
+})
+applyEnglishByIndex(SRM_CONTROL_TYPES, SRM_CONTROL_TYPES_EN)
+applyEnglishByIndex(SHARED_CONTROLS, SHARED_CONTROLS_EN)
+applyEnglishByIndex(
+  SERVICE_MODEL_ROWS,
+  SERVICE_MODEL_ROWS_EN.map((layer) => ({ layer })),
+)
+applyEnglishById(responsibilityItems, RESPONSIBILITY_ITEMS_EN)
+applyEnglishStrings(SRM_EXAM_TIPS, SRM_EXAM_TIPS_EN)
+applyEnglishByKey(srmConceptPairs, 'pairId', SRM_CONCEPT_PAIRS_EN)
+applyEnglishByKey(srmServicePairs, 'pairId', SRM_SERVICE_PAIRS_EN)

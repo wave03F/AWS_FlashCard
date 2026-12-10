@@ -1,3 +1,5 @@
+import { applyEnglish, applyEnglishByIndex, applyEnglishStrings } from '../i18n/localize'
+import { FEATURE_ROWS_EN, PLANS_EN, SEVERITY_EN, SUPPORT_CUES_EN } from './en/supportPlans'
 import type {
   SupportFeatureRow,
   SupportPlan,
@@ -355,3 +357,33 @@ export const supportPlanById: Record<SupportPlanTier, SupportPlan> = supportPlan
   },
   {} as Record<SupportPlanTier, SupportPlan>,
 )
+
+for (const [key, en] of Object.entries(SEVERITY_EN)) {
+  applyEnglish(SEVERITY_LABELS_TH[key as SupportSeverity], en)
+}
+
+for (const plan of supportPlans) {
+  const en = PLANS_EN[plan.id]
+  if (!en) continue
+  const { highlights, responseTimes, ...rest } = en
+  applyEnglish(plan, rest)
+  applyEnglishStrings(plan.highlights, highlights)
+  for (const [sev, text] of Object.entries(responseTimes)) {
+    if (plan.responseTimes[sev as SupportSeverity] != null) {
+      applyEnglish(plan.responseTimes, { [sev]: text })
+    }
+  }
+}
+
+supportFeatureRows.forEach((row, index) => {
+  const en = FEATURE_ROWS_EN[index]
+  if (!en) return
+  applyEnglish(row, { label: en.label })
+  for (const [tier, text] of Object.entries(en.values)) {
+    if (typeof row.values[tier as SupportPlanTier] === 'string') {
+      applyEnglish(row.values, { [tier]: text })
+    }
+  }
+})
+
+applyEnglishByIndex(supportPlanCues, SUPPORT_CUES_EN)

@@ -1,3 +1,4 @@
+import { SUPPORT_PLAN_NOTICE_EN } from '../data/en/supportPlans'
 import { Link } from 'react-router-dom'
 import { SupportPlanArticle } from '../components/learn/SupportPlanArticle'
 import { SupportPlanComparison } from '../components/learn/SupportPlanComparison'
@@ -9,22 +10,25 @@ import {
   supportPlanCues,
   supportPlans,
 } from '../data/supportPlans'
+import { useLang } from '../i18n/LanguageContext'
 
 /** Reading mode dedicated to the AWS Support plans, a Billing & Support topic. */
 export function SupportPlanPage() {
+  const { tr } = useLang()
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">AWS Support Plans</h1>
         <p className="mt-1 text-sm text-slate-600">
-          หมวด Billing &amp; Support ของ CLF-C02 ออกเรื่องแผน support แทบทุกชุดข้อสอบ
-          หน้านี้รวมทั้ง 5 แผน เวลาตอบกลับตามความรุนแรงของเคส สิทธิ์ที่ต่างกัน
-          และคำใบ้ในโจทย์ที่ชี้ไปยังแต่ละแผน
+          {tr(
+            'The Billing & Support domain of CLF-C02 tests support plans in almost every exam. This page covers all 5 plans, response times by case severity, what each plan includes, and the clues in questions that point to each plan.',
+            'หมวด Billing & Support ของ CLF-C02 ออกเรื่องแผน support แทบทุกชุดข้อสอบ หน้านี้รวมทั้ง 5 แผน เวลาตอบกลับตามความรุนแรงของเคส สิทธิ์ที่ต่างกัน และคำใบ้ในโจทย์ที่ชี้ไปยังแต่ละแผน',
+          )}
         </p>
       </div>
 
       <nav
-        aria-label="ข้ามไปยังแผนที่ต้องการ"
+        aria-label={tr('Jump to a plan', 'ข้ามไปยังแผนที่ต้องการ')}
         className="flex flex-wrap gap-2 rounded-xl bg-white p-4 shadow-md ring-1 ring-slate-200"
       >
         {supportPlans.map((plan) => (
@@ -40,7 +44,7 @@ export function SupportPlanPage() {
           href="#table-game"
           className="ml-auto rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-50"
         >
-          เกมจำตาราง ↓
+          {tr('Table memory game', 'เกมจำตาราง')} ↓
         </a>
       </nav>
 
@@ -49,9 +53,12 @@ export function SupportPlanPage() {
       <SupportTableGame />
 
       <section className="rounded-xl bg-indigo-50 p-5 ring-1 ring-indigo-100">
-        <h2 className="text-lg font-bold text-indigo-900">อ่านโจทย์แล้วตอบให้ไว</h2>
+        <h2 className="text-lg font-bold text-indigo-900">{tr('Read the question, answer fast', 'อ่านโจทย์แล้วตอบให้ไว')}</h2>
         <p className="mt-1 text-sm text-indigo-800">
-          ข้อสอบมักไม่บอกชื่อแผนตรง ๆ แต่ใส่คำใบ้มาให้ ตารางนี้จับคู่คำใบ้กับคำตอบ
+          {tr(
+            'Questions rarely name the plan outright but drop clues. This table pairs each clue with its answer.',
+            'ข้อสอบมักไม่บอกชื่อแผนตรง ๆ แต่ใส่คำใบ้มาให้ ตารางนี้จับคู่คำใบ้กับคำตอบ',
+          )}
         </p>
         <ul className="mt-3 flex flex-col gap-2">
           {supportPlanCues.map((item) => (
@@ -70,7 +77,7 @@ export function SupportPlanPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-slate-900">รายละเอียดแต่ละแผน</h2>
+        <h2 className="text-lg font-bold text-slate-900">{tr('Each plan in detail', 'รายละเอียดแต่ละแผน')}</h2>
         <div className="grid gap-3 lg:grid-cols-2">
           {supportPlans.map((plan) => (
             <SupportPlanArticle key={plan.id} plan={plan} />
@@ -80,11 +87,11 @@ export function SupportPlanPage() {
 
       <section className="rounded-xl bg-amber-50 p-5 ring-1 ring-amber-200">
         <h2 className="text-base font-bold text-amber-900">
-          ข่าวอัปเดตที่ยังไม่เข้าข้อสอบ
+          {tr('Updates not yet in the exam', 'ข่าวอัปเดตที่ยังไม่เข้าข้อสอบ')}
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-amber-900">{SUPPORT_PLAN_NOTICE}</p>
+        <p className="mt-1 text-sm leading-relaxed text-amber-900">{tr(SUPPORT_PLAN_NOTICE_EN, SUPPORT_PLAN_NOTICE)}</p>
         <p className="mt-3 text-xs text-amber-800">
-          ที่มา:{' '}
+          {tr('Source:', 'ที่มา:')}{' '}
           {SUPPORT_PLAN_SOURCES.map((source, index) => (
             <span key={source.url}>
               {index > 0 && ' · '}
@@ -103,20 +110,20 @@ export function SupportPlanPage() {
 
       <div className="rounded-xl bg-white p-5 text-center shadow-md ring-1 ring-slate-200">
         <p className="text-sm font-medium text-slate-700">
-          อ่านจบแล้ว ลองทำโจทย์หมวดค่าใช้จ่ายและซัพพอร์ตดู
+          {tr('Finished reading? Try the billing and support questions', 'อ่านจบแล้ว ลองทำโจทย์หมวดค่าใช้จ่ายและซัพพอร์ตดู')}
         </p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Link
             to="/clf/quiz"
             className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-orange-600"
           >
-            ไปทำควิซ
+            {tr('Take the quiz', 'ไปทำควิซ')}
           </Link>
           <Link
             to="/clf/learn"
             className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition-colors hover:bg-indigo-100"
           >
-            กลับไปหน้าเรียนรู้
+            {tr('Back to Learn', 'กลับไปหน้าเรียนรู้')}
           </Link>
         </div>
       </div>

@@ -438,19 +438,36 @@ export interface MatchGameProgress {
   bonusBest: number
 }
 
-/** The four CLF-C02 exam domains, used to group and filter quiz questions. */
+/**
+ * Exam domains used to group and filter quiz questions: the four CLF-C02
+ * domains followed by the five AIF-C01 domains.
+ */
 export type QuizDomain =
   | 'Cloud Concepts'
   | 'Security & Compliance'
   | 'Technology'
   | 'Billing & Support'
+  | 'AI & ML Fundamentals'
+  | 'GenAI Fundamentals'
+  | 'Foundation Model Applications'
+  | 'Responsible AI'
+  | 'AI Security & Governance'
 
-/** Ordered list of every quiz domain. */
+/** Ordered list of the CLF-C02 quiz domains. */
 export const QUIZ_DOMAINS: readonly QuizDomain[] = [
   'Cloud Concepts',
   'Security & Compliance',
   'Technology',
   'Billing & Support',
+] as const
+
+/** Ordered list of the AIF-C01 quiz domains, as numbered in the exam guide. */
+export const AIF_QUIZ_DOMAINS: readonly QuizDomain[] = [
+  'AI & ML Fundamentals',
+  'GenAI Fundamentals',
+  'Foundation Model Applications',
+  'Responsible AI',
+  'AI Security & Governance',
 ] as const
 
 /** A domain filter value: one concrete domain or the "all" pseudo-value. */

@@ -1,3 +1,4 @@
+import { trNow } from '../i18n/translateNow'
 import type { MatchMode, UserProgress } from '../types'
 import { MATCH_MODES } from '../types'
 
@@ -151,18 +152,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'content-type': 'application/json', ...init?.headers },
     })
   } catch {
-    throw new OnlineApiError('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')
+    throw new OnlineApiError(
+      trNow(
+        'Could not reach the server. Check your internet connection and try again',
+        'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองตรวจสอบอินเทอร์เน็ตแล้วลองใหม่',
+      ),
+    )
   }
 
   // Before /api/* is wired up, CloudFront answers with index.html instead of JSON.
   const contentType = response.headers.get('content-type') ?? ''
   if (!contentType.includes('application/json')) {
-    throw new OnlineApiError('ยังไม่ได้เปิดใช้ระบบออนไลน์ (เซิร์ฟเวอร์ไม่ได้ตอบกลับเป็น JSON)')
+    throw new OnlineApiError(
+      trNow(
+        'The online system is not enabled yet (the server did not reply with JSON)',
+        'ยังไม่ได้เปิดใช้ระบบออนไลน์ (เซิร์ฟเวอร์ไม่ได้ตอบกลับเป็น JSON)',
+      ),
+    )
   }
 
   const payload = (await response.json()) as T & { error?: string }
   if (!response.ok) {
-    throw new OnlineApiError(`เซิร์ฟเวอร์ตอบกลับผิดพลาด (${response.status}${payload.error ? `: ${payload.error}` : ''})`)
+    throw new OnlineApiError(
+      `${trNow('Server error', 'เซิร์ฟเวอร์ตอบกลับผิดพลาด')} (${response.status}${payload.error ? `: ${payload.error}` : ''})`,
+    )
   }
   return payload
 }
