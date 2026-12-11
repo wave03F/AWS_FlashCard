@@ -1,27 +1,74 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { IconBolt, IconCheck, IconCross } from '../components/ui/Icons'
-import { useCourse } from '../courses/CourseContext'
+import { Link, useLocation } from 'react-router-dom'
+import { IconBolt } from '../components/ui/Icons'
+import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
-import { ExamPrepperDialog } from './ExamPrepperDialog'
-import { buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch } from './examSettings'
+import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
+import { buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
 import { EXAM_QUESTIONS } from './questions'
+import { QuestionCard } from './QuestionCard'
+import { StudyMode } from './StudyMode'
+import { recordAnswerInBrowser, useStudyList } from './studyStore'
 import type { ExamQuestion } from './types'
-
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 
 /** Exam Prepper page. The query string (set by the dialog) decides what it shows. */
 export function ExamPrepperPage() {
   const course = useCourse()
   const { search, key } = useLocation()
-  const { view, settings, print } = useMemo(() => parseExamSearch(search), [search])
+  const { view, settings, study, print } = useMemo(() => parseExamSearch(search), [search])
   const bank = EXAM_QUESTIONS[course.id]
 
   // `key` changes on every navigation, so generating the same setup again starts a fresh exam.
   if (view === 'exam' && bank.length > 0) return <ExamSession key={key} bank={bank} settings={settings} />
   if (view === 'all' && bank.length > 0) return <AllQuestions bank={bank} print={print} />
+  if (view === 'study' && bank.length > 0) return <StudyMode bank={bank} settings={study} />
   return <Intro bank={bank} />
+}
+
+/** Bookmark props for a question card, backed by the course's bookmark list. */
+function useBookmarkFor() {
+  const course = useCourse()
+  const bookmarks = useStudyList(course.id, 'bookmarks')
+  return (id: string) => ({ on: bookmarks.has(id), toggle: () => bookmarks.toggle(id) })
+}
+
+/** Links into study mode, with the size of the learner's own lists. */
+function StudyLinks({ tone }: { tone: 'light' | 'dark' }) {
+  const course = useCourse()
+  const coursePath = useCoursePath()
+  const { tr } = useLang()
+  const bank = EXAM_QUESTIONS[course.id]
+  const wrong = useStudyList(course.id, 'wrong')
+  const bookmarks = useStudyList(course.id, 'bookmarks')
+  const inBank = (ids: readonly string[]) => bank.filter((q) => ids.includes(q.id)).length
+  const wrongCount = inBank(wrong.ids)
+  const bookmarkCount = inBank(bookmarks.ids)
+  const to = (filter: 'all' | 'wrong' | 'bookmarks') =>
+    `${coursePath(EXAM_PREPPER_PATH)}${studySearch({ filter, reveal: 'instant', query: '' })}`
+
+  const pill =
+    tone === 'light'
+      ? 'rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/40 hover:bg-white/25'
+      : 'rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-2 ring-sky-300 hover:bg-sky-50'
+
+  return (
+    <>
+      <Link to={to('all')} className={pill}>
+        {tr('Study mode', 'โหมดทบทวน')}
+      </Link>
+      {wrongCount > 0 && (
+        <Link to={to('wrong')} className={pill}>
+          {tr('Review wrong answers', 'ทบทวนข้อที่ตอบผิด')} · <span className="tabular-nums">{wrongCount}</span>
+        </Link>
+      )}
+      {bookmarkCount > 0 && (
+        <Link to={to('bookmarks')} className={pill}>
+          {tr('Bookmarks', 'บุ๊กมาร์ก')} · <span className="tabular-nums">{bookmarkCount}</span>
+        </Link>
+      )}
+    </>
+  )
 }
 
 function Intro({ bank }: { bank: readonly ExamQuestion[] }) {
@@ -38,8 +85,8 @@ function Intro({ bank }: { bank: readonly ExamQuestion[] }) {
         <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">Exam Prepper</h1>
         <p className="mt-2 max-w-2xl text-base font-medium text-white/90">
           {tr(
-            `An exam-style question bank for ${course.code}, with more practice features on the way.`,
-            `คลังข้อสอบแนว ${course.code} พร้อมฟีเจอร์ฝึกเพิ่มเติมที่กำลังจะมา`,
+            `An exam-style question bank for ${course.code}. Take a practice exam, or study each question with highlighted clues and explanations.`,
+            `คลังข้อสอบแนว ${course.code} ทำข้อสอบจำลอง หรือทบทวนทีละข้อพร้อมไฮไลท์คำใบ้และคำอธิบาย`,
           )}
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -55,6 +102,7 @@ function Intro({ bank }: { bank: readonly ExamQuestion[] }) {
           >
             {tr('Set up an exam', 'ตั้งค่าชุดข้อสอบ')} →
           </button>
+          {bank.length > 0 && <StudyLinks tone="light" />}
         </div>
       </section>
 
@@ -77,7 +125,9 @@ function Intro({ bank }: { bank: readonly ExamQuestion[] }) {
 
 /** One exam session: answer, optionally see the result and discussion, then a score. */
 function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settings: ExamSettings }) {
+  const course = useCourse()
   const { tr } = useLang()
+  const bookmarkFor = useBookmarkFor()
   const [questions, setQuestions] = useState(() => buildExam(bank, settings))
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
@@ -110,6 +160,8 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const submit = () => {
     if (picked.length === 0 || current === undefined) return
     setAnswers((list) => [...list, picked])
+    // Wrong answers go to the study list; a right answer takes the question off it.
+    recordAnswerInBrowser(course.id, current.id, isAnswerCorrect(current, picked))
     // Without instant feedback there is nothing to read, so go straight on.
     if (settings.showAnswer || settings.showDiscussion) setSubmitted(true)
     else advance()
@@ -143,6 +195,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         >
           {tr('Change settings', 'ตั้งค่าใหม่')}
         </button>
+        <StudyLinks tone="dark" />
       </div>
     )
     return (
@@ -159,7 +212,16 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
           <div className="mt-6">{actions}</div>
         </section>
         {questions.map((question, i) => (
-          <QuestionCard key={question.id} number={i + 1} question={question} picked={answers[i] ?? []} reveal showDiscussion />
+          <QuestionCard
+            key={question.id}
+            number={i + 1}
+            question={question}
+            picked={answers[i] ?? []}
+            reveal
+            showDiscussion
+            highlight
+            bookmark={bookmarkFor(question.id)}
+          />
         ))}
         <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">{actions}</section>
         <ExamPrepperDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
@@ -182,6 +244,8 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         picked={picked}
         reveal={submitted && settings.showAnswer}
         showDiscussion={submitted && settings.showDiscussion}
+        highlight={submitted}
+        bookmark={bookmarkFor(current.id)}
         onPick={submitted ? undefined : togglePick}
       />
 
@@ -213,6 +277,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
 function AllQuestions({ bank, print }: { bank: readonly ExamQuestion[]; print: boolean }) {
   const course = useCourse()
   const { tr } = useLang()
+  const bookmarkFor = useBookmarkFor()
   const ordered = useMemo(() => chronologicalOrder(bank), [bank])
 
   useEffect(() => {
@@ -239,85 +304,17 @@ function AllQuestions({ bank, print }: { bank: readonly ExamQuestion[]; print: b
         {ordered.length} {tr('questions', 'ข้อ')}
       </p>
       {ordered.map((question, i) => (
-        <QuestionCard key={question.id} number={i + 1} question={question} picked={[]} reveal showDiscussion />
+        <QuestionCard
+          key={question.id}
+          number={i + 1}
+          question={question}
+          picked={[]}
+          reveal
+          showDiscussion
+          highlight
+          bookmark={bookmarkFor(question.id)}
+        />
       ))}
     </div>
-  )
-}
-
-interface QuestionCardProps {
-  number: number
-  question: ExamQuestion
-  picked: readonly number[]
-  /** Mark correct answers (and wrong picks). */
-  reveal: boolean
-  showDiscussion: boolean
-  /** Omit to make the card read-only. */
-  onPick?: (choice: number) => void
-}
-
-function QuestionCard({ number, question, picked, reveal, showDiscussion, onPick }: QuestionCardProps) {
-  const { tr } = useLang()
-  const correct = new Set(question.correct)
-  const isMulti = question.correct.length > 1
-
-  return (
-    <article className="break-inside-avoid rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200 print:shadow-none">
-      <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-        {tr('Question', 'ข้อ')} {number}
-        {question.domain !== undefined && ` · ${question.domain}`}
-      </p>
-      <p className="mt-1 whitespace-pre-line text-[15px] font-semibold leading-relaxed text-slate-900">{question.question}</p>
-      {isMulti && (
-        <p className="mt-1 text-xs font-semibold text-indigo-600">
-          {tr(`Choose ${question.correct.length}`, `เลือก ${question.correct.length} ข้อ`)}
-        </p>
-      )}
-
-      <ul className="mt-3 flex flex-col gap-2">
-        {question.choices.map((choice, index) => {
-          const isPicked = picked.includes(index)
-          const isRight = correct.has(index)
-          let tone = isPicked ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-white'
-          if (reveal && isRight) tone = 'border-green-400 bg-green-50'
-          else if (reveal && isPicked) tone = 'border-red-400 bg-red-50'
-
-          const content = (
-            <>
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-                {LETTERS[index] ?? index + 1}
-              </span>
-              <span className="flex-1 text-[15px] leading-relaxed text-slate-800">{choice}</span>
-              {reveal && isRight && <IconCheck />}
-              {reveal && isPicked && !isRight && <IconCross />}
-            </>
-          )
-
-          return (
-            <li key={index}>
-              {onPick === undefined ? (
-                <div className={`flex items-start gap-3 rounded-lg border-2 p-3 ${tone}`}>{content}</div>
-              ) : (
-                <button
-                  type="button"
-                  aria-pressed={isPicked}
-                  onClick={() => onPick(index)}
-                  className={`flex w-full items-start gap-3 rounded-lg border-2 p-3 text-left transition-colors hover:border-indigo-300 ${tone}`}
-                >
-                  {content}
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-
-      {showDiscussion && question.explanation !== undefined && (
-        <section className="mt-3 rounded-lg bg-amber-50 p-4">
-          <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-amber-700">{tr('Discussion', 'คำอธิบาย')}</h3>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-amber-900">{question.explanation}</p>
-        </section>
-      )}
-    </article>
   )
 }

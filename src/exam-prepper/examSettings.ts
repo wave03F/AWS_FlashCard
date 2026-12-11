@@ -24,10 +24,58 @@ export const DEFAULT_EXAM_SETTINGS: ExamSettings = {
 }
 
 /** What the Exam Prepper page shows; it is driven by the URL so it can be bookmarked. */
-export type ExamView = 'intro' | 'exam' | 'all'
+export type ExamView = 'intro' | 'exam' | 'all' | 'study'
+
+/** Which questions study mode walks through. */
+export type StudyFilter = 'all' | 'wrong' | 'bookmarks' | 'review'
+export const STUDY_FILTERS: readonly StudyFilter[] = ['all', 'wrong', 'bookmarks', 'review']
+
+/** Study mode: show the answer at once, or let the learner answer first. */
+export type RevealMode = 'instant' | 'try'
+
+export interface StudySettings {
+  filter: StudyFilter
+  reveal: RevealMode
+  /** Free-text filter on question and option text, e.g. a service name. */
+  query: string
+}
+
+export const DEFAULT_STUDY_SETTINGS: StudySettings = { filter: 'all', reveal: 'instant', query: '' }
+
+/** Query string for study mode. Defaults are left out to keep links short. */
+export function studySearch(settings: StudySettings): string {
+  const params = new URLSearchParams({ view: 'study' })
+  if (settings.filter !== 'all') params.set('filter', settings.filter)
+  if (settings.reveal !== 'instant') params.set('reveal', settings.reveal)
+  if (settings.query.trim() !== '') params.set('q', settings.query.trim())
+  return `?${params.toString()}`
+}
+
+/** True when the explanation flags the answer as uncertain ("Review: ..."). */
+export function isMarkedReview(question: ExamQuestion): boolean {
+  return question.explanation?.startsWith('Review:') ?? false
+}
+
+/** The questions study mode shows, in bank order. */
+export function filterStudyQuestions(
+  bank: readonly ExamQuestion[],
+  settings: Pick<StudySettings, 'filter' | 'query'>,
+  lists: { wrong: readonly string[]; bookmarks: readonly string[] },
+): ExamQuestion[] {
+  const wrong = new Set(lists.wrong)
+  const bookmarks = new Set(lists.bookmarks)
+  const query = settings.query.trim().toLowerCase()
+  return chronologicalOrder(bank).filter((question) => {
+    if (settings.filter === 'wrong' && !wrong.has(question.id)) return false
+    if (settings.filter === 'bookmarks' && !bookmarks.has(question.id)) return false
+    if (settings.filter === 'review' && !isMarkedReview(question)) return false
+    if (query === '') return true
+    return [question.question, ...question.choices].some((text) => text.toLowerCase().includes(query))
+  })
+}
 
 /** Builds the query string the dialog navigates to. */
-export function examSearch(view: Exclude<ExamView, 'intro'>, settings: ExamSettings, print = false): string {
+export function examSearch(view: Exclude<ExamView, 'intro' | 'study'>, settings: ExamSettings, print = false): string {
   const params = new URLSearchParams({ view })
   if (view === 'exam') {
     params.set('count', String(settings.count))
@@ -41,10 +89,21 @@ export function examSearch(view: Exclude<ExamView, 'intro'>, settings: ExamSetti
 }
 
 /** Reads the view and settings back from the query string, falling back to defaults. */
-export function parseExamSearch(search: string): { view: ExamView; settings: ExamSettings; print: boolean } {
+export function parseExamSearch(search: string): {
+  view: ExamView
+  settings: ExamSettings
+  study: StudySettings
+  print: boolean
+} {
   const params = new URLSearchParams(search)
   const raw = params.get('view')
-  const view: ExamView = raw === 'exam' || raw === 'all' ? raw : 'intro'
+  const view: ExamView = raw === 'exam' || raw === 'all' || raw === 'study' ? raw : 'intro'
+  const rawFilter = params.get('filter')
+  const study: StudySettings = {
+    filter: STUDY_FILTERS.find((filter) => filter === rawFilter) ?? DEFAULT_STUDY_SETTINGS.filter,
+    reveal: params.get('reveal') === 'try' ? 'try' : 'instant',
+    query: (params.get('q') ?? '').slice(0, 80),
+  }
   const flag = (key: string, fallback: boolean) => {
     const value = params.get(key)
     return value === null ? fallback : value === '1'
@@ -52,6 +111,7 @@ export function parseExamSearch(search: string): { view: ExamView; settings: Exa
   const count = Number.parseInt(params.get('count') ?? '', 10)
   return {
     view,
+    study,
     print: params.get('print') === '1',
     settings: {
       count: Number.isFinite(count) && count > 0 ? count : DEFAULT_EXAM_SETTINGS.count,

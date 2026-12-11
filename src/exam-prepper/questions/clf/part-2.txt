@@ -5,6 +5,9 @@ B. AWS CodeDeploy
 C. AWS Direct Connect
 D. AWS CloudFormation
 Answer: D
+Note: AWS CloudFormation provisions infrastructure from templates (infrastructure as code). CodePipeline and CodeDeploy handle release and deployment, and Direct Connect is a network link.
+Note-TH: AWS CloudFormation สร้างโครงสร้างพื้นฐานจากเทมเพลต (infrastructure as code) ส่วน CodePipeline และ CodeDeploy ใช้ส่งมอบและ deploy แอป และ Direct Connect เป็นเครือข่าย
+Keywords: infrastructure as code
 
 Question 102
 A company wants to migrate its database to a managed AWS service that is compatible with PostgreSQL.
@@ -15,6 +18,9 @@ C. Amazon EC2
 D. Amazon DynamoDB
 E. Amazon Aurora
 Answer: B, E
+Note: Amazon RDS and Amazon Aurora are managed relational databases that support PostgreSQL. Athena is a query service, EC2 is self-managed, and DynamoDB is NoSQL.
+Note-TH: Amazon RDS และ Amazon Aurora เป็นฐานข้อมูลแบบ managed ที่รองรับ PostgreSQL ส่วน Athena เป็นบริการ query, EC2 ต้องดูแลเอง และ DynamoDB เป็น NoSQL
+Keywords: managed AWS service; compatible with PostgreSQL; Choose two
 
 Question 103
 A company has a fleet of cargo ships. The cargo ships have sensors that collect data at sea, where there is intermittent or no internet connectivity. The company needs to collect, format, and process the data at sea and move the data to AWS later.
@@ -24,6 +30,9 @@ B. Amazon Lightsail
 C. AWS Storage Gateway
 D. AWS Snowball Edge
 Answer: D
+Note: AWS Snowball Edge can collect and process data locally while offline, then be shipped to AWS to load the data. IoT Core and Storage Gateway need connectivity.
+Note-TH: AWS Snowball Edge เก็บและประมวลผลข้อมูลในพื้นที่ได้โดยไม่ต้องมีอินเทอร์เน็ต แล้วส่งอุปกรณ์กลับไปโหลดข้อมูลเข้า AWS ส่วน IoT Core และ Storage Gateway ต้องมีการเชื่อมต่อ
+Keywords: intermittent or no internet connectivity; process the data at sea
 
 Question 104
 A company hosts an application on multiple Amazon EC2 instances. The application uses Amazon Simple Notification Service (Amazon SNS) to send messages.
@@ -33,6 +42,9 @@ B. IAM roles
 C. AWS Security Hub
 D. Amazon GuardDuty
 Answer: B
+Note: IAM roles give EC2 instances temporary permissions to call other AWS services such as Amazon SNS. ACM, Security Hub and GuardDuty do not grant permissions.
+Note-TH: IAM roles ให้สิทธิ์ชั่วคราวแก่ EC2 instance เพื่อเรียกใช้บริการ AWS อื่น เช่น Amazon SNS ส่วน ACM, Security Hub และ GuardDuty ไม่ได้ให้สิทธิ์
+Keywords: give the application permission
 
 Question 105
 A user has limited knowledge of AWS services, but wants to quickly deploy a scalable Node.js application in the AWS Cloud.
@@ -42,6 +54,9 @@ B. AWS Elastic Beanstalk
 C. Amazon EC2
 D. AWS OpsWorks
 Answer: B
+Note: AWS Elastic Beanstalk deploys and scales an application from your code and handles provisioning for you. CloudFormation and EC2 need more AWS knowledge.
+Note-TH: AWS Elastic Beanstalk deploy และ scale แอปจากโค้ดให้อัตโนมัติ โดยจัดการทรัพยากรให้ ผู้ใช้ไม่ต้องรู้ AWS มาก ส่วน CloudFormation และ EC2 ต้องตั้งค่าเอง
+Keywords: limited knowledge of AWS services; quickly deploy
 
 Question 106
 A company needs a content delivery network that provides secure delivery of data, videos, applications, and APIs to users globally with low latency and high transfer speeds.
@@ -51,6 +66,9 @@ B. Elastic Load Balancing
 C. Amazon S3
 D. Amazon Elastic Transcoder
 Answer: A
+Note: Amazon CloudFront is the CDN that delivers content securely from edge locations with low latency. ELB distributes traffic within a Region and S3 is storage.
+Note-TH: Amazon CloudFront เป็น CDN ที่ส่งเนื้อหาอย่างปลอดภัยจาก edge location ด้วย latency ต่ำ ส่วน ELB กระจายโหลดในระดับ Region และ S3 เป็นที่เก็บข้อมูล
+Keywords: content delivery network; low latency
 
 Question 107
 A company needs to use third-party software for its workload on AWS.
@@ -60,6 +78,9 @@ B. AWS Managed Services
 C. AWS License Manager
 D. AWS Marketplace
 Answer: D
+Note: AWS Marketplace is the catalog for buying third-party software that runs on AWS. License Manager only tracks licenses you already own.
+Note-TH: AWS Marketplace เป็นแคตตาล็อกสำหรับซื้อซอฟต์แวร์ของบริษัทอื่นที่ใช้บน AWS ส่วน License Manager แค่ติดตามไลเซนส์ที่มีอยู่แล้ว
+Keywords: third-party software; purchase the software
 
 Question 108
 A company needs fully managed, highly reliable, and scalable file storage that is accessible over the Server Message Block (SMB) protocol.
@@ -69,6 +90,9 @@ B. Amazon Elastic File System (Amazon EFS)
 C. Amazon FSx for Windows File Server
 D. Amazon Elastic Block Store (Amazon EBS)
 Answer: C
+Note: Amazon FSx for Windows File Server is a managed file system that supports the SMB protocol. EFS uses NFS, S3 is object storage and EBS is block storage.
+Note-TH: Amazon FSx for Windows File Server เป็น file system แบบ managed ที่รองรับ SMB ส่วน EFS ใช้ NFS, S3 เป็น object storage และ EBS เป็น block storage
+Keywords: Server Message Block (SMB) protocol; fully managed
 
 Question 109
 A company needs to centrally configure and manage Amazon VPC security groups across multiple AWS accounts within an organization in AWS Organizations.
@@ -78,6 +102,9 @@ B. Amazon GuardDuty
 C. Amazon Detective
 D. AWS WAF
 Answer: A
+Note: AWS Firewall Manager centrally configures and enforces security groups, WAF and other firewall rules across accounts in AWS Organizations.
+Note-TH: AWS Firewall Manager ตั้งค่าและบังคับใช้ security group, WAF และกฎ firewall อื่นแบบรวมศูนย์ข้ามหลายบัญชีใน AWS Organizations
+Keywords: centrally configure and manage Amazon VPC security groups; multiple AWS accounts
 
 Question 110
 Which task is a responsibility of AWS, according to the AWS shared responsibility model?
@@ -86,6 +113,9 @@ B. Manage encryption options for data that is stored on AWS.
 C. Configure security groups for Amazon EC2 instances.
 D. Maintain the physical hardware of the infrastructure.
 Answer: D
+Note: AWS is responsible for security of the cloud, which includes physical hardware. IAM, encryption choices and security groups are customer responsibilities.
+Note-TH: AWS รับผิดชอบความปลอดภัยของตัวคลาวด์ รวมถึงฮาร์ดแวร์ทางกายภาพ ส่วน IAM, การเข้ารหัส และ security group เป็นหน้าที่ของลูกค้า
+Keywords: responsibility of AWS
 
 Question 111
 A company has an Amazon EC2 instance in a private subnet. The company wants to initiate a connection to the internet to pull operating system updates while preventing traffic from the internet from accessing the EC2 instance.
@@ -95,6 +125,9 @@ B. NAT gateway
 C. Amazon PrivateLink
 D. VPC peering
 Answer: B
+Note: A NAT gateway lets instances in a private subnet start outbound connections to the internet while blocking inbound connections from it. VPC endpoints and PrivateLink reach AWS services privately, not the internet.
+Note-TH: NAT gateway ให้ instance ใน private subnet เริ่มเชื่อมต่อออกอินเทอร์เน็ตได้ แต่บล็อกการเชื่อมต่อขาเข้า ส่วน VPC endpoint และ PrivateLink ใช้เข้าถึงบริการ AWS แบบส่วนตัว ไม่ใช่อินเทอร์เน็ต
+Keywords: private subnet; preventing traffic from the internet
 
 Question 112
 A company has deployed applications on Amazon EC2 instances. The company needs to assess application vulnerabilities and must identify infrastructure deployments that do not meet best practices.
@@ -104,6 +137,9 @@ B. Amazon Inspector
 C. AWS Config
 D. Amazon GuardDuty
 Answer: B
+Note: Amazon Inspector scans EC2 instances for software vulnerabilities and unintended network exposure. GuardDuty detects threats, and Config tracks resource configuration.
+Note-TH: Amazon Inspector สแกนหาช่องโหว่ของซอฟต์แวร์และการเปิดเครือข่ายที่ไม่ตั้งใจบน EC2 ส่วน GuardDuty ตรวจจับภัยคุกคาม และ Config ติดตามการตั้งค่าทรัพยากร
+Keywords: assess application vulnerabilities
 
 Question 113
 An online gaming company needs to choose a purchasing option to run its Amazon EC2 instances for 1 year. The web traffic is consistent, and any increases in traffic are predictable. The EC2 instances must be online and available without any disruption.
@@ -113,6 +149,9 @@ B. Reserved Instances
 C. Spot Instances
 D. Spot Fleet
 Answer: B
+Note: Reserved Instances give a large discount for a 1-year commitment on steady, predictable usage. Spot Instances can be interrupted and On-Demand costs more.
+Note-TH: Reserved Instances ลดราคามากเมื่อผูกพัน 1 ปีสำหรับงานที่ใช้คงที่และคาดการณ์ได้ ส่วน Spot อาจถูกหยุดกลางคัน และ On-Demand แพงกว่า
+Keywords: for 1 year; consistent; MOST cost-effectively
 
 Question 114
 Which actions are the responsibility of AWS, according to the AWS shared responsibility model? (Choose two.)
@@ -122,6 +161,9 @@ C. Enforcing a strict password policy for IAM users
 D. Patching the operating system on Amazon RDS instances
 E. Configuring security groups and network ACLs
 Answer: A, D
+Note: AWS secures the virtualization layer and, for a managed service like Amazon RDS, patches the operating system. Customers patch EC2 operating systems, set IAM password policies and configure security groups.
+Note-TH: AWS ดูแลความปลอดภัยของ virtualization layer และ patch OS ของบริการ managed อย่าง Amazon RDS ส่วนลูกค้าต้อง patch OS บน EC2, กำหนด password policy ของ IAM และตั้งค่า security group
+Keywords: responsibility of AWS; Choose two
 
 Question 115
 A company is storing data that will not be frequently accessed in the AWS Cloud. If the company needs to access the data, the data needs to be retrieved within 12 hours. The company wants a solution that is cost-effective for storage costs for each gigabyte.
@@ -131,6 +173,9 @@ B. S3 Glacier Flexible Retrieval
 C. S3 One Zone-Infrequent Access (S3 One Zone-IA)
 D. S3 Standard-Infrequent Access (S3 Standard-IA)
 Answer: B
+Note: S3 Glacier Flexible Retrieval is the cheapest per GB among these and retrieves data in minutes to hours, which fits a 12-hour window. The other classes cost more per GB.
+Note-TH: S3 Glacier Flexible Retrieval ถูกที่สุดต่อ GB ในตัวเลือกนี้ และดึงข้อมูลได้ภายในนาทีถึงชั่วโมง เหมาะกับเวลา 12 ชั่วโมง ส่วน class อื่นแพงกว่าต่อ GB
+Keywords: not be frequently accessed; within 12 hours; cost-effective for storage costs
 
 Question 116
 Which AWS service or resource can be used to identify services that have been used by a user within a specified date range?
@@ -140,6 +185,8 @@ C. Network Access Analyzer
 D. AWS Identity and Access Management Access Analyzer
 Answer: D
 Note: Review: IAM Access Analyzer can generate a policy from the services a user called in CloudTrail over a chosen date range.
+Note-TH: Review: IAM Access Analyzer สร้าง policy จากบริการที่ผู้ใช้เรียกใช้ใน CloudTrail ตามช่วงวันที่ที่เลือกได้
+Keywords: within a specified date range
 
 Question 117
 A company needs to engage third-party consultants to help maintain and support its AWS environment and the company’s business needs.
@@ -149,6 +196,9 @@ B. AWS Organizations
 C. AWS Service Catalog
 D. AWS Partner Network (APN)
 Answer: D
+Note: The AWS Partner Network (APN) lists consulting partners that help build, maintain and support AWS workloads. AWS Support is provided by AWS itself, not third parties.
+Note-TH: AWS Partner Network (APN) รวมพาร์ทเนอร์ที่ปรึกษาที่ช่วยสร้างและดูแล workload บน AWS ส่วน AWS Support ให้บริการโดย AWS เอง ไม่ใช่บุคคลที่สาม
+Keywords: third-party consultants
 
 Question 118
 A company wants to create Amazon QuickSight dashboards every week by using its billing data.
@@ -158,6 +208,9 @@ B. AWS Cost Explorer
 C. AWS Cost and Usage Report
 D. AWS Cost Anomaly Detection
 Answer: C
+Note: The AWS Cost and Usage Report is the most detailed billing data and can be delivered to S3 for use in Amazon QuickSight. Cost Explorer and Budgets are not the source for QuickSight dashboards.
+Note-TH: AWS Cost and Usage Report เป็นข้อมูลบิลที่ละเอียดที่สุด ส่งไป S3 เพื่อใช้กับ Amazon QuickSight ได้ ส่วน Cost Explorer และ Budgets ไม่ใช่แหล่งข้อมูลสำหรับ QuickSight
+Keywords: QuickSight dashboards; billing data
 
 Question 119
 A company is planning to move data backups to the AWS Cloud. The company needs to replace on-premises storage with storage that is cloud-based but locally cached.
@@ -167,6 +220,9 @@ B. AWS Snowcone
 C. AWS Backup
 D. Amazon Elastic File System (Amazon EFS)
 Answer: A
+Note: AWS Storage Gateway connects on-premises systems to cloud storage and keeps frequently used data cached locally. AWS Backup and EFS have no local cache.
+Note-TH: AWS Storage Gateway เชื่อมระบบ on-premises กับ cloud storage และ cache ข้อมูลที่ใช้บ่อยไว้ในพื้นที่ ส่วน AWS Backup และ EFS ไม่มี local cache
+Keywords: cloud-based but locally cached
 
 Question 120
 A company needs to organize its resources and track AWS costs on a detailed level. The company needs to categorize costs by business department, environment, and application.
@@ -176,6 +232,9 @@ B. Use tags to organize the resources. Activate cost allocation tags to track AW
 C. Create Amazon CloudWatch dashboards to visually organize and track costs individually.
 D. Access the AWS Billing and Cost Management dashboard to organize and track resource consumption on a detailed level.
 Answer: B
+Note: Tags organize resources by department, environment and application, and activated cost allocation tags show costs per tag in billing reports. The other options do not categorize costs this way.
+Note-TH: Tag จัดกลุ่มทรัพยากรตามแผนก สภาพแวดล้อม และแอป และเมื่อเปิดใช้ cost allocation tags จะดูค่าใช้จ่ายแยกตาม tag ได้ ส่วนตัวเลือกอื่นแยกค่าใช้จ่ายแบบนี้ไม่ได้
+Keywords: categorize costs by business department, environment, and application
 
 Question 121
 A company needs to plan, schedule, and run hundreds of thousands of computing jobs on AWS.
@@ -185,6 +244,9 @@ B. AWS Service Catalog
 C. Amazon Simple Queue Service (Amazon SQS)
 D. AWS Batch
 Answer: D
+Note: AWS Batch plans, schedules and runs large numbers of batch computing jobs. Step Functions orchestrates workflows and SQS is a message queue.
+Note-TH: AWS Batch วางแผน จัดคิว และรัน batch job จำนวนมาก ส่วน Step Functions ประสานงาน workflow และ SQS เป็นคิวข้อความ
+Keywords: hundreds of thousands of computing jobs
 
 Question 122
 Which AWS services or features provide high availability and low latency by enabling failover across different AWS Regions? (Choose two.)
@@ -194,6 +256,9 @@ C. Amazon S3 Transfer Acceleration
 D. AWS Global Accelerator
 E. Application Load Balancer
 Answer: A, D
+Note: Route 53 failover routing and AWS Global Accelerator can shift traffic to a healthy endpoint in another Region. NLB and ALB work only within one Region, and S3 Transfer Acceleration speeds uploads.
+Note-TH: Route 53 (failover routing) และ AWS Global Accelerator ย้ายทราฟฟิกไปยัง endpoint ที่ปกติใน Region อื่นได้ ส่วน NLB และ ALB ทำงานภายใน Region เดียว และ S3 Transfer Acceleration ช่วยเร่งการอัปโหลด
+Keywords: failover across different AWS Regions; Choose two
 
 Question 123
 Which of the following is a way to use Amazon EC2 Auto Scaling groups to scale capacity in the AWS Cloud?
@@ -202,6 +267,9 @@ B. Use serverless EC2 instances.
 C. Scale the size of EC2 instances up or down automatically, based on demand.
 D. Transfer unused CPU resources between EC2 instances.
 Answer: A
+Note: Auto Scaling adds or removes EC2 instances (scale out and in) automatically based on demand. It does not resize instances or share CPU between them.
+Note-TH: Auto Scaling เพิ่มหรือลดจำนวน EC2 instance (scale out/in) อัตโนมัติตามความต้องการ ไม่ได้เปลี่ยนขนาด instance และไม่ได้แชร์ CPU ระหว่าง instance
+Keywords: scale capacity
 
 Question 124
 Which AWS service or feature allows a user to establish a dedicated network connection between a company’s on-premises data center and the AWS Cloud?
@@ -210,6 +278,9 @@ B. VPC peering
 C. AWS VPN
 D. Amazon Route 53
 Answer: A
+Note: AWS Direct Connect is a dedicated private network link from your data center to AWS. AWS VPN runs over the public internet, and VPC peering links VPCs.
+Note-TH: AWS Direct Connect เป็นเส้นทางเครือข่ายเฉพาะจากดาต้าเซ็นเตอร์ไปยัง AWS ส่วน AWS VPN วิ่งผ่านอินเทอร์เน็ตสาธารณะ และ VPC peering เชื่อม VPC ด้วยกัน
+Keywords: dedicated network connection
 
 Question 125
 Which abilities are benefits of the AWS Cloud? (Choose two.)
@@ -219,6 +290,9 @@ C. Plan capacity in advance of deployments.
 D. Take advantage of economies of scale.
 E. Reduce dependencies on network connectivity.
 Answer: B, D
+Note: Deploying globally in minutes and economies of scale are cloud benefits. The cloud trades capital expense for variable expense, removes capacity planning, and still depends on network connectivity.
+Note-TH: การ deploy ทั่วโลกในไม่กี่นาทีและ economies of scale เป็นประโยชน์ของคลาวด์ คลาวด์เปลี่ยน capital expense เป็น variable expense, ไม่ต้องวางแผน capacity ล่วงหน้า และยังต้องพึ่งเครือข่าย
+Keywords: benefits of the AWS Cloud; Choose two
 
 Question 126
 Which AWS security service protects applications from distributed denial of service attacks with always-on detection and automatic inline mitigations?
@@ -227,6 +301,9 @@ B. AWS Web Application Firewall (AWS WAF)
 C. Elastic Load Balancing (ELB)
 D. AWS Shield
 Answer: D
+Note: AWS Shield protects against DDoS attacks with always-on detection and inline mitigation. WAF filters web requests and Inspector scans for vulnerabilities.
+Note-TH: AWS Shield ป้องกัน DDoS ด้วยการตรวจจับตลอดเวลาและลดผลกระทบแบบ inline ส่วน WAF กรอง web request และ Inspector สแกนช่องโหว่
+Keywords: always-on detection; automatic inline mitigations
 
 Question 127
 Which AWS service allows users to model and provision AWS resources using common programming languages?
@@ -235,6 +312,9 @@ B. AWS CodePipeline
 C. AWS Cloud Development Kit (AWS CDK)
 D. AWS Systems Manager
 Answer: C
+Note: AWS CDK defines and provisions resources using programming languages such as TypeScript and Python. CloudFormation uses JSON or YAML templates.
+Note-TH: AWS CDK ใช้ภาษาโปรแกรม เช่น TypeScript และ Python กำหนดและสร้างทรัพยากร ส่วน CloudFormation ใช้เทมเพลต JSON หรือ YAML
+Keywords: common programming languages
 
 Question 128
 Which Amazon EC2 instance pricing model can provide discounts of up to 90%?
@@ -243,6 +323,9 @@ B. On-Demand
 C. Dedicated Hosts
 D. Spot Instances
 Answer: D
+Note: Spot Instances use spare EC2 capacity at up to 90% off, but they can be interrupted. Reserved Instances save up to about 72%.
+Note-TH: Spot Instances ใช้กำลังประมวลผลส่วนเกินของ EC2 ลดได้สูงสุดถึง 90% แต่อาจถูกหยุดได้ ส่วน Reserved Instances ลดได้ประมาณ 72%
+Keywords: discounts of up to 90%
 
 Question 129
 Which of the following acts as an instance-level firewall to control inbound and outbound access?
@@ -251,6 +334,9 @@ B. Security groups
 C. AWS Trusted Advisor
 D. Virtual private gateways
 Answer: B
+Note: Security groups act as a stateful firewall at the instance level. Network ACLs work at the subnet level.
+Note-TH: Security group ทำหน้าที่เป็น firewall (stateful) ระดับ instance ส่วน network ACL ทำงานระดับ subnet
+Keywords: instance-level firewall
 
 Question 130
 A company must be able to develop, test, and launch an application in the AWS Cloud quickly.
@@ -260,6 +346,9 @@ B. Trade fixed expense for variable expense
 C. Achieve economies of scale
 D. Increase speed and agility
 Answer: D
+Note: Increase speed and agility means resources can be provisioned in minutes, so teams can develop, test and launch quickly. The other advantages concern cost and capacity.
+Note-TH: Increase speed and agility คือสร้างทรัพยากรได้ในไม่กี่นาที ทำให้พัฒนา ทดสอบ และเปิดตัวได้เร็ว ส่วนข้ออื่นเกี่ยวกับต้นทุนและ capacity
+Keywords: develop, test, and launch an application; quickly
 
 Question 131
 A company has teams that have different job roles and responsibilities. The company’s employees often change teams. The company needs to manage permissions for the employees so that the permissions are appropriate for the job responsibilities.
@@ -269,6 +358,9 @@ B. IAM roles
 C. IAM instance profiles
 D. IAM policies for individual users
 Answer: A
+Note: IAM user groups let you assign permissions once to a group, and moving an employee between teams only means changing group membership. Per-user policies take more work.
+Note-TH: IAM user groups กำหนดสิทธิ์ที่กลุ่มครั้งเดียว เมื่อพนักงานย้ายทีมก็แค่ย้ายกลุ่ม ภาระงานน้อยกว่าการกำหนด policy ให้ผู้ใช้ทีละคน
+Keywords: employees often change teams; LEAST operational overhead
 
 Question 132
 Which AWS service can a company use to securely store and encrypt passwords for a database?
@@ -277,6 +369,9 @@ B. AWS Secrets Manager
 C. AWS Identity and Access Management (IAM)
 D. Amazon Cognito
 Answer: B
+Note: AWS Secrets Manager stores, encrypts and rotates secrets such as database passwords. Shield protects against DDoS and Cognito handles app user sign-in.
+Note-TH: AWS Secrets Manager เก็บ เข้ารหัส และหมุนเวียน secret เช่นรหัสผ่านฐานข้อมูล ส่วน Shield ป้องกัน DDoS และ Cognito จัดการการล็อกอินของผู้ใช้แอป
+Keywords: securely store and encrypt passwords
 
 Question 133
 What can a cloud practitioner use to retrieve AWS security and compliance documents and submit them as evidence to an auditor or regulator?
@@ -285,6 +380,9 @@ B. AWS Systems Manager
 C. AWS Artifact
 D. Amazon Inspector
 Answer: C
+Note: AWS Artifact is the portal for downloading AWS compliance reports and agreements to give to auditors. Inspector scans for vulnerabilities.
+Note-TH: AWS Artifact เป็นพอร์ทัลสำหรับดาวน์โหลดรายงานและข้อตกลงด้านการปฏิบัติตามข้อกำหนดของ AWS เพื่อส่งให้ผู้ตรวจสอบ ส่วน Inspector สแกนช่องโหว่
+Keywords: security and compliance documents; auditor or regulator
 
 Question 134
 Which encryption types can be used to protect objects at rest in Amazon S3? (Choose two.)
@@ -294,6 +392,9 @@ C. TLS
 D. SSL
 E. Transparent Data Encryption (TDE)
 Answer: A, B
+Note: SSE-S3 and SSE-KMS encrypt S3 objects at rest. TLS and SSL protect data in transit, and TDE is a database feature.
+Note-TH: SSE-S3 และ SSE-KMS เข้ารหัสออบเจกต์ใน S3 ขณะจัดเก็บ (at rest) ส่วน TLS และ SSL ป้องกันข้อมูลขณะส่ง (in transit) และ TDE เป็นฟีเจอร์ของฐานข้อมูล
+Keywords: objects at rest; Choose two
 
 Question 135
 Which option is a physical location of the AWS global infrastructure?
@@ -302,6 +403,9 @@ B. AWS Region
 C. Amazon Connect
 D. AWS Organizations
 Answer: B
+Note: An AWS Region is a physical location with clusters of data centers. DataSync, Connect and Organizations are services, not locations.
+Note-TH: AWS Region เป็นที่ตั้งทางกายภาพที่มีกลุ่มดาต้าเซ็นเตอร์ ส่วน DataSync, Connect และ Organizations เป็นบริการ ไม่ใช่สถานที่
+Keywords: physical location
 
 Question 136
 A company wants to integrate its online shopping website with social media login credentials.
@@ -311,6 +415,9 @@ B. AWS Identity and Access Management (IAM)
 C. Amazon Cognito
 D. AWS IAM Identity Center (AWS Single Sign-On)
 Answer: C
+Note: Amazon Cognito supports sign-in through social identity providers such as Google and Facebook for web and mobile apps. IAM and IAM Identity Center are for workforce and AWS access.
+Note-TH: Amazon Cognito รองรับการล็อกอินผ่าน social identity provider เช่น Google และ Facebook สำหรับเว็บและแอปมือถือ ส่วน IAM และ IAM Identity Center ใช้กับพนักงานและการเข้าถึง AWS
+Keywords: social media login credentials
 
 Question 137
 Which AWS service is used to track, record, and audit configuration changes made to AWS resources?
@@ -319,6 +426,9 @@ B. AWS Config
 C. AWS IAM
 D. Amazon Inspector
 Answer: B
+Note: AWS Config records resource configuration changes and evaluates them against rules. Shield is DDoS protection and Inspector scans for vulnerabilities.
+Note-TH: AWS Config บันทึกการเปลี่ยนแปลงการตั้งค่าทรัพยากรและประเมินตามกฎ ส่วน Shield ป้องกัน DDoS และ Inspector สแกนช่องโหว่
+Keywords: track, record, and audit configuration changes
 
 Question 138
 A customer runs an On-Demand Amazon Linux EC2 instance for 3 hours, 5 minutes, and 6 seconds.
@@ -328,7 +438,9 @@ B. 3 hours, 5 minutes, and 6 seconds
 C. 3 hours, 6 minutes
 D. 4 hours
 Answer: B
-Note: Linux On-Demand instances are billed per second, with a 60-second minimum.
+Note: Linux On-Demand instances are billed per second, with a 60-second minimum, so 3 hours, 5 minutes and 6 seconds is billed exactly.
+Note-TH: EC2 On-Demand แบบ Linux คิดเงินเป็นวินาที ขั้นต่ำ 60 วินาที จึงคิดเงิน 3 ชั่วโมง 5 นาที 6 วินาทีตามจริง
+Keywords: 3 hours, 5 minutes, and 6 seconds
 
 Question 139
 A company website is experiencing DDoS attacks.
@@ -338,6 +450,9 @@ B. AWS Amplify
 C. AWS Shield
 D. Amazon GuardDuty
 Answer: C
+Note: AWS Shield protects websites and applications from DDoS attacks. GuardDuty detects threats but does not mitigate DDoS.
+Note-TH: AWS Shield ป้องกันเว็บไซต์และแอปจากการโจมตี DDoS ส่วน GuardDuty ตรวจจับภัยคุกคามแต่ไม่ได้ลดผลกระทบ DDoS
+Keywords: DDoS attacks
 
 Question 140
 A company wants a customized assessment of its current on-premises environment. The company wants to understand its projected running costs in the AWS Cloud.
@@ -347,6 +462,9 @@ B. Amazon Inspector
 C. AWS Control Tower
 D. Migration Evaluator
 Answer: D
+Note: Migration Evaluator builds a customized assessment of on-premises servers and projects AWS running costs. Trusted Advisor and Inspector check existing AWS resources.
+Note-TH: Migration Evaluator ประเมินเซิร์ฟเวอร์ on-premises และประมาณค่าใช้จ่ายบน AWS ส่วน Trusted Advisor และ Inspector ตรวจทรัพยากรที่อยู่บน AWS แล้ว
+Keywords: customized assessment; on-premises environment; projected running costs
 
 Question 141
 A company that has multiple business units wants to centrally manage and govern its AWS Cloud environments. The company wants to automate the creation of AWS accounts, apply service control policies (SCPs), and simplify billing processes.
@@ -356,6 +474,9 @@ B. Cost Explorer
 C. AWS Budgets
 D. AWS Trusted Advisor
 Answer: A
+Note: AWS Organizations manages multiple accounts centrally: it creates accounts, applies SCPs and offers consolidated billing. Cost Explorer, Budgets and Trusted Advisor do not do this.
+Note-TH: AWS Organizations จัดการหลายบัญชีแบบรวมศูนย์ สร้างบัญชี ใช้ SCP และรวมบิล (consolidated billing) ส่วน Cost Explorer, Budgets และ Trusted Advisor ทำสิ่งนี้ไม่ได้
+Keywords: automate the creation of AWS accounts; service control policies (SCPs)
 
 Question 142
 A company is hosting an application in the AWS Cloud. The company wants to verify that underlying AWS services and general AWS infrastructure are operating normally.
@@ -366,7 +487,9 @@ C. AWS Trusted Advisor
 D. AWS Service Health Dashboard
 E. AWS Service Catalog
 Answer: A, D
-Note: Both dashboards are now combined into the AWS Health Dashboard.
+Note: The Personal Health Dashboard and Service Health Dashboard show the status of AWS services and your affected resources. Both are now combined into the AWS Health Dashboard.
+Note-TH: Personal Health Dashboard และ Service Health Dashboard แสดงสถานะบริการ AWS และทรัพยากรที่ได้รับผลกระทบ ปัจจุบันรวมเป็น AWS Health Dashboard แล้ว
+Keywords: underlying AWS services; general AWS infrastructure; Choose two
 
 Question 143
 A company needs to migrate a PostgreSQL database from on-premises to Amazon RDS.
@@ -376,6 +499,9 @@ B. AWS Migration Hub
 C. AWS Database Migration Service (AWS DMS)
 D. AWS Application Migration Service
 Answer: C
+Note: AWS DMS migrates databases to AWS, including PostgreSQL to Amazon RDS. Migration Hub only tracks migrations and Application Migration Service moves servers.
+Note-TH: AWS DMS ย้ายฐานข้อมูลมายัง AWS รวมถึง PostgreSQL ไป Amazon RDS ส่วน Migration Hub แค่ติดตามการย้าย และ Application Migration Service ย้ายเซิร์ฟเวอร์
+Keywords: PostgreSQL database from on-premises to Amazon RDS
 
 Question 144
 Which cloud concept is demonstrated by using AWS Compute Optimizer?
@@ -384,6 +510,9 @@ B. Rightsizing
 C. Elasticity
 D. Global reach
 Answer: B
+Note: Compute Optimizer recommends better instance sizes from usage data, which is rightsizing. It does not change capacity automatically, so it is not elasticity.
+Note-TH: Compute Optimizer แนะนำขนาด instance ที่เหมาะสมจากข้อมูลการใช้งาน ซึ่งคือ rightsizing ไม่ได้ปรับ capacity อัตโนมัติ จึงไม่ใช่ elasticity
+Keywords: AWS Compute Optimizer
 
 Question 145
 A company hosts a large amount of data in AWS. The company wants to identify if any of the data should be considered sensitive.
@@ -393,6 +522,9 @@ B. Amazon Macie
 C. AWS Identity and Access Management (IAM)
 D. Amazon CloudWatch
 Answer: B
+Note: Amazon Macie uses machine learning to discover sensitive data such as PII in Amazon S3. Inspector scans for vulnerabilities.
+Note-TH: Amazon Macie ใช้ machine learning ค้นหาข้อมูลอ่อนไหว เช่น PII ใน Amazon S3 ส่วน Inspector สแกนช่องโหว่
+Keywords: identify if any of the data should be considered sensitive
 
 Question 146
 A company wants to protect its AWS Cloud information, systems, and assets while performing risk assessment and mitigation tasks.
@@ -402,6 +534,9 @@ B. Security
 C. Operational excellence
 D. Performance efficiency
 Answer: B
+Note: The Security pillar covers protecting information, systems and assets, along with risk assessment and mitigation.
+Note-TH: เสาหลัก Security ครอบคลุมการปกป้องข้อมูล ระบบ และสินทรัพย์ รวมถึงการประเมินและลดความเสี่ยง
+Keywords: protect its AWS Cloud information, systems, and assets; risk assessment and mitigation
 
 Question 147
 A user has a stateful workload that will run on Amazon EC2 for the next 3 years.
@@ -411,6 +546,9 @@ B. Reserved Instances
 C. Dedicated Instances
 D. Spot Instances
 Answer: B
+Note: Reserved Instances give the biggest discount for steady workloads committed for 1 or 3 years. Spot Instances can be interrupted, which is a problem for a stateful workload.
+Note-TH: Reserved Instances ลดราคามากที่สุดสำหรับงานที่ใช้คงที่และผูกพัน 1 หรือ 3 ปี ส่วน Spot อาจถูกหยุด ซึ่งไม่เหมาะกับงานแบบ stateful
+Keywords: stateful workload; next 3 years; MOST cost-effective
 
 Question 148
 Who enables encryption of data at rest for Amazon Elastic Block Store (Amazon EBS)?
@@ -419,6 +557,9 @@ B. AWS customers
 C. AWS Key Management Service (AWS KMS)
 D. AWS Trusted Advisor
 Answer: B
+Note: Customers choose to enable EBS encryption and pick the key. AWS KMS only supplies the keys and does not turn encryption on by itself.
+Note-TH: ลูกค้าเป็นผู้เลือกเปิดการเข้ารหัส EBS และเลือกคีย์ ส่วน AWS KMS แค่จัดหาคีย์ ไม่ได้เปิดการเข้ารหัสเอง
+Keywords: encryption of data at rest
 
 Question 149
 What can a user accomplish using AWS CloudTrail?
@@ -427,6 +568,9 @@ B. Record API calls made to AWS services.
 C. Assess the compliance of AWS resource configurations with policies and guidelines.
 D. Ensure that Amazon EC2 instances are patched with the latest security updates.
 Answer: B
+Note: AWS CloudTrail records API calls made to AWS services. Config checks resource compliance, and the credential report is an IAM feature.
+Note-TH: AWS CloudTrail บันทึก API call ที่เรียกไปยังบริการ AWS ส่วน Config ตรวจการปฏิบัติตามข้อกำหนดของทรัพยากร และ credential report เป็นฟีเจอร์ของ IAM
+Keywords: AWS CloudTrail
 
 Question 150
 A company is planning to host its workloads on AWS.
@@ -436,6 +580,9 @@ B. Amazon S3
 C. Amazon EC2
 D. Amazon Aurora
 Answer: C
+Note: With Amazon EC2 the customer manages and patches the guest operating system. DynamoDB, S3 and Aurora are managed services where AWS handles it.
+Note-TH: กับ Amazon EC2 ลูกค้าต้องดูแลและ patch guest OS เอง ส่วน DynamoDB, S3 และ Aurora เป็นบริการ managed ที่ AWS ดูแลให้
+Keywords: update and patch the guest operating system
 
 Question 151
 Which AWS service or feature will search for and identify AWS resources that are shared externally?
@@ -444,6 +591,9 @@ B. AWS Control Tower
 C. AWS IAM Access Analyzer
 D. AWS Fargate
 Answer: C
+Note: IAM Access Analyzer identifies resources such as S3 buckets and IAM roles that are shared with external principals. Control Tower sets up multi-account environments.
+Note-TH: IAM Access Analyzer ระบุทรัพยากร เช่น S3 bucket และ IAM role ที่แชร์ให้ผู้ใช้ภายนอก ส่วน Control Tower ใช้ตั้งค่าสภาพแวดล้อมหลายบัญชี
+Keywords: shared externally
 
 Question 152
 A company is migrating its workloads to the AWS Cloud. The company must retain full control of patch management for the guest operating systems that host its applications.
@@ -453,6 +603,9 @@ B. Amazon EC2
 C. AWS Lambda
 D. Amazon RDS
 Answer: B
+Note: Only Amazon EC2 gives the customer control of the guest operating system and its patching. DynamoDB, Lambda and RDS are managed by AWS.
+Note-TH: มีเพียง Amazon EC2 ที่ลูกค้าควบคุม guest OS และการ patch ได้เอง ส่วน DynamoDB, Lambda และ RDS AWS เป็นผู้ดูแล
+Keywords: full control of patch management; guest operating systems
 
 Question 153
 At what support level do users receive access to a support concierge?
@@ -461,7 +614,9 @@ B. Developer Support
 C. Business Support
 D. Enterprise Support
 Answer: D
-Note: Enterprise On-Ramp also includes the Concierge team, but it is not one of the options.
+Note: Enterprise Support includes a Concierge support team for billing and account questions. Enterprise On-Ramp also includes the Concierge team, but it is not one of the options.
+Note-TH: Enterprise Support มีทีม Concierge ช่วยเรื่องบิลและบัญชี ส่วน Enterprise On-Ramp ก็มี Concierge เช่นกัน แต่ไม่ได้อยู่ในตัวเลือก
+Keywords: support concierge
 
 Question 154
 Which AWS service can a company use to visually design and build serverless applications?
@@ -470,6 +625,9 @@ B. AWS Batch
 C. AWS Application Composer
 D. AWS App Runner
 Answer: C
+Note: AWS Application Composer lets you visually design and build serverless applications. Lambda is a compute service and Batch runs batch jobs.
+Note-TH: AWS Application Composer ใช้ออกแบบและสร้างแอป serverless แบบภาพ ส่วน Lambda เป็นบริการประมวลผล และ Batch รัน batch job
+Keywords: visually design and build serverless applications
 
 Question 155
 A company wants to migrate to AWS and use the same security software it uses on premises. The security software vendor offers its security software as a service on AWS.
@@ -479,6 +637,9 @@ B. AWS Support Center
 C. AWS Management Console
 D. AWS Marketplace
 Answer: D
+Note: AWS Marketplace sells third-party software, including security tools delivered as a service. Partner Solutions Finder only helps find partners.
+Note-TH: AWS Marketplace ขายซอฟต์แวร์ของบริษัทอื่น รวมถึงเครื่องมือความปลอดภัยแบบบริการ ส่วน Partner Solutions Finder แค่ช่วยค้นหาพาร์ทเนอร์
+Keywords: security software as a service
 
 Question 156
 A company has deployed an Amazon EC2 instance.
@@ -488,6 +649,9 @@ B. Installing updates and security patches of guest operating system
 C. Configuration of infrastructure devices
 D. Configuration of security groups on each instance
 Answer: C
+Note: AWS is responsible for the infrastructure devices that run the cloud. Customers manage application data, guest OS patches and security groups.
+Note-TH: AWS รับผิดชอบอุปกรณ์โครงสร้างพื้นฐานที่ทำให้คลาวด์ทำงาน ส่วนลูกค้าดูแลข้อมูลแอป การ patch guest OS และ security group
+Keywords: AWS responsibility
 
 Question 157
 What is the purpose of having an internet gateway within a VPC?
@@ -496,6 +660,9 @@ B. To allow communication between the VPC and the internet
 C. To impose bandwidth constraints on internet traffic
 D. To load balance traffic from the internet across Amazon EC2 instances
 Answer: B
+Note: An internet gateway allows communication between resources in a VPC and the internet. VPN, bandwidth limits and load balancing are other services.
+Note-TH: Internet gateway ทำให้ทรัพยากรใน VPC สื่อสารกับอินเทอร์เน็ตได้ ส่วน VPN, การจำกัด bandwidth และ load balancing เป็นบริการอื่น
+Keywords: internet gateway
 
 Question 158
 A company wants to migrate its PostgreSQL database to AWS. The company does not use the database frequently.
@@ -505,6 +672,9 @@ B. Amazon RDS for PostgreSQL
 C. Amazon Aurora PostgreSQL-Compatible Edition
 D. Amazon Aurora Serverless
 Answer: D
+Note: Aurora Serverless scales capacity automatically and can pause when idle, so it needs the least management for a rarely used database. RDS and EC2 need provisioned capacity.
+Note-TH: Aurora Serverless ปรับ capacity อัตโนมัติและหยุดได้เมื่อไม่ใช้งาน จึงดูแลน้อยที่สุดสำหรับฐานข้อมูลที่ใช้ไม่บ่อย ส่วน RDS และ EC2 ต้องกำหนด capacity ไว้
+Keywords: does not use the database frequently; LEAST management overhead
 
 Question 159
 A company is using Amazon DynamoDB for its application database.
@@ -515,6 +685,9 @@ C. Manage encryption options.
 D. Provide public endpoints to store and retrieve data.
 E. Manage the infrastructure layer and the operating system.
 Answer: D, E
+Note: For a managed service like DynamoDB, AWS provides the public endpoints and manages the infrastructure and operating system. Data classification, access permissions and encryption options are the customer's job.
+Note-TH: สำหรับบริการ managed อย่าง DynamoDB AWS จัดหา public endpoint และดูแลโครงสร้างพื้นฐานกับ OS ส่วนการจัดประเภทข้อมูล สิทธิ์การเข้าถึง และตัวเลือกการเข้ารหัสเป็นหน้าที่ลูกค้า
+Keywords: Amazon DynamoDB; responsibility of AWS; Choose two
 
 Question 160
 A company wants to create a globally accessible ecommerce platform for its customers. The company wants to use a highly available and scalable DNS web service to connect users to the platform.
@@ -524,6 +697,9 @@ B. Amazon VPC
 C. Amazon Route 53
 D. Amazon RDS
 Answer: C
+Note: Amazon Route 53 is a highly available, scalable DNS web service that routes users to the application. EC2, VPC and RDS are not DNS services.
+Note-TH: Amazon Route 53 เป็นบริการ DNS ที่พร้อมใช้งานสูงและ scale ได้ ใช้นำผู้ใช้ไปยังแอป ส่วน EC2, VPC และ RDS ไม่ใช่บริการ DNS
+Keywords: highly available and scalable DNS web service
 
 Question 161
 Which maintenance task is the customer’s responsibility, according to the AWS shared responsibility model?
@@ -532,6 +708,9 @@ B. Network switch maintenance
 C. Hardware updates and firmware patches
 D. Amazon EC2 updates and security patches
 Answer: D
+Note: Customers patch and update the guest operating system on their EC2 instances. AWS maintains the network, hardware and firmware.
+Note-TH: ลูกค้าต้องอัปเดตและ patch OS บน EC2 ของตนเอง ส่วน AWS ดูแลเครือข่าย ฮาร์ดแวร์ และ firmware
+Keywords: customer’s responsibility
 
 Question 162
 A company wants to improve its security posture by reviewing user activity through API calls.
@@ -541,6 +720,9 @@ B. Amazon Detective
 C. Amazon CloudWatch
 D. AWS CloudTrail
 Answer: D
+Note: AWS CloudTrail records API calls and user activity, so it can be used to review them. CloudWatch monitors metrics and logs, and Detective investigates findings.
+Note-TH: AWS CloudTrail บันทึก API call และกิจกรรมของผู้ใช้ จึงใช้ตรวจสอบได้ ส่วน CloudWatch เฝ้าดู metric และ log และ Detective สืบสวน finding
+Keywords: user activity through API calls
 
 Question 163
 A company is migrating to the AWS Cloud and plans to run experimental workloads for 3 to 6 months on AWS.
@@ -550,6 +732,9 @@ B. Use Dedicated Hosts.
 C. Buy Reserved Instances.
 D. Use On-Demand Instances.
 Answer: D
+Note: On-Demand Instances need no commitment, which suits short experimental workloads of 3 to 6 months. Savings Plans, Reserved Instances and Dedicated Hosts need long commitments or cost more.
+Note-TH: On-Demand ไม่ต้องผูกพัน เหมาะกับงานทดลองสั้น 3-6 เดือน ส่วน Savings Plans, Reserved Instances และ Dedicated Hosts ต้องผูกพันนานหรือแพงกว่า
+Keywords: experimental workloads for 3 to 6 months
 
 Question 164
 A company that has AWS Enterprise Support is launching a new version of a popular product in 2 months. The company expects a large increase in traffic to its website. The website is hosted on Amazon EC2 instances.
@@ -559,6 +744,9 @@ B. Use AWS Infrastructure Event Management (IEM) support.
 C. Submit a request on AWS Marketplace to monitor the event.
 D. Review the coverage reports in the AWS Cost Management console.
 Answer: B
+Note: AWS Infrastructure Event Management (IEM) is included with Enterprise Support and helps plan and check readiness for a launch or peak event.
+Note-TH: AWS Infrastructure Event Management (IEM) รวมอยู่ใน Enterprise Support และช่วยวางแผนและตรวจความพร้อมก่อนเปิดตัวหรือช่วงทราฟฟิกสูง
+Keywords: AWS Enterprise Support; assess its readiness to scale
 
 Question 165
 A company wants to launch multiple workloads on AWS. Each workload is related to a different business unit. The company wants to separate and track costs for each business unit.
@@ -568,6 +756,9 @@ B. Use a spreadsheet to control the owners and cost of each resource.
 C. Use an Amazon DynamoDB table to record costs for each business unit.
 D. Use the AWS Billing console to assign owners to resources and track costs.
 Answer: A
+Note: One AWS account per business unit under AWS Organizations separates workloads and shows each unit's costs automatically. Spreadsheets and DynamoDB tables need manual work.
+Note-TH: แยกบัญชี AWS ต่อหน่วยธุรกิจภายใต้ AWS Organizations ทำให้แยก workload และเห็นค่าใช้จ่ายแต่ละหน่วยโดยอัตโนมัติ ส่วน spreadsheet และตาราง DynamoDB ต้องทำเอง
+Keywords: separate and track costs for each business unit; LEAST operational overhead
 
 Question 166
 A company wants a time-series database service that makes it easier to store and analyze trillions of events each day.
@@ -577,6 +768,9 @@ B. Amazon Timestream
 C. Amazon Forecast
 D. Amazon DocumentDB (with MongoDB compatibility)
 Answer: B
+Note: Amazon Timestream is a serverless time-series database for trillions of events per day. Neptune is a graph database and DocumentDB is a document database.
+Note-TH: Amazon Timestream เป็นฐานข้อมูล time-series แบบ serverless รองรับเหตุการณ์หลายล้านล้านรายการต่อวัน ส่วน Neptune เป็น graph database และ DocumentDB เป็น document database
+Keywords: time-series database; trillions of events each day
 
 Question 167
 Which option is a shared control between AWS and the customer, according to the AWS shared responsibility model?
@@ -585,6 +779,9 @@ B. Physical and environmental controls
 C. Data integrity authentication
 D. Identity and access management
 Answer: A
+Note: Configuration management is a shared control: AWS configures its infrastructure and customers configure their own guest OS and applications. Physical controls belong to AWS.
+Note-TH: Configuration management เป็น shared control: AWS ตั้งค่าโครงสร้างพื้นฐานของตน และลูกค้าตั้งค่า guest OS และแอปของตน ส่วน physical controls เป็นของ AWS
+Keywords: shared control
 
 Question 168
 A company is running a monolithic on-premises application that does not scale and is difficult to maintain. The company has a plan to migrate the application to AWS and divide the application into microservices.
@@ -594,6 +791,9 @@ B. Use automation to deploy changes.
 C. Deploy the application to multiple locations.
 D. Implement loosely coupled dependencies.
 Answer: D
+Note: Splitting a monolith into microservices implements loosely coupled dependencies, so components can scale and change independently.
+Note-TH: การแยก monolith เป็น microservices คือการทำให้ dependency เชื่อมกันอย่างหลวม (loosely coupled) แต่ละส่วน scale และเปลี่ยนแปลงได้อิสระ
+Keywords: monolithic; microservices
 
 Question 169
 A company often does not use all of its current Amazon EC2 capacity to run stateless workloads. The company wants to optimize its EC2 costs.
@@ -603,6 +803,9 @@ B. Dedicated Instances
 C. Reserved Instances
 D. On-Demand Instances
 Answer: A
+Note: Spot Instances use spare EC2 capacity at a deep discount and suit stateless workloads that tolerate interruption. Reserved and Dedicated cost more for unused capacity.
+Note-TH: Spot Instances ใช้กำลังส่วนเกินของ EC2 ในราคาถูกมาก เหมาะกับงาน stateless ที่รับการถูกหยุดได้ ส่วน Reserved และ Dedicated แพงกว่าเมื่อมี capacity ที่ไม่ได้ใช้
+Keywords: does not use all of its current Amazon EC2 capacity; stateless workloads
 
 Question 170
 A company wants to store data in Amazon S3. The company rarely access the data, and the data can be regenerated if necessary. The company wants to store the data in the most cost-effective storage class.
@@ -612,6 +815,9 @@ B. S3 Intelligent-Tiering
 C. S3 Standard-Infrequent Access (S3 Standard-IA)
 D. S3 One Zone-Infrequent Access (S3 One Zone-IA)
 Answer: D
+Note: S3 One Zone-IA is the cheapest of these for rarely accessed data and stores it in one Availability Zone, which is acceptable because the data can be regenerated.
+Note-TH: S3 One Zone-IA ถูกที่สุดในตัวเลือกสำหรับข้อมูลที่ไม่ค่อยเข้าถึง เก็บใน Availability Zone เดียว ซึ่งยอมรับได้เพราะสร้างข้อมูลใหม่ได้
+Keywords: rarely access the data; can be regenerated; most cost-effective storage class
 
 Question 171
 A company has migrated its workloads to AWS. The company wants to adopt AWS at scale and operate more efficiently and securely. Which AWS service or framework should the company use for operational support?
@@ -620,6 +826,9 @@ B. AWS Cloud Adoption Framework (AWS CAF)
 C. AWS Managed Services (AMS)
 D. AWS Well-Architected Framework
 Answer: C
+Note: AWS Managed Services (AMS) operates AWS infrastructure for you with ongoing operational support. CAF and Well-Architected are guidance frameworks, not operational services.
+Note-TH: AWS Managed Services (AMS) ดูแลการปฏิบัติการโครงสร้างพื้นฐาน AWS ให้อย่างต่อเนื่อง ส่วน CAF และ Well-Architected เป็นแนวทาง ไม่ใช่บริการปฏิบัติการ
+Keywords: operational support
 
 Question 172
 A company wants to provision and manage its AWS infrastructure by using the common programming languages Typescript, Python, Java, and .NET.
@@ -629,6 +838,9 @@ B. AWS CloudFormation
 C. AWS CLI
 D. AWS Cloud Development Kit (AWS CDK)
 Answer: D
+Note: AWS CDK defines infrastructure in TypeScript, Python, Java and .NET. CloudFormation uses JSON or YAML, and the CLI uses commands.
+Note-TH: AWS CDK กำหนดโครงสร้างพื้นฐานด้วย TypeScript, Python, Java และ .NET ส่วน CloudFormation ใช้ JSON หรือ YAML และ CLI ใช้คำสั่ง
+Keywords: Typescript, Python, Java, and .NET
 
 Question 173
 Which Amazon EC2 pricing model provides the MOST cost savings for an always-up, right-sized database server running for a project that will last 1 year?
@@ -637,6 +849,9 @@ B. Convertible Reserved Instances
 C. Spot Instances
 D. Standard Reserved Instances
 Answer: D
+Note: A Standard Reserved Instance gives the biggest discount for a fixed 1-year, always-on server. Convertible RIs discount less, and Spot can be interrupted.
+Note-TH: Standard Reserved Instance ลดราคามากที่สุดสำหรับเซิร์ฟเวอร์ที่เปิดตลอด 1 ปี ส่วน Convertible RI ลดน้อยกว่า และ Spot อาจถูกหยุด
+Keywords: MOST cost savings; always-up, right-sized; 1 year
 
 Question 174
 A company has a physical tape library to store data backups. The tape library is running out of space. The company needs to extend the tape library's capacity to the AWS Cloud.
@@ -646,6 +861,9 @@ B. Amazon Elastic Block Store (Amazon EBS)
 C. Amazon S3
 D. AWS Storage Gateway
 Answer: D
+Note: AWS Storage Gateway has a Tape Gateway that replaces physical tapes with virtual tapes stored in AWS. EFS, EBS and S3 alone do not present a tape interface.
+Note-TH: AWS Storage Gateway มี Tape Gateway ที่แทนเทปจริงด้วยเทปเสมือนที่เก็บบน AWS ส่วน EFS, EBS และ S3 เฉยๆ ไม่มีอินเทอร์เฟซแบบเทป
+Keywords: physical tape library; extend the tape library's capacity
 
 Question 175
 A company is using the AWS Free Tier for several AWS services for an application.
@@ -655,6 +873,9 @@ B. AWS Support will contact the company to set up standard service charges.
 C. The company will be charged for the services it consumed during the Free Tier period, plus additional charges for service consumption after the Free Tier period.
 D. The company's AWS account will be frozen and can be restarted after a payment plan is established.
 Answer: A
+Note: After Free Tier limits or the period end, usage is billed at standard pay-as-you-go rates. Only usage above the limit is charged, and the account is not frozen.
+Note-TH: เมื่อเกินโควตาหรือหมดช่วง Free Tier จะคิดเงินตามอัตรา pay-as-you-go ปกติเฉพาะส่วนที่เกิน และบัญชีไม่ถูกระงับ
+Keywords: Free Tier usage period expires
 
 Question 176
 A company wants to monitor its workload performance. The company wants to ensure that the cloud services are delivered at a level that meets its business needs.
@@ -664,6 +885,9 @@ B. Governance
 C. Platform
 D. Operations
 Answer: D
+Note: The Operations perspective of AWS CAF covers monitoring workload health and delivering services at the level the business needs.
+Note-TH: มุมมอง Operations ของ AWS CAF ครอบคลุมการเฝ้าดูสุขภาพ workload และส่งมอบบริการให้ได้ระดับที่ธุรกิจต้องการ
+Keywords: monitor its workload performance; AWS Cloud Adoption Framework (AWS CAF) perspective
 
 Question 177
 A company wants to migrate its applications to the AWS Cloud. The company plans to identify and prioritize any business transformation opportunities and evaluate its AWS Cloud readiness.
@@ -673,6 +897,9 @@ B. AWS Managed Services (AMS)
 C. AWS Well-Architected Framework
 D. AWS Migration Hub
 Answer: A
+Note: AWS CAF helps identify business transformation opportunities and assess cloud readiness. Migration Hub tracks migrations and Well-Architected reviews workloads.
+Note-TH: AWS CAF ช่วยระบุโอกาสการเปลี่ยนแปลงทางธุรกิจและประเมินความพร้อมสู่คลาวด์ ส่วน Migration Hub ติดตามการย้าย และ Well-Architected ใช้รีวิว workload
+Keywords: business transformation opportunities; evaluate its AWS Cloud readiness
 
 Question 178
 A company need an AWS service that provides a clear baseline of what the company runs in its on-premises data centers. The company needs the projected cost to run its on-premises workloads in the AWS Cloud.
@@ -682,6 +909,9 @@ B. AWS Cost Explorer
 C. AWS Systems Manager Agent (SSM Agent)
 D. Migration Evaluator
 Answer: D
+Note: Migration Evaluator gives a baseline of the on-premises environment and projected AWS costs. Compute Optimizer and Cost Explorer analyze resources already on AWS.
+Note-TH: Migration Evaluator สร้าง baseline ของสภาพแวดล้อม on-premises และประมาณค่าใช้จ่ายบน AWS ส่วน Compute Optimizer และ Cost Explorer วิเคราะห์ทรัพยากรที่อยู่บน AWS แล้ว
+Keywords: baseline of what the company runs in its on-premises data centers; projected cost
 
 Question 179
 A company has an AWS account. The company wants to audit its password and access key rotation details for compliance purposes.
@@ -691,6 +921,9 @@ B. AWS Artifact
 C. IAM credential report
 D. AWS Audit Manager
 Answer: C
+Note: The IAM credential report lists all users and the status and age of their passwords and access keys, which supports rotation audits.
+Note-TH: IAM credential report แสดงผู้ใช้ทั้งหมดพร้อมสถานะและอายุของรหัสผ่านและ access key ใช้ตรวจสอบการหมุนเวียนได้
+Keywords: password and access key rotation details
 
 Question 180
 A company acquired another corporation. The company now has two AWS accounts.
@@ -700,6 +933,9 @@ B. AWS Organizations
 C. AWS License Manager
 D. Cost Explorer
 Answer: B
+Note: AWS Organizations provides consolidated billing for multiple accounts. Cost Explorer only analyzes costs.
+Note-TH: AWS Organizations มี consolidated billing เพื่อรวมบิลหลายบัญชี ส่วน Cost Explorer แค่วิเคราะห์ค่าใช้จ่าย
+Keywords: consolidate the billing
 
 Question 181
 A company wants to set up its workloads to perform their intended functions and recover quickly from failure.
@@ -709,6 +945,9 @@ B. Sustainability
 C. Reliability
 D. Security
 Answer: C
+Note: The Reliability pillar covers performing intended functions correctly and recovering quickly from failure.
+Note-TH: เสาหลัก Reliability ครอบคลุมการทำงานตามที่ตั้งใจและการกู้คืนจากความล้มเหลวได้เร็ว
+Keywords: recover quickly from failure
 
 Question 182
 Which of the following is a managed AWS service that is used specifically for extract, transform, and load (ETL) data?
@@ -717,6 +956,9 @@ B. AWS Glue
 C. Amazon S3
 D. AWS Snowball Edge
 Answer: B
+Note: AWS Glue is the managed ETL service. Athena queries data in S3, S3 is storage and Snowball Edge transfers data.
+Note-TH: AWS Glue เป็นบริการ ETL แบบ managed ส่วน Athena ใช้ query ข้อมูลใน S3, S3 เป็นที่เก็บ และ Snowball Edge ใช้ย้ายข้อมูล
+Keywords: extract, transform, and load (ETL)
 
 Question 183
 A company wants to migrate petabytes of data from its on-premises data center to AWS. The company does not want to use an internet connection to perform the migration.
@@ -726,7 +968,9 @@ B. Amazon Connect
 C. AWS Snowmobile
 D. AWS Direct Connect
 Answer: C
-Note: Review: AWS has retired Snowmobile. Today this would be several Snowball Edge devices, but that is not an option here.
+Note: Review: AWS Snowmobile moves petabytes without the internet, but it has been retired. Today this would be several Snowball Edge devices, which is not an option here.
+Note-TH: Review: AWS Snowmobile ย้ายข้อมูลระดับ petabyte โดยไม่ใช้อินเทอร์เน็ต แต่ถูกยกเลิกบริการแล้ว ปัจจุบันจะใช้ Snowball Edge หลายเครื่อง ซึ่งไม่อยู่ในตัวเลือก
+Keywords: petabytes of data; does not want to use an internet connection
 
 Question 184
 A company wants to receive alerts to monitor its overall operating costs for its AWS public cloud infrastructure.
@@ -736,6 +980,9 @@ B. Compute Savings Plans
 C. AWS Budgets
 D. Migration Evaluator
 Answer: C
+Note: AWS Budgets sends alerts when cost or usage passes a threshold. EventBridge and Savings Plans do not monitor overall costs.
+Note-TH: AWS Budgets ส่งการแจ้งเตือนเมื่อค่าใช้จ่ายหรือการใช้งานเกินเกณฑ์ ส่วน EventBridge และ Savings Plans ไม่ได้ใช้เฝ้าดูค่าใช้จ่ายรวม
+Keywords: receive alerts; overall operating costs
 
 Question 185
 How does the AWS Enterprise Support Concierge team help users?
@@ -744,6 +991,9 @@ B. Providing architecture guidance
 C. Answering billing and account inquiries
 D. Answering questions regarding technical support cases
 Answer: C
+Note: The Concierge team in Enterprise Support helps with billing and account questions. Technical cases go to the technical support engineers and TAM.
+Note-TH: ทีม Concierge ใน Enterprise Support ช่วยเรื่องบิลและคำถามเกี่ยวกับบัญชี ส่วนเคสด้านเทคนิคจะไปที่วิศวกรสนับสนุนและ TAM
+Keywords: Enterprise Support Concierge team
 
 Question 186
 A company wants to run a simulation for 3 years without interruptions.
@@ -753,6 +1003,9 @@ B. Reserved Instances
 C. Dedicated Hosts
 D. On-Demand Instances
 Answer: B
+Note: Reserved Instances give a large discount for a 3-year steady commitment. Spot Instances can be interrupted and On-Demand costs more.
+Note-TH: Reserved Instances ลดราคามากเมื่อผูกพัน 3 ปีสำหรับงานคงที่ ส่วน Spot อาจถูกหยุด และ On-Demand แพงกว่า
+Keywords: for 3 years without interruptions; MOST cost-effectively
 
 Question 187
 Which AWS service or resource can provide discounts on some AWS service costs in exchange for a spending commitment?
@@ -761,6 +1014,9 @@ B. AWS Pricing Calculator
 C. Savings Plans
 D. Basic Support
 Answer: C
+Note: Savings Plans give lower prices in exchange for a commitment to a consistent amount of usage over 1 or 3 years. Pricing Calculator only estimates costs.
+Note-TH: Savings Plans ให้ราคาถูกลงเมื่อผูกพันปริมาณการใช้งานคงที่ 1 หรือ 3 ปี ส่วน Pricing Calculator แค่ประมาณการค่าใช้จ่าย
+Keywords: discounts; spending commitment
 
 Question 188
 Which of the following are pillars of the AWS Well-Architected Framework? (Choose two.)
@@ -770,6 +1026,9 @@ C. Cost optimization
 D. Going global in minutes
 E. Continuous development
 Answer: B, C
+Note: Performance efficiency and cost optimization are Well-Architected pillars. High availability, going global in minutes and continuous development are not pillars.
+Note-TH: Performance efficiency และ cost optimization เป็นเสาหลักของ Well-Architected ส่วน high availability, going global in minutes และ continuous development ไม่ใช่เสาหลัก
+Keywords: pillars of the AWS Well-Architected Framework; Choose two
 
 Question 189
 A company wants to use Amazon EC2 instances to provide a static website to users all over the world. The company needs to minimize latency for the users.
@@ -779,6 +1038,9 @@ B. Use EC2 instances in the same Availability Zone but in different AWS Regions.
 C. Use Amazon CloudFront with the EC2 instances configured as the source.
 D. Use EC2 instances in the same Availability Zone but in different AWS accounts.
 Answer: C
+Note: Amazon CloudFront caches the static website at edge locations close to users using EC2 as the origin. EC2 instances cannot be placed in edge locations.
+Note-TH: Amazon CloudFront cache เว็บไซต์ static ไว้ที่ edge location ใกล้ผู้ใช้ โดยใช้ EC2 เป็น origin ส่วน EC2 วางใน edge location ไม่ได้
+Keywords: static website; minimize latency
 
 Question 190
 A company wants to receive a notification when a specific AWS cost threshold is reached.
@@ -789,6 +1051,9 @@ C. Cost Explorer
 D. Amazon CloudWatch
 E. AWS Cost and Usage Report
 Answer: B, D
+Note: AWS Budgets and Amazon CloudWatch billing alarms can notify you when a cost threshold is reached. Cost Explorer and the Cost and Usage Report only report costs.
+Note-TH: AWS Budgets และ Amazon CloudWatch billing alarm แจ้งเตือนเมื่อค่าใช้จ่ายถึงเกณฑ์ได้ ส่วน Cost Explorer และ Cost and Usage Report แค่รายงานค่าใช้จ่าย
+Keywords: notification; cost threshold; Choose two
 
 Question 191
 A team of researchers is going to collect data at remote locations around the world. Many locations do not have internet connectivity. The team needs to capture the data in the field, and transfer it to the AWS Cloud later.
@@ -798,6 +1063,9 @@ B. AWS Transfer Family
 C. AWS Snow Family
 D. AWS Migration Hub
 Answer: C
+Note: The AWS Snow Family devices collect and process data offline in the field and are shipped to AWS to load it. Outposts and Transfer Family need connectivity.
+Note-TH: อุปกรณ์ AWS Snow Family เก็บและประมวลผลข้อมูลแบบออฟไลน์ในพื้นที่ แล้วส่งกลับ AWS เพื่อโหลดข้อมูล ส่วน Outposts และ Transfer Family ต้องมีการเชื่อมต่อ
+Keywords: Many locations do not have internet connectivity; transfer it to the AWS Cloud later
 
 Question 192
 Which of the following are benefits that a company receives when it moves an on-premises production workload to AWS? (Choose two.)
@@ -807,6 +1075,9 @@ C. AWS offers free support from technical account managers (TAMs).
 D. AWS offers high availability.
 E. AWS provides economies of scale.
 Answer: D, E
+Note: High availability and economies of scale are benefits of moving to AWS. AWS does not train all staff, does not manage all security (shared responsibility) and TAMs are not free.
+Note-TH: High availability และ economies of scale เป็นประโยชน์ของการย้ายมา AWS ส่วน AWS ไม่ได้อบรมพนักงานทุกบริการ, ไม่ได้ดูแลความปลอดภัยทั้งหมด (shared responsibility) และ TAM ไม่ฟรี
+Keywords: moves an on-premises production workload to AWS; Choose two
 
 Question 193
 A company has decided to adopt Amazon EC2 infrastructure and wants to scale various stateless services for short-term usage.
@@ -816,6 +1087,9 @@ B. On-Demand Instances
 C. Reserved Instances
 D. Dedicated Hosts
 Answer: A
+Note: Spot Instances are the cheapest and fit short-term stateless services that tolerate interruption. Reserved Instances and Dedicated Hosts need commitment.
+Note-TH: Spot Instances ถูกที่สุดและเหมาะกับบริการ stateless ระยะสั้นที่รับการถูกหยุดได้ ส่วน Reserved Instances และ Dedicated Hosts ต้องผูกพัน
+Keywords: stateless services; short-term usage; MOST cost-efficient
 
 Question 194
 Which of the following are benefits of AWS Trusted Advisor? (Choose two.)
@@ -825,6 +1099,9 @@ C. Hourly refresh of the service limit checks
 D. Security checks
 E. AWS Identity and Access Management (IAM) approval management
 Answer: B, D
+Note: Trusted Advisor gives recommendations for cost optimization and security checks, among other categories. It does not provide SQS access or IAM approvals.
+Note-TH: Trusted Advisor ให้คำแนะนำด้านการลดต้นทุนและตรวจสอบความปลอดภัย รวมถึงด้านอื่น ไม่ได้ให้สิทธิ์เข้าถึง SQS หรืออนุมัติ IAM
+Keywords: benefits of AWS Trusted Advisor; Choose two
 
 Question 195
 A company wants to save costs by archiving data that is no longer frequently accessed by end users.
@@ -834,6 +1111,9 @@ B. S3 Lifecycle
 C. S3 Object Lock
 D. S3 Inventory
 Answer: B
+Note: S3 Lifecycle rules automatically move objects to cheaper archive classes or delete them over time. Versioning, Object Lock and Inventory do not archive data.
+Note-TH: S3 Lifecycle กำหนดกฎย้ายออบเจกต์ไป storage class ที่ถูกกว่าหรือลบอัตโนมัติตามเวลา ส่วน Versioning, Object Lock และ Inventory ไม่ได้ทำการเก็บถาวร
+Keywords: archiving data; no longer frequently accessed
 
 Question 196
 Which cloud computing advantage is a company applying when it uses AWS Regions to increase application availability to users in different countries?
@@ -842,6 +1122,9 @@ B. Capacity forecasting
 C. Economies of scale
 D. Global reach
 Answer: D
+Note: Using multiple Regions to serve users in different countries applies the global reach advantage of the cloud.
+Note-TH: การใช้หลาย Region เพื่อให้บริการผู้ใช้ในหลายประเทศคือการใช้ประโยชน์ด้าน global reach ของคลาวด์
+Keywords: AWS Regions; different countries
 
 Question 197
 A company wants an AWS service to collect and process 10 TB of data locally and transfer the data to AWS. The company has intermittent connectivity.
@@ -851,6 +1134,9 @@ B. AWS DataSync
 C. AWS Backup
 D. AWS Snowball Edge
 Answer: D
+Note: AWS Snowball Edge processes data locally and transfers it to AWS later, which fits intermittent connectivity. DMS, DataSync and Backup need a steady connection.
+Note-TH: AWS Snowball Edge ประมวลผลข้อมูลในพื้นที่แล้วย้ายไป AWS ภายหลัง เหมาะกับการเชื่อมต่อที่ไม่ต่อเนื่อง ส่วน DMS, DataSync และ Backup ต้องมีการเชื่อมต่อที่เสถียร
+Keywords: collect and process 10 TB of data locally; intermittent connectivity
 
 Question 198
 Which of the following is an AWS Well-Architected Framework design principle for operational excellence in the AWS Cloud?
@@ -859,6 +1145,9 @@ B. Make frequent, small, reversible changes.
 C. Implement a strong foundation of identity and access management
 D. Stop spending money on hardware infrastructure for data center operations.
 Answer: B
+Note: Making frequent, small, reversible changes is an operational excellence design principle. Strong IAM foundations belong to Security, and going global belongs to cloud benefits.
+Note-TH: การทำการเปลี่ยนแปลงเล็กๆ บ่อยๆ ที่ย้อนกลับได้ เป็นหลักการออกแบบของ operational excellence ส่วนรากฐาน IAM ที่แข็งแรงอยู่ใน Security
+Keywords: design principle for operational excellence
 
 Question 199
 What is a benefit of using AWS serverless computing?
@@ -867,6 +1156,9 @@ B. Application security will be fully managed by AWS.
 C. Monitoring and logging are not needed.
 D. Management of infrastructure is offloaded to AWS.
 Answer: D
+Note: Serverless offloads infrastructure management to AWS. You still deploy and manage the application, secure it, and monitor it.
+Note-TH: Serverless ให้ AWS ดูแลโครงสร้างพื้นฐานแทน แต่คุณยังต้อง deploy จัดการ รักษาความปลอดภัย และ monitor แอปเอง
+Keywords: serverless computing
 
 Question 200
 A developer wants AWS users to access AWS services by using temporary security credentials.
@@ -876,3 +1168,6 @@ B. IAM user groups
 C. AWS Security Token Service (AWS STS)
 D. AWS IAM Identity Center (AWS Single Sign-On)
 Answer: C
+Note: AWS STS issues temporary, limited-privilege security credentials. IAM policies define permissions and groups organize users.
+Note-TH: AWS STS ออก security credential ชั่วคราวที่มีสิทธิ์จำกัด ส่วน IAM policy กำหนดสิทธิ์ และ user group จัดกลุ่มผู้ใช้
+Keywords: temporary security credentials

@@ -10,11 +10,18 @@ src/exam-prepper/
 ├── ExamPrepperButton.tsx highlighted entry buttons (header and home banner)
 ├── examSettings.ts       dialog options <-> URL, picking and ordering questions
 ├── parseExamText.ts      reads the .txt question files
+├── StudyMode.tsx         ?view=study: highlights, answer panel, filters, keys
+├── QuestionCard.tsx      question card shared by exam, results, all questions, study
+├── HighlightedText.tsx   highlighted question text with hint tooltips
+├── keywords.ts           exam clue phrases (EN/TH hints) and highlight logic
+├── studyStore.ts         wrong-answer and bookmark lists in localStorage
 ├── types.ts              ExamQuestion type
 └── questions/
     ├── clf/part-1..7.txt CLF-C02 questions (plain text, edit in any text editor)
     ├── clf.ts            loads the CLF .txt files
-    ├── aif.ts            AIF-C01 questions (empty for now)
+    ├── aif/part-1..5.txt AIF-C01 questions
+    ├── aif/hotspot.txt   AIF HOTSPOT questions, rewritten as multiple choice
+    ├── aif.ts            loads the AIF .txt files
     ├── index.ts          course id -> question bank
     └── questions.test.ts checks the files (run `npm test`)
 ```
@@ -33,13 +40,19 @@ C. AWS Lambda
 D. Amazon RDS
 Answer: A
 Note: Optional explanation, shown as the discussion.
+Note-TH: คำอธิบายภาษาไทย แสดงแทน Note เมื่อเว็บเป็นภาษาไทย
+Keywords: wants to ...; MOST cost-effective
 Date: 2026-11-23
 ```
+
+`Keywords:` lists 1-3 phrases copied exactly from the question text, separated
+by `;`. Study mode highlights them in blue.
 
 - `Question <number>` must be the first line; the number becomes the id (`clf-012`).
 - Options are `A.` to `H.`, in order.
 - `Answer:` lists the correct letters. Multiple response: `Answer: B, D`.
-- `Note:` and `Date:` (YYYY-MM-DD) are optional. `Date` drives "Last updated",
+- `Note:`, `Note-TH:` and `Date:` (YYYY-MM-DD) are optional in the parser, but
+  the tests require both notes on every CLF and AIF question. `Date` drives "Last updated",
   "Use most recent questions" and chronological order.
 
 To add a CLF question, append a block to `clf/part-7.txt` (or add a new
@@ -48,10 +61,31 @@ block with a missing answer, a bad letter or a duplicate number.
 
 ## Answer key
 
-The CLF-C02 answers were written by the AI assistant, not taken from an
-official key. Questions whose answer is uncertain, or that mention services
+The CLF-C02 and AIF-C01 answers were written by the AI assistant, not taken
+from an official key. The 30 AIF HOTSPOT (matching and ordering)
+questions only had images for their options, so `aif/hotspot.txt` holds
+self-written multiple-choice versions based on each question stem. They do
+not match the real exam wording. Questions whose answer is uncertain, or that mention services
 AWS has since retired (Snowmobile, CodeStar, Elastic Transcoder), carry a
 `Note: Review: ...` line. Check those first.
+
+## Study mode
+
+`?view=study` (button in the dialog and on the intro page). One question at a
+time with the answer and explanation beside it (below on small screens).
+
+- **Highlights.** Blue: the question's own `Keywords`. Yellow: common exam
+  clues from `keywords.ts` (`CLUES`, e.g. "LEAST operational overhead",
+  "real time", "Choose two"), each with an EN/TH hint shown on hover, focus
+  or tap and listed under "Clues in this question".
+- **Show answer / Answer first.** Answer first hides the answer until you
+  press Check answer.
+- **Lists in localStorage** (`studyStore.ts`, per course): questions answered
+  wrong in an exam or in Answer first (removed once answered right), and
+  starred bookmarks. Filters: All, Answered wrong, Bookmarked, Marked Review,
+  plus a text search on question and options.
+- **Keys:** ← → move, Space/Enter check, 1-8 pick an option, B bookmark.
+- URL: `filter=wrong|bookmarks|review`, `reveal=try`, `q=<text>`.
 
 ## Dialog options
 

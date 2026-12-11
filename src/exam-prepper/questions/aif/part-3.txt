@@ -1,0 +1,956 @@
+Question 181
+A company wants to identify groups for its customers based on the customers’ demographics and buying patterns.
+Which algorithm should the company use to meet this requirement?
+A. K-nearest neighbors (k-NN)
+B. K-means
+C. Decision tree
+D. Support vector machine
+Answer: B
+Note: K-means groups customers into clusters based on similarity without labels.
+Note-TH: K-means จัดกลุ่มลูกค้าเป็น cluster ตามความคล้ายกันโดยไม่ต้องมี label
+Keywords: identify groups; demographics and buying patterns
+
+Question 182
+A company is working on a large language model (LLM) and noticed that the LLM’s outputs are not as diverse as expected.
+Which parameter should the company adjust?
+A. Temperature
+B. Batch size
+C. Learning rate
+D. Optimizer type
+Answer: A
+Note: Raising the temperature increases randomness, which makes outputs more diverse.
+Note-TH: การเพิ่มค่า temperature ทำให้ผลลัพธ์สุ่มมากขึ้น จึงหลากหลายขึ้น
+Keywords: not as diverse as expected
+
+Question 183
+A company is using an Amazon Nova Canvas model to generate images. The model generates images successfully.
+The company needs to prevent the model from including specific items in the generated images.
+Which solution will meet this requirement?
+A. Use a higher temperature value.
+B. Use a more detailed prompt.
+C. Use a negative prompt.
+D. Use another foundation model (FM).
+Answer: C
+Note: A negative prompt lists what the image must not contain.
+Note-TH: negative prompt ใช้ระบุสิ่งที่ไม่ต้องการให้ปรากฏในภาพ
+Keywords: prevent the model from including specific items
+
+Question 185
+A company wants to label training datasets by using human feedback to fine-tune a foundation model (FM). The company does not want to develop labeling applications or manage a labeling workforce.
+Which AWS service or feature meets these requirements?
+A. Amazon SageMaker Data Wrangler
+B. Amazon SageMaker Ground Truth Plus
+C. Amazon Transcribe
+D. Amazon Macie
+Answer: B
+Note: Ground Truth Plus is a turnkey service where AWS manages the labeling workforce and workflow.
+Note-TH: Ground Truth Plus เป็นบริการสำเร็จรูปที่ AWS จัดการทั้งทีมงานติด label และ workflow ให้
+Keywords: human feedback; does not want to develop labeling applications; manage a labeling workforce
+
+Question 186
+An online media streaming company wants to give its customers the ability to perform natural language-based image search and filtering. The company needs a vector database that can help with similarity searches and nearest neighbor queries.
+Which AWS service meets these requirements?
+A. Amazon Comprehend
+B. Amazon Personalize
+C. Amazon Polly
+D. Amazon OpenSearch Service
+Answer: D
+Note: OpenSearch Service supports vector storage with k-NN similarity search.
+Note-TH: OpenSearch Service รองรับการเก็บ vector และการค้นหาความคล้ายแบบ k-NN
+Keywords: natural language-based image search; similarity searches and nearest neighbor queries
+
+Question 188
+A company is building a generative AI tool. The company will use internal documents to customize a foundation model (FM).
+Which approach will meet this requirement?
+A. Classification
+B. Continued pre-training
+C. Distillation
+D. Regression
+Answer: B
+Note: Continued pre-training on unlabeled internal documents adds the company's domain knowledge.
+Note-TH: Continued pre-training กับเอกสารภายในที่ไม่มี label ช่วยเพิ่มความรู้เฉพาะด้านของบริษัทให้โมเดล
+Keywords: internal documents; customize a foundation model (FM)
+
+Question 189
+A company is monitoring a predictive model by using Amazon SageMaker Model Monitor. The company notices data drift beyond a defined threshold. The company wants to mitigate a potentially adverse impact on the predictive model.
+Which solution will meet these requirements?
+A. Restart the SageMaker AI endpoint.
+B. Adjust the monitoring sensitivity.
+C. Re-train the model with fresh data.
+D. Set up experiments tracking.
+Answer: C
+Note: Data drift means production data has changed, so retraining on fresh data restores accuracy.
+Note-TH: Data drift หมายถึงข้อมูลจริงเปลี่ยนไป การ retrain ด้วยข้อมูลใหม่จึงช่วยคืนความแม่นยำ
+Keywords: data drift beyond a defined threshold
+
+Question 190
+A company has developed an ML model for image classification. The company wants to deploy the model to production so that a web application can use the model.
+The company needs to implement a solution to host the model and serve predictions without managing any of the underlying infrastructure.
+Which solution will meet these requirements?
+A. Use Amazon SageMaker Serverless Inference to deploy the model.
+B. Use Amazon CloudFront to deploy the model.
+C. Use Amazon API Gateway to host the model and serve predictions.
+D. Use AWS Batch to host the model and serve predictions.
+Answer: A
+Note: Serverless Inference hosts the model and scales automatically without managing instances.
+Note-TH: Serverless Inference โฮสต์โมเดลและ scale อัตโนมัติ โดยไม่ต้องจัดการ instance
+Keywords: without managing any of the underlying infrastructure
+
+Question 191
+A financial company uses a generative AI model to assign credit limits to new customers. The company wants to make the decision-making process of the model more transparent to its customers.
+Which solution meets these requirements?
+A. Use a rule-based system instead of an ML model.
+B. Apply explainable AI techniques to show customers which factors influenced the model’s decision.
+C. Develop an interactive UI for customers and provide clear technical explanations about the system.
+D. Increase the accuracy of the model to reduce the need for transparency.
+Answer: B
+Note: Explainable AI techniques such as feature attributions show customers which factors drove the decision.
+Note-TH: เทคนิค explainable AI เช่น feature attributions แสดงให้ลูกค้าเห็นว่าปัจจัยใดมีผลต่อการตัดสินใจ
+Keywords: more transparent
+
+Question 192
+A company deployed a model to production. After 4 months, the model inference quality degraded. The company wants to receive a notification if the model inference quality degrades. The company also wants to ensure that the problem does not happen again.
+Which solution will meet these requirements?
+A. Retrain the model. Monitor model drift by using Amazon SageMaker Clarify.
+B. Retrain the model. Monitor model drift by using Amazon SageMaker Model Monitor.
+C. Build a new model. Monitor model drift by using Amazon SageMaker Feature Store.
+D. Build a new model. Monitor model drift by using Amazon SageMaker JumpStart.
+Answer: B
+Note: Retraining fixes the current drop, and Model Monitor detects future drift and can alert through CloudWatch.
+Note-TH: การ retrain แก้ปัญหาที่เกิดขึ้นตอนนี้ ส่วน Model Monitor ตรวจจับ drift ในอนาคตและแจ้งเตือนผ่าน CloudWatch ได้
+Keywords: receive a notification; does not happen again
+
+Question 193
+Which option is an example of unsupervised learning?
+A. A model that groups customers based on their purchase history
+B. A model that classifies images as dogs or cats
+C. A model that predicts a house’s price based on various features
+D. A model that learns to play chess by using trial and error
+Answer: A
+Note: Grouping customers without labels is unsupervised learning. B and C are supervised, and D is reinforcement learning.
+Note-TH: การจัดกลุ่มลูกค้าโดยไม่มี label คือ unsupervised learning ส่วน B และ C เป็น supervised และ D เป็น reinforcement learning
+Keywords: unsupervised learning
+
+Question 194
+A company is evaluating several large language models (LLMs) for a text summarization task. The company needs to select a metric to evaluate the quality of the summaries that the LLMs generate.
+Which metric will meet this requirement?
+A. Recall
+B. Area under the ROC curve (AUC)
+C. Recall-Oriented Understudy for Gisting Evaluation (ROUGE)
+D. Mean squared error (MSE)
+Answer: C
+Note: ROUGE compares generated summaries with reference summaries.
+Note-TH: ROUGE เปรียบเทียบสรุปที่โมเดลสร้างกับสรุปอ้างอิง
+Keywords: text summarization; quality of the summaries
+
+Question 195
+A research group wants to test different generative AI models to create research papers. The research group has defined a prompt and needs a method to assess the models’ output. The research group wants to use a team of scientists to perform the output assessments.
+Which solution will meet these requirements?
+A. Use automatic evaluation on Amazon Personalize.
+B. Use content moderation on Amazon Rekognition.
+C. Use model evaluation on Amazon Bedrock.
+D. Use sentiment analysis on Amazon Comprehend.
+Answer: C
+Note: Bedrock model evaluation supports human evaluation jobs that use your own team of reviewers.
+Note-TH: Model evaluation ของ Bedrock รองรับ human evaluation โดยใช้ทีมผู้ตรวจของคุณเอง
+Keywords: team of scientists
+
+Question 197
+An AI practitioner wants to evaluate ML models. The AI practitioner wants to provide explanations of model predictions to customers and stakeholders.
+Which AWS service or feature will meet these requirements?
+A. Amazon QuickSight
+B. Amazon Comprehend
+C. AWS Trusted Advisor
+D. Amazon SageMaker Clarify
+Answer: D
+Note: SageMaker Clarify explains predictions with feature importance (SHAP).
+Note-TH: SageMaker Clarify อธิบายผลการทำนายด้วย feature importance (SHAP)
+Keywords: explanations of model predictions
+
+Question 198
+Sentiment analysis is a subset of which broader field of AI?
+A. Computer vision
+B. Robotics
+C. Natural language processing (NLP)
+D. Time series forecasting
+Answer: C
+Note: Sentiment analysis works on text, so it is part of NLP.
+Note-TH: Sentiment analysis ทำงานกับข้อความ จึงเป็นส่วนหนึ่งของ NLP
+Keywords: Sentiment analysis
+
+Question 199
+A company wants to set up private access to Amazon Bedrock APIs from the company’s AWS account. The company also wants to protect its data from internet exposure. Which solution meets these requirements?
+A. Use Amazon CloudFront to restrict access to the company’s private content.
+B. Use AWS Glue to set up data encryption across the company’s data catalog.
+C. Use AWS Lake Formation to manage centralized data governance and cross-account data sharing.
+D. Use AWS PrivateLink to configure a private connection between the company’s VPC and Amazon Bedrock.
+Answer: D
+Note: PrivateLink creates a private VPC endpoint to Bedrock with no internet exposure.
+Note-TH: PrivateLink สร้าง VPC endpoint แบบ private ไปยัง Bedrock โดยไม่ผ่านอินเทอร์เน็ต
+Keywords: private access; protect its data from internet exposure
+
+Question 200
+A company receives a large amount of unstructured user feedback in text format. The company wants to analyze the sentiment of the user feedback. Which solution will meet these requirements?
+A. Use a large language model (LLM) to perform natural language processing (NLP) for sentiment analysis.
+B. Use a regression algorithm to classify the feedback based on predefined categories. Then, analyze user sentiment.
+C. Use a recommendation engine algorithm to detect user sentiment.
+D. Use a time series algorithm to predict user sentiment based on past feedback.
+Answer: A
+Note: LLMs understand unstructured text and can classify its sentiment.
+Note-TH: LLM เข้าใจข้อความที่ไม่มีโครงสร้างและจำแนก sentiment ได้
+Keywords: unstructured user feedback in text format; analyze the sentiment
+
+Question 201
+An AI company periodically evaluates its systems and processes with the help of independent software vendors (ISVs). The company needs to receive email message notifications when an ISV's compliance reports become available.
+Which AWS service can the company use to meet this requirement?
+A. AWS Audit Manager
+B. AWS Artifact
+C. AWS Trusted Advisor
+D. AWS Data Exchange
+Answer: B
+Note: AWS Artifact provides compliance reports, including third-party (ISV) reports, and can send email notifications when new reports are available.
+Note-TH: AWS Artifact ให้รายงาน compliance รวมถึงรายงานของบุคคลที่สาม (ISV) และส่งอีเมลแจ้งเมื่อมีรายงานใหม่
+Keywords: email message notifications; compliance reports
+
+Question 203
+A company wants to create an AI solution to generate images and descriptions for a product catalog. The company needs to select a foundation model (FM) for this solution.
+The company must consider the output types of each FM.
+Which FM characteristic is the company evaluating?
+A. Latency
+B. Model size
+C. Model customization
+D. Modality
+Answer: D
+Note: Modality is the type of input and output (text, image) a model supports.
+Note-TH: Modality คือประเภทของ input และ output (เช่น ข้อความ ภาพ) ที่โมเดลรองรับ
+Keywords: output types
+
+Question 204
+A company wants to use an ML model to analyze customer reviews on social media. The model must determine if each review has a neutral, positive, or negative sentiment.
+Which model evaluation strategy will meet these requirements?
+A. Open-ended generation
+B. Text summarization
+C. Machine translation
+D. Classification
+Answer: D
+Note: Assigning neutral, positive or negative is a classification task, evaluated with classification metrics.
+Note-TH: การระบุ neutral, positive หรือ negative เป็นงาน classification และประเมินด้วย classification metrics
+Keywords: neutral, positive, or negative sentiment
+
+Question 206
+Which option is an example of unsupervised learning?
+A. Clustering data points into groups based on their similarity
+B. Training a model to recognize images of animals
+C. Predicting the price of a house based on the house’s features
+D. Generating human-like text based on a given prompt
+Answer: A
+Note: Clustering by similarity without labels is unsupervised learning.
+Note-TH: การทำ clustering ตามความคล้ายโดยไม่มี label คือ unsupervised learning
+Keywords: unsupervised learning
+
+Question 207
+An online learning company with large volumes of education materials wants to use enterprise search.
+Which AWS service meets these requirements?
+A. Amazon Comprehend
+B. Amazon Textract
+C. Amazon Kendra
+D. Amazon Personalize
+Answer: C
+Note: Amazon Kendra is an ML-powered enterprise search service.
+Note-TH: Amazon Kendra เป็นบริการ enterprise search ที่ขับเคลื่อนด้วย ML
+Keywords: enterprise search
+
+Question 208
+A company creates video content. The company wants to use generative AI to generate new creative content and to reduce video creation time.
+Which solution will meet these requirements in the MOST operationally efficient way?
+A. Use the Amazon Titan Image Generator model on Amazon Bedrock to generate intermediate images. Use video editing software to create videos.
+B. Use the Amazon Nova Canvas model on Amazon Bedrock to generate intermediate images. Use video editing software to create videos.
+C. Use the Amazon Nova Reel model on Amazon Bedrock to generate videos.
+D. Use the Amazon Nova Pro model on Amazon Bedrock to generate videos.
+Answer: C
+Note: Amazon Nova Reel generates video directly. The other options need manual video editing or do not generate video.
+Note-TH: Amazon Nova Reel สร้างวิดีโอได้โดยตรง ส่วนตัวเลือกอื่นต้องตัดต่อวิดีโอเองหรือไม่สามารถสร้างวิดีโอได้
+Keywords: reduce video creation time; MOST operationally efficient way
+
+Question 209
+A company is training ML models on datasets. The datasets contain some classes that have more examples than other classes. The company wants to measure how well the model balances detecting and labeling the classes.
+Which metric should the company use?
+A. Accuracy
+B. Recall
+C. Precision
+D. F1 score
+Answer: D
+Note: F1 balances precision and recall, which suits imbalanced classes better than accuracy.
+Note-TH: F1 สร้างสมดุลระหว่าง precision และ recall จึงเหมาะกับ class ที่ไม่สมดุลมากกว่า accuracy
+Keywords: more examples than other classes; balances detecting and labeling the classes
+
+Question 210
+A company is analyzing financial transaction records. The company categorizes the records as either personal or business. The company inserts the categories into the transaction records.
+Which data preparation step does this describe?
+A. Data encoding
+B. Data labeling
+C. Data normalization
+D. Data balancing
+Answer: B
+Note: Adding categories to records is data labeling.
+Note-TH: การเพิ่มหมวดหมู่ให้กับ record คือ data labeling
+Keywords: categorizes the records; inserts the categories
+
+Question 211
+A company wants to extract key insights from large policy documents to increase employee efficiency.
+Which generative AI strategy meets this requirement?
+A. Regression
+B. Clustering
+C. Summarization
+D. Classification
+Answer: C
+Note: Summarization condenses long documents into the key insights.
+Note-TH: Summarization ย่อเอกสารยาวให้เหลือเฉพาะประเด็นสำคัญ
+Keywords: extract key insights from large policy documents
+
+Question 212
+A company wants to use a large language model (LLM) to develop a conversational agent. The company needs to prevent the LLM from being manipulated with common prompt engineering techniques to perform undesirable actions or expose sensitive information.
+Which action will reduce these risks?
+A. Create a prompt template that teaches the LLM to detect attack patterns.
+B. Increase the temperature parameter on invocation requests to the LLM.
+C. Avoid using LLMs that are not listed in Amazon SageMaker.
+D. Decrease the number of input tokens on invocations of the LLM.
+Answer: A
+Note: A prompt template that tells the model to recognize and refuse attack patterns reduces prompt injection.
+Note-TH: prompt template ที่สอนให้โมเดลจดจำและปฏิเสธรูปแบบการโจมตีช่วยลดความเสี่ยงจาก prompt injection
+Keywords: prevent the LLM from being manipulated; common prompt engineering techniques
+
+Question 213
+A company is using Amazon SageMaker to deploy a model that identifies if social media posts contain certain topics. The company needs to show how different input features influence model behavior.
+Which SageMaker feature meets these requirements?
+A. SageMaker Canvas
+B. SageMaker Clarify
+C. SageMaker Feature Store
+D. SageMaker Ground Truth
+Answer: B
+Note: SageMaker Clarify shows how each input feature influences predictions.
+Note-TH: SageMaker Clarify แสดงว่าแต่ละ input feature มีอิทธิพลต่อการทำนายอย่างไร
+Keywords: how different input features influence model behavior
+
+Question 215
+A company wants to assess internet quality in remote areas of the world. The company needs to collect internet speed data and store the data in Amazon RDS. The company will analyze internet speed variation throughout each day. The company wants to create an AI model to predict potential internet disruptions.
+Which type of data should the company collect for this task?
+A. Tabular data
+B. Text data
+C. Time series data
+D. Audio data
+Answer: C
+Note: Speed measured throughout each day is time series data.
+Note-TH: ความเร็วที่วัดตลอดทั้งวันเป็นข้อมูล time series
+Keywords: internet speed variation throughout each day
+
+Question 216
+A company wants to build an ML model to detect abnormal patterns in sensor data. The company does not have labeled data for training.
+Which ML method will meet these requirements?
+A. Linear regression
+B. Classification
+C. Decision tree
+D. Autoencoders
+Answer: D
+Note: Autoencoders learn to rebuild normal data without labels; a high reconstruction error flags an anomaly.
+Note-TH: Autoencoders เรียนรู้การสร้างข้อมูลปกติขึ้นใหม่โดยไม่ต้องมี label หาก reconstruction error สูงแปลว่าผิดปกติ
+Keywords: abnormal patterns; does not have labeled data
+
+Question 217
+A company uses Amazon Bedrock to implement a generative AI assistant on a website. The AI assistant helps customers with product recommendations and purchasing decisions.
+The company wants to measure the direct impact of the AI assistant on sales performance.
+Which metric will meet these requirements?
+A. The conversion rate of customers who purchase products after AI assistant interactions.
+B. The number of customer interactions with the AI assistant
+C. Sentiment analysis scores from customer feedback after AI assistant interactions
+D. Natural language understanding accuracy rates
+Answer: A
+Note: The conversion rate after assistant interactions directly measures the impact on sales.
+Note-TH: Conversion rate หลังใช้ผู้ช่วย AI วัดผลกระทบต่อยอดขายโดยตรง
+Keywords: direct impact; sales performance
+
+Question 218
+Which AWS service or feature stores embeddings in a vector database for use with foundation models (FMs) and Retrieval Augmented Generation (RAG)?
+A. Amazon SageMaker Ground Truth
+B. Amazon OpenSearch Service
+C. Amazon Transcribe
+D. Amazon Textract
+Answer: B
+Note: OpenSearch Service is a vector store for RAG embeddings and is used by Bedrock Knowledge Bases.
+Note-TH: OpenSearch Service เป็น vector store สำหรับ embeddings ของ RAG และถูกใช้ใน Bedrock Knowledge Bases
+Keywords: stores embeddings in a vector database
+
+Question 219
+Which scenario represents a practical use case for generative AI?
+A. Using an ML model to forecast product demand
+B. Employing a chatbot to provide human-like responses to customer queries in real time
+C. Using an analytics dashboard to track website traffic and user behavior
+D. Implementing a rule-based recommendation engine to suggest products to customers
+Answer: B
+Note: A chatbot that generates human-like replies is generative AI. Forecasting, dashboards and rule engines are not.
+Note-TH: แชทบอทที่ตอบเหมือนมนุษย์คือ generative AI ส่วนการพยากรณ์ dashboard และระบบ rule-based ไม่ใช่
+Keywords: practical use case for generative AI
+
+Question 220
+A company is using Amazon Bedrock for a generative AI solution. The solution must integrate a service with vector database storage and vector search capabilities.
+Which AWS service will meet these requirements?
+A. Amazon DynamoDB
+B. Amazon OpenSearch Service
+C. Amazon ElastiCache
+D. Amazon Redshift
+Answer: B
+Note: OpenSearch Service offers vector storage and vector search that integrate with Bedrock.
+Note-TH: OpenSearch Service มีการเก็บและค้นหา vector ที่ทำงานร่วมกับ Bedrock ได้
+Keywords: vector database storage and vector search
+
+Question 221
+A media streaming platform wants to provide movie recommendations to users based on the users’ account history.
+Which AWS service meets these requirements?
+A. Amazon Polly
+B. Amazon Comprehend
+C. Amazon Transcribe
+D. Amazon Personalize
+Answer: D
+Note: Amazon Personalize recommends items based on user history.
+Note-TH: Amazon Personalize แนะนำรายการตามประวัติของผู้ใช้
+Keywords: movie recommendations
+
+Question 222
+A company has developed an ML model to approve or reject loan applications. The model’s decision-making process must be transparent and explainable to comply with regulatory requirements. The company must document the decision-making process for audit purposes.
+Which solution will meet these requirements?
+A. Amazon Textract
+B. Amazon SageMaker Model Card
+C. AWS Cloud Formation
+D. Amazon Comprehend
+Answer: B
+Note: SageMaker Model Cards document the model's decision process, intended use and evaluation for auditors.
+Note-TH: SageMaker Model Cards บันทึกกระบวนการตัดสินใจ วัตถุประสงค์การใช้งาน และการประเมินของโมเดลไว้สำหรับผู้ตรวจสอบ
+Keywords: transparent and explainable; document the decision-making process
+
+Question 223
+A company wants to classify human genes into 20 categories based on gene characteristics. The company needs an ML algorithm to document how the inner mechanism of the model affects the output.
+Which ML algorithm meets these requirements?
+A. Decision trees
+B. Linear regression
+C. Logistic regression
+D. Neural networks
+Answer: A
+Note: Decision trees show the exact rules that lead to each output and handle many categories.
+Note-TH: Decision trees แสดงกฎที่นำไปสู่ผลลัพธ์แต่ละอย่างอย่างชัดเจน และรองรับหลายหมวดหมู่
+Keywords: document how the inner mechanism of the model affects the output
+
+Question 224
+A company is using the Generative AI Security Scoping Matrix to assess security responsibilities for its solutions. The company has identified four different solution scopes based on the matrix.
+Which solution scope gives the company the MOST ownership of security responsibilities?
+A. Using a third-party enterprise application that has embedded generative AI features.
+B. Building an application by using an existing third-party generative AI foundation model (FM).
+C. Refining an existing third-party generative AI foundation model (FM) by fine-tuning the model by using data specific to the business.
+D. Building and training a generative AI model from scratch by using specific data that a customer owns.
+Answer: D
+Note: In the Generative AI Security Scoping Matrix, building and training your own model gives you the most security responsibility.
+Note-TH: ใน Generative AI Security Scoping Matrix การสร้างและเทรนโมเดลเองทำให้คุณรับผิดชอบด้านความปลอดภัยมากที่สุด
+Keywords: MOST ownership of security responsibilities
+
+Question 225
+A company is using large language models (LLMs) to develop online tutoring applications. The company needs to apply configurable safeguards to the LLMs. These safeguards must ensure that the LLMs follow standard safety rules when creating applications.
+Which solution will meet these requirements with the LEAST effort?
+A. Amazon Bedrock playgrounds
+B. Amazon SageMaker Clarify
+C. Amazon Bedrock Guardrails
+D. Amazon SageMaker Jumpstart
+Answer: C
+Note: Bedrock Guardrails apply configurable safeguards to any model with no custom code.
+Note-TH: Bedrock Guardrails ใส่มาตรการป้องกันที่ปรับแต่งได้กับโมเดลใดก็ได้ โดยไม่ต้องเขียนโค้ดเพิ่ม
+Keywords: configurable safeguards; LEAST effort
+
+Question 226
+A company is exploring Amazon Nova models in Amazon Bedrock. The company needs a multimodal model that supports multiple languages.
+Which Nova model will meet these requirements MOST cost-effectively?
+A. Nova Lite
+B. Nova Pro
+C. Nova Canvas
+D. Nova Reel
+Answer: A
+Note: Nova Lite is a low-cost multimodal model that supports many languages. Nova Pro costs more, and Canvas and Reel generate images and video.
+Note-TH: Nova Lite เป็นโมเดล multimodal ราคาประหยัดที่รองรับหลายภาษา Nova Pro แพงกว่า ส่วน Canvas และ Reel สร้างภาพและวิดีโอ
+Keywords: multimodal model; MOST cost-effectively
+
+Question 227
+A company is building a new generative AI chatbot. The chatbot uses an Amazon Bedrock foundation model (FM) to generate responses. During testing, the company notices that the chatbot is prone to prompt injection attacks.
+What can the company do to secure the chatbot with the LEAST implementation effort?
+A. Fine-tune the FM to avoid harmful responses.
+B. Use Amazon Bedrock Guardrails content filters and denied topics.
+C. Change the FM to a more secure FM.
+D. Use chain-of-thought prompting to produce secure responses.
+Answer: B
+Note: Guardrails content filters (including prompt attack detection) and denied topics block injection attempts through configuration only.
+Note-TH: Guardrails content filters (รวมถึงการตรวจจับ prompt attack) และ denied topics ป้องกัน injection ได้ด้วยการตั้งค่าเท่านั้น
+Keywords: prompt injection attacks; LEAST implementation effort
+
+Question 228
+What does inference refer to in the context of AI?
+A. The process of creating new AI algorithms
+B. The use of a trained model to make predictions or decisions on unseen data
+C. The process of combining multiple AI models into one model
+D. The method of collecting training data for AI systems
+Answer: B
+Note: Inference is using a trained model to make predictions on new data.
+Note-TH: Inference คือการใช้โมเดลที่เทรนแล้วทำนายผลกับข้อมูลใหม่
+Keywords: inference
+
+Question 229
+A company wants to build an AI assistant to provide responses to user queries. The AI assistant must evaluate specific data sources, query external APIs, generate response options, and compare and prioritize response options.
+Which Amazon Bedrock feature or resource will meet these requirements?
+A. Prompt Management
+B. Response streaming
+C. Knowledge Bases
+D. Agents
+Answer: D
+Note: Bedrock Agents plan steps, call APIs, query data sources and compare results to answer a request.
+Note-TH: Bedrock Agents วางแผนขั้นตอน เรียก API ค้นหาข้อมูลจาก data source และเปรียบเทียบผลเพื่อตอบคำขอ
+Keywords: query external APIs; compare and prioritize response options
+
+Question 230
+An AI practitioner notices a large language model (LLM) is generating different responses for the same input across multiple invocations.
+Which risk of AI does this describe?
+A. Hallucinations
+B. Nondeterminism
+C. Accuracy
+D. Multimodality
+Answer: B
+Note: Different outputs for the same input is nondeterminism.
+Note-TH: การที่ input เดิมให้ output ต่างกันคือ nondeterminism
+Keywords: different responses for the same input
+
+Question 231
+A company is building a generative AI application on AWS. The application will help improve reading comprehension for students. The application must give students the ability to add illustrations to stories.
+Which solution will meet this requirement?
+A. Use Amazon Bedrock Stable Diffusion 3.5 Large to generate images based on text inputs.
+B. Use Amazon Polly to create an audiobook based on story texts.
+C. Use Amazon Rekognition to analyze image contents and detect text attributes.
+D. Create a standard prompt template. Use Amazon Q Business to illustrate stories.
+Answer: A
+Note: Stable Diffusion on Bedrock generates illustrations from text.
+Note-TH: Stable Diffusion บน Bedrock สร้างภาพประกอบจากข้อความ
+Keywords: add illustrations to stories
+
+Question 232
+A healthcare company wants to analyze patient data. The data was gathered over the previous year to detect patterns in disease outbreaks. The company needs to create a trend analysis report for each month to present to public health officials. The company must provide insights into patient data from the most recent month of the current year.
+Which inference method will meet these requirements MOST cost-effectively?
+A. Real-time inference
+B. Batch transform
+C. Serverless inference
+D. Asynchronous inference
+Answer: B
+Note: A monthly report on stored data is an offline job, so batch transform is the cheapest option.
+Note-TH: รายงานรายเดือนจากข้อมูลที่เก็บไว้เป็นงานแบบ offline ดังนั้น batch transform จึงประหยัดที่สุด
+Keywords: most recent month; MOST cost-effectively
+
+Question 234
+An AI practitioner has a database of animal photos. The AI practitioner wants to automatically identify and categorize the animals in the photos without manual human effort.
+Which strategy meets these requirements?
+A. Object detection
+B. Anomaly detection
+C. Named entity recognition
+D. Inpainting
+Answer: A
+Note: Object detection finds and labels the animals in each photo automatically.
+Note-TH: Object detection ค้นหาและระบุสัตว์ในแต่ละภาพโดยอัตโนมัติ
+Keywords: automatically identify and categorize the animals
+
+Question 235
+A company acquires International Organization for Standardization (ISO) accreditation to manage AI risks and to use AI responsibly.
+What does this accreditation reflect about the company?
+A. All members of the company are ISO certified.
+B. All AI systems that the company uses are ISO certified.
+C. All AI application team members are ISO certified.
+D. The company’s development framework is ISO certified.
+Answer: D
+Note: ISO accreditation (such as ISO/IEC 42001) certifies the company's AI management framework, not individual people or each system.
+Note-TH: การรับรอง ISO (เช่น ISO/IEC 42001) รับรอง framework การจัดการ AI ของบริษัท ไม่ใช่รายบุคคลหรือระบบแต่ละตัว
+Keywords: manage AI risks and to use AI responsibly
+
+Question 237
+A company is developing an ML model to predict heart disease risk. The model uses patient data, such as age, cholesterol, blood pressure, smoking status, and exercise habits. The dataset includes a target value that indicates whether a patient has heart disease.
+Which ML technique will meet these requirements?
+A. Unsupervised learning
+B. Supervised learning
+C. Reinforcement learning
+D. Semi-supervised learning
+Answer: B
+Note: Data with a known target value (has the disease or not) means supervised learning.
+Note-TH: ข้อมูลที่มีค่า target ที่ทราบแล้ว (เป็นโรคหรือไม่) หมายถึง supervised learning
+Keywords: includes a target value
+
+Question 239
+A company has guidelines for data storage and deletion.
+Which data governance strategy does this describe?
+A. Data de-identification
+B. Data quality standards
+C. Data retention
+D. Log storage
+Answer: C
+Note: Rules for how long data is kept and when it is deleted are data retention.
+Note-TH: กฎว่าเก็บข้อมูลนานเท่าใดและลบเมื่อใดคือ data retention
+Keywords: guidelines for data storage and deletion
+
+Question 240
+A company needs to apply numerical transformations to a set of images to transpose and rotate the images.
+Which solution will meet these requirements in the MOST operationally efficient way?
+A. Create a deep neural network by using the images as input.
+B. Create an AWS Lambda function to perform the transformations.
+C. Use an Amazon Bedrock large language model (LLM) with a high temperature.
+D. Use AWS Glue Data Quality to make corrections to each image.
+Answer: B
+Note: Rotating and transposing are fixed math operations, so a Lambda function does them simply without ML.
+Note-TH: การหมุนและ transpose ภาพเป็นการคำนวณคงที่ ใช้ Lambda function ทำได้ง่ายโดยไม่ต้องใช้ ML
+Keywords: transpose and rotate the images; MOST operationally efficient way
+
+Question 241
+An AI practitioner is writing software code. The AI practitioner wants to quickly develop a test case and create documentation for the code.
+Which solution will meet these requirements with the LEAST effort?
+A. Upload the code to an online coding assistant.
+B. Develop an application to use foundation models (FMs).
+C. Use Amazon Q Developer in an integrated development environment (IDE).
+D. Research and write test cases. Then, create test cases and add documentation.
+Answer: C
+Note: Amazon Q Developer in the IDE generates unit tests and documentation for the code.
+Note-TH: Amazon Q Developer ใน IDE สร้าง unit test และเอกสารของโค้ดให้
+Keywords: LEAST effort; quickly develop a test case
+
+Question 242
+A company is developing a generative AI application to automatically generate product descriptions for an ecommerce website. The product descriptions must consist of paragraphs of text that are consistent in style and tone. The application must generate thousands of unique descriptions each day.
+Which type of generative model will meet these requirements?
+A. A variational autoencoder (VAE) model
+B. A transformer-based model
+C. A diffusion model
+D. A generative adversarial network (GAN) model
+Answer: B
+Note: Transformer models generate long, coherent text in a consistent style. GANs and diffusion models mainly generate images.
+Note-TH: Transformer models สร้างข้อความยาวที่สอดคล้องกันและมีสไตล์คงที่ ส่วน GAN และ diffusion models ส่วนใหญ่สร้างภาพ
+Keywords: paragraphs of text; consistent in style and tone
+
+Question 243
+An AI practitioner has trained a model on a training dataset. The model performs well on the training data. However, the model does not perform well on evaluation data.
+What is the MOST likely cause of this issue?
+A. The model is underfit.
+B. The model requires prompt engineering.
+C. The model is biased.
+D. The model is overfit.
+Answer: D
+Note: Good on training data but poor on evaluation data is overfitting.
+Note-TH: ทำได้ดีกับข้อมูลเทรนแต่แย่กับข้อมูลประเมิน คืออาการ overfitting
+Keywords: performs well on the training data; does not perform well on evaluation data
+
+Question 244
+A company wants to develop an interpretable ML model to assess the risk of loan applications.
+Which type of ML model or algorithm will meet these requirements?
+A. Deep learning model
+B. Logistic regression model
+C. K-means algorithm
+D. Random cut forest algorithm
+Answer: B
+Note: Logistic regression is interpretable because each feature has a visible weight on the risk score.
+Note-TH: Logistic regression ตีความได้ เพราะแต่ละ feature มี weight ที่มองเห็นต่อคะแนนความเสี่ยง
+Keywords: interpretable ML model
+
+Question 245
+A company wants to create an application by using Amazon Bedrock. The company has a limited budget and prefers flexibility without long-term commitment.
+Which Amazon Bedrock pricing model meets these requirements?
+A. On-Demand
+B. Model customization
+C. Provisioned Throughput
+D. Spot Instance
+Answer: A
+Note: On-Demand pricing is pay per token with no commitment.
+Note-TH: ราคาแบบ On-Demand จ่ายตามจำนวน token โดยไม่ต้องผูกมัดระยะยาว
+Keywords: limited budget; without long-term commitment
+
+Question 246
+A company stores customer personally identifiable information (PII) data. The company must store the PII data within the company's AWS Region.
+Which aspect of governance does this describe?
+A. Data mining
+B. Data residency
+C. Pre-training bias
+D. Geolocation routing
+Answer: B
+Note: Keeping data inside a specific Region is data residency.
+Note-TH: การเก็บข้อมูลไว้ภายใน Region ที่กำหนดคือ data residency
+Keywords: store the PII data within
+
+Question 247
+A company wants to implement a generative AI solution to improve its marketing operations. The company wants to increase its revenue in the next 6 months.
+Which approach will meet these requirements?
+A. Immediately start training a custom FM by using the company's existing data.
+B. Conduct stakeholder interviews to refine use cases and set measurable goals.
+C. Implement a prebuilt AI assistant solution and measure its impact on customer satisfaction.
+D. Analyze industry AI implementations and replicate the most successful features.
+Answer: B
+Note: Stakeholder interviews to refine use cases and set measurable goals come first, so the solution targets revenue.
+Note-TH: ควรเริ่มจากสัมภาษณ์ stakeholder เพื่อปรับ use case และตั้งเป้าหมายที่วัดได้ เพื่อให้โซลูชันมุ่งไปที่รายได้
+Keywords: increase its revenue in the next 6 months
+
+Question 248
+A healthcare company wants to create a model to improve disease diagnostics by analyzing patient voices. The company has recorded hundreds of patient voices for this project.
+The company is currently filtering voice recordings according to duration and language.
+Which phase of the ML lifecycle describes the current project phase?
+A. Data collection
+B. Data preprocessing
+C. Feature engineering
+D. Model training
+Answer: B
+Note: Filtering recordings by duration and language is cleaning the data, which is preprocessing.
+Note-TH: การกรองไฟล์เสียงตามความยาวและภาษาคือการทำความสะอาดข้อมูล ซึ่งเป็น preprocessing
+Keywords: filtering voice recordings according to duration and language
+
+Question 249
+A company is using Amazon Bedrock to build an AI assistant. The AI assistant helps customers find relevant products by making suggestions. However, the AI assistant's responses are often generic and irrelevant. The company wants to use prompt engineering to improve the AI assistant's responses.
+Which solution will meet these requirements?
+A. Use few-shot prompting to add domain-specific context and explicit instructions.
+B. Use chain-of-thought prompting with hidden reasoning steps to ignore explicit domain instructions.
+C. Modify the AI assistant's conversational style to use more formal language and include technical product specifications.
+D. Use zero-shot prompting to augment retrieval from a product database.
+Answer: A
+Note: Few-shot examples with domain context and clear instructions make answers specific and relevant.
+Note-TH: Few-shot พร้อมตัวอย่าง บริบทเฉพาะด้าน และคำสั่งที่ชัดเจน ทำให้คำตอบตรงประเด็นและเกี่ยวข้อง
+Keywords: generic and irrelevant; prompt engineering
+
+Question 250
+A company runs a website for users to make travel reservations. The company wants an AI solution to help create consistent branding for hotels on the website.
+The AI solution needs to generate hotel descriptions for the website in a consistent writing style.
+Which AWS service will meet these requirements?
+A. Amazon Comprehend
+B. Amazon Personalize
+C. Amazon Rekognition
+D. Amazon Bedrock
+Answer: D
+Note: Bedrock FMs generate text in a consistent style from prompts.
+Note-TH: FM บน Bedrock สร้างข้อความสไตล์สม่ำเสมอจาก prompt
+Keywords: consistent writing style
+
+Question 251
+A company is using a pre-trained large language model (LLM). The LLM must perform multiple tasks that require specific domain knowledge. The LLM does not have information about several technical topics in the domain. The company has unlabeled data that the company can use to fine-tune the model.
+Which fine-tuning method will meet these requirements?
+A. Full training
+B. Supervised fine-tuning
+C. Continued pre-training
+D. Retrieval Augmented Generation (RAG)
+Answer: C
+Note: Continued pre-training uses unlabeled domain data to teach missing knowledge. Supervised fine-tuning needs labeled data.
+Note-TH: Continued pre-training ใช้ข้อมูลเฉพาะด้านที่ไม่มี label เพื่อเติมความรู้ที่ขาด ส่วน supervised fine-tuning ต้องใช้ข้อมูลที่มี label
+Keywords: unlabeled data; does not have information about several technical topics
+
+Question 252
+A company wants to classify images of different objects based on custom features extracted from a dataset.
+Which solution will meet this requirement with the LEAST development effort?
+A. Use traditional ML algorithms with custom features extracted from the dataset.
+B. Use a pre-trained deep learning model. Fine-tune the model on the dataset.
+C. Use a generative adversarial network (GAN) model to classify the images.
+D. Use a support vector machine (SVM) with manually engineered features for classification.
+Answer: B
+Note: Fine-tuning a pre-trained model (transfer learning) needs the least work compared with building custom feature pipelines.
+Note-TH: การ fine-tune โมเดลที่ pre-trained แล้ว (transfer learning) ใช้แรงน้อยที่สุดเมื่อเทียบกับการสร้าง pipeline ของ feature เอง
+Keywords: LEAST development effort; custom features
+
+Question 253
+A company wants to customize Amazon Bedrock foundation models (FMs) to improve an application's performance. The company must prepare a training dataset for text-to-text model fine-tuning.
+Which dataset format should the company use to train the models?
+A. A JSON file with labeled data
+B. A CSV file with unlabeled data
+C. A CSV file with tabular data
+D. A text file with unlabeled data
+Answer: A
+Note: Bedrock fine-tuning uses a JSON Lines file of labeled prompt and completion pairs.
+Note-TH: การ fine-tune บน Bedrock ใช้ไฟล์ JSON Lines ที่เป็นคู่ prompt และ completion ที่มี label
+Keywords: text-to-text model fine-tuning
+
+Question 255
+An airline company wants to use a generative AI model to convert a flight booking system from one coding language into another coding language. The company must select a model for this task.
+Which criteria should the company use to select the correct generative AI model for this task?
+A. Syntax, semantic understanding, and code optimization capabilities
+B. Code generation speed and error handling capabilities
+C. Ability to generate creative content
+D. Model size and resource requirements
+Answer: A
+Note: Translating code needs a model that understands the syntax and meaning of both languages and writes good code.
+Note-TH: การแปลงโค้ดต้องใช้โมเดลที่เข้าใจทั้ง syntax และความหมายของทั้งสองภาษา และเขียนโค้ดได้ดี
+Keywords: convert a flight booking system from one coding language into another
+
+Question 256
+Which AWS service or feature can help an AI development team quickly deploy and consume a foundation model (FM) within the team's VPC?
+A. Amazon Personalize
+B. Amazon SageMaker JumpStart
+C. PartyRock, an Amazon Bedrock Playground
+D. Amazon SageMaker endpoints
+Answer: B
+Note: SageMaker JumpStart deploys pre-trained FMs to endpoints in your VPC with a few clicks.
+Note-TH: SageMaker JumpStart deploy FM ที่ pre-trained ไปยัง endpoint ใน VPC ของคุณได้ในไม่กี่คลิก
+Keywords: quickly deploy and consume
+
+Question 257
+An AI practitioner is using Amazon Bedrock Prompt Management to create a reusable prompt. The prompt must be able to interact with external services by calling an external API.
+Which solution will meet this requirement?
+A. Use special tokens.
+B. Use a tools configuration.
+C. Use prompt variables.
+D. Use a stop sequence.
+Answer: B
+Note: A tools configuration in Prompt Management defines tools the model can call, such as an external API.
+Note-TH: tools configuration ใน Prompt Management กำหนดเครื่องมือที่โมเดลเรียกใช้ได้ เช่น external API
+Keywords: reusable prompt; calling an external API
+
+Question 258
+A company wants to use Amazon Q Business for its data. The company needs to ensure the security and privacy of the data.
+Which combination of steps will meet these requirements? (Choose two.)
+A. Enable AWS Key Management Service (AWS KMS) keys for the Amazon Q Business Enterprise index.
+B. Set up cross-account access to the Amazon Q index.
+C. Configure Amazon Inspector for authentication.
+D. Allow public access to the Amazon Q index.
+E. Configure AWS Identity and Access Management (IAM) for authentication.
+Answer: A, E
+Note: KMS keys encrypt the Q Business index, and IAM (with an identity provider) controls who can access it.
+Note-TH: KMS keys เข้ารหัส index ของ Q Business ส่วน IAM (ร่วมกับ identity provider) ควบคุมว่าใครเข้าถึงได้
+Keywords: security and privacy; Choose two
+
+Question 259
+A company uses Amazon Comprehend to analyze customer feedback. A customer has several unique trained models. The company uses Comprehend to assign each model an endpoint. The company wants to automate a report on each endpoint that is not used for more than 15 days.
+Which service will meet these requirements?
+A. AWS Trusted Advisor
+B. Amazon CloudWatch
+C. AWS CloudTrail
+D. AWS Config
+Answer: A
+Note: Trusted Advisor has a cost optimization check for underutilized Amazon Comprehend endpoints.
+Note-TH: Trusted Advisor มี cost optimization check สำหรับ Amazon Comprehend endpoint ที่ใช้งานน้อย
+Keywords: not used for more than 15 days
+
+Question 260
+A company plans to use a generative AI model to provide real-time service quotes to users.
+Which criteria should the company use to select the correct model for this use case?
+A. Model size
+B. Training data quality
+C. General-purpose use and high-powered GPU availability
+D. Model latency and optimized inference speed
+Answer: D
+Note: Real-time quotes need low latency and fast inference.
+Note-TH: การให้ใบเสนอราคาแบบเรียลไทม์ต้องการ latency ต่ำและ inference ที่เร็ว
+Keywords: real-time service quotes
+
+Question 261
+An AI practitioner must fine-tune an open source large language model (LLM) for text categorization. The dataset is already prepared.
+Which solution will meet these requirements with the LEAST operational effort?
+A. Create a custom model training job in PartyRock on Amazon Bedrock.
+B. Use Amazon SageMaker JumpStart to create a training job.
+C. Use a custom script to run an Amazon SageMaker AI model training job.
+D. Create a Jupyter notebook on an Amazon EC2 instance. Use the notebook to train the model.
+Answer: B
+Note: JumpStart has ready-made training jobs for open source LLMs, so fine-tuning takes little setup.
+Note-TH: JumpStart มี training job สำเร็จรูปสำหรับ LLM โอเพนซอร์ส จึง fine-tune ได้โดยตั้งค่าน้อย
+Keywords: LEAST operational effort; fine-tune an open source large language model
+
+Question 262
+What is the primary purpose of system prompts in generative AI applications?
+A. To authenticate user credentials to access responses from AI
+B. To generate random responses by AI
+C. To define the role and behavioral boundaries of AI
+D. To compress output data from AI
+Answer: C
+Note: A system prompt sets the AI's role, rules and boundaries for the whole conversation.
+Note-TH: System prompt กำหนดบทบาท กฎ และขอบเขตของ AI ตลอดบทสนทนา
+Keywords: system prompts
+
+Question 263
+A company is using a large language model (LLM) to create a generative AI assistant. The company must choose an AI technique to ensure that the AI assistant generates the most factually correct responses. The company selects the Retrieval Augmented Generation (RAG) technique.
+Which limitation of LLMs is the company trying to reduce?
+A. Hallucinations
+B. Security
+C. Nondeterminism
+D. Interpretability
+Answer: A
+Note: RAG grounds answers in retrieved facts, which reduces hallucinations.
+Note-TH: RAG อ้างอิงคำตอบจากข้อเท็จจริงที่ดึงมา จึงลด hallucinations
+Keywords: most factually correct responses
+
+Question 264
+A company is building a job recommendation system based on job posting data and job seeker user profiles. The system shows bias in job recommendations based on gender for user profiles that are otherwise equivalent.
+Which principle should the company follow to address this issue, according to AWS best practices for responsible AI?
+A. Governance
+B. Explainability
+C. Controllability
+D. Fairness
+Answer: D
+Note: Different recommendations for otherwise equal profiles because of gender is a fairness problem.
+Note-TH: การแนะนำต่างกันทั้งที่โปรไฟล์เหมือนกันเพราะเพศ เป็นปัญหาด้าน fairness
+Keywords: bias in job recommendations based on gender
+
+Question 265
+A company wants its AI models to be transparent and explainable.
+Which combination of Amazon SageMaker AI features will meet these requirements? (Choose two.)
+A. SageMaker Model Cards
+B. SageMaker Pipelines
+C. SageMaker Clarity
+D. SageMaker Model Monitor
+E. SageMaker Debugger
+Answer: A, C
+Note: Model Cards document models for transparency, and Clarify explains predictions. The option says Clarity but means Clarify.
+Note-TH: Model Cards บันทึกข้อมูลโมเดลเพื่อความโปร่งใส และ Clarify อธิบายผลการทำนาย ตัวเลือกเขียนว่า Clarity แต่หมายถึง Clarify
+Keywords: transparent and explainable; Choose two
+
+Question 266
+A company is developing a product recommendation application by using a generative AI model. The company must minimize the application’s environmental impact.
+Which solution will meet these requirements?
+A. Optimize the deployed model architecture to prioritize computational efficiency during model inference.
+B. Adopt a distributed inference approach by using multiple smaller models across multiple Availability Zones.
+C. Adopt a hybrid strategy by deploying the model on premises and storing the data on AWS.
+D. Deploy multiple models and use a dynamic model selection mechanism that queries different models randomly.
+Answer: A
+Note: An efficient model architecture uses less compute per inference, which lowers energy use.
+Note-TH: สถาปัตยกรรมโมเดลที่มีประสิทธิภาพใช้ compute ต่อ inference น้อยลง จึงใช้พลังงานน้อยลง
+Keywords: environmental impact
+
+Question 267
+How can companies use large language models (LLMs) securely on Amazon Bedrock?
+A. Design clear and specific prompts. Configure AWS Identity and Access Management (IAM) roles and policies by using least privilege access.
+B. Enable AWS Audit Manager for automatic model evaluation jobs.
+C. Enable Amazon Bedrock automatic model evaluation jobs.
+D. Use Amazon CloudWatch Logs to make models explainable and to monitor for bias.
+Answer: A
+Note: Clear prompts plus least-privilege IAM roles and policies are core security practices for Bedrock.
+Note-TH: Prompt ที่ชัดเจนและ IAM roles และ policies แบบ least privilege เป็นแนวปฏิบัติด้านความปลอดภัยหลักของ Bedrock
+Keywords: securely
+
+Question 268
+A company uses Amazon SageMaker AI to generate article summaries in multiple languages. The company needs a metric to evaluate the quality of the summary translations in multiple languages.
+Which evaluation metric will meet these requirements?
+A. Recall-Oriented Understudy for Gisting Evaluation (ROUGE)
+B. Bilingual evaluation understudy (BLEU)
+C. Area Under the ROC Curve (AUC)
+D. Precision
+Answer: B
+Note: BLEU measures translation quality against references across languages.
+Note-TH: BLEU วัดคุณภาพการแปลเทียบกับข้อความอ้างอิงในหลายภาษา
+Keywords: quality of the summary translations in multiple languages
+
+Question 269
+A research company is growing microbiological cultures. The company captures images of the cultures without any prior labeled data about growth areas. The company needs to identify the regions of the images that show culture growth.
+Which ML technique will meet these requirements?
+A. Logistic regression
+B. Decision tree
+C. Clustering
+D. Dimensionality reduction
+Answer: C
+Note: Without labels, clustering groups the image regions that look like growth.
+Note-TH: เมื่อไม่มี label การทำ clustering จะจัดกลุ่มบริเวณของภาพที่ดูเหมือนการเจริญเติบโต
+Keywords: without any prior labeled data; identify the regions of the images
+
+Question 270
+A company that streams media is selecting an Amazon Nova foundation model (FM) to process documents and images. The company is comparing Nova Micro and Nova Lite. The company wants to minimize costs.
+Which model characteristics should the company consider to meet these requirements?
+A. Nova Micro uses transformer-based architectures. Nova Lite does not use transformer-based architectures.
+B. Nova Micro supports only text data. Nova Lite is optimized for numerical data.
+C. Nova Micro supports only text. Nova Lite supports images, videos, and text.
+D. Nova Micro runs only on CPUs. Nova Lite runs only on GPUs.
+Answer: C
+Note: Nova Micro is text only, while Nova Lite handles images, video and text at low cost, so the documents and images need Nova Lite.
+Note-TH: Nova Micro รองรับเฉพาะข้อความ ส่วน Nova Lite รองรับภาพ วิดีโอ และข้อความในราคาประหยัด ดังนั้นงานเอกสารและภาพต้องใช้ Nova Lite
+Keywords: process documents and images; minimize costs

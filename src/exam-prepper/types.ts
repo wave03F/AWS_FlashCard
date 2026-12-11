@@ -13,6 +13,10 @@ export interface ExamQuestion {
   correct: number[]
   /** Why the answer is right (optional). */
   explanation?: string
+  /** Thai version of `explanation`, shown when the site language is Thai (optional). */
+  explanationTh?: string
+  /** Phrases copied from the question text that decide the answer; highlighted in study mode (optional). */
+  keywords?: string[]
   /** Exam domain or topic, for filtering later (optional). */
   domain?: string
   /**

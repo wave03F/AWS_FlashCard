@@ -1,0 +1,997 @@
+Question 1
+A company makes forecasts each quarter to decide how to optimize operations to meet expected demand. The company uses ML models to make these forecasts.
+An AI practitioner is writing a report about the trained ML models to provide transparency and explainability to company stakeholders.
+What should the AI practitioner include in the report to meet the transparency and explainability requirements?
+A. Code for model training
+B. Partial dependence plots (PDPs)
+C. Sample data for training
+D. Model convergence tables
+Answer: B
+Note: Partial dependence plots show how each input feature changes the prediction, which explains model behavior to stakeholders. Training code, sample data and convergence tables do not explain predictions.
+Note-TH: Partial dependence plots แสดงว่าแต่ละ feature อินพุตเปลี่ยนผลทำนายอย่างไร จึงอธิบายพฤติกรรมของโมเดลให้ stakeholder เข้าใจได้ ส่วนโค้ดเทรน ข้อมูลตัวอย่าง และตาราง convergence ไม่ได้อธิบายผลทำนาย
+Keywords: transparency and explainability
+
+Question 2
+A company wants to use language models to create an application for inference on edge devices. The inference must have the lowest latency possible.
+Which solution will meet these requirements?
+A. Deploy optimized small language models (SLMs) on edge devices.
+B. Deploy optimized large language models (LLMs) on edge devices.
+C. Incorporate a centralized small language model (SLM) API for asynchronous communication with edge devices.
+D. Incorporate a centralized large language model (LLM) API for asynchronous communication with edge devices.
+Answer: A
+Note: Small language models run on the device itself, so there is no network round trip. LLMs are too large for edge hardware, and a central API adds network latency.
+Note-TH: Small language models รันบนอุปกรณ์เองได้ จึงไม่มี network round trip ส่วน LLM ใหญ่เกินไปสำหรับ edge hardware และการเรียก API ส่วนกลางทำให้เกิด network latency
+Keywords: lowest latency possible; edge devices
+
+Question 3
+A company is developing a mobile ML app that uses a phone's camera to diagnose and treat insect bites. The company wants to train an image classification model by using a diverse dataset of insect bite photos from different genders, ethnicities, and geographic locations around the world.
+Which principle of responsible AI does the company demonstrate in this scenario?
+A. Fairness
+B. Explainability
+C. Governance
+D. Transparency
+Answer: A
+Note: A dataset that represents all genders, ethnicities and locations helps the model work equally well for everyone, which is fairness.
+Note-TH: ชุดข้อมูลที่ครอบคลุมทุกเพศ เชื้อชาติ และพื้นที่ ช่วยให้โมเดลทำงานได้ดีเท่ากันกับทุกคน ซึ่งคือหลัก fairness
+Keywords: diverse dataset
+
+Question 4
+A company is developing an ML model to make loan approvals. The company must implement a solution to detect bias in the model. The company must also be able to explain the model's predictions.
+Which solution will meet these requirements?
+A. Amazon SageMaker Clarify
+B. Amazon SageMaker Data Wrangler
+C. Amazon SageMaker Model Cards
+D. AWS AI Service Cards
+Answer: A
+Note: SageMaker Clarify detects bias in data and models and explains predictions with feature attributions (SHAP).
+Note-TH: SageMaker Clarify ตรวจจับ bias ในข้อมูลและโมเดล และอธิบายผลทำนายด้วย feature attributions (SHAP)
+Keywords: detect bias; explain the model's predictions
+
+Question 5
+A company has developed a generative text summarization model by using Amazon Bedrock. The company will use Amazon Bedrock automatic model evaluation capabilities.
+Which metric should the company use to evaluate the accuracy of the model?
+A. Area Under the ROC Curve (AUC) score
+B. F1 score
+C. BERTScore
+D. Real world knowledge (RWK) score
+Answer: C
+Note: For text summarization accuracy, Bedrock automatic evaluation uses BERTScore, which compares meaning with a reference. AUC and F1 are classification metrics.
+Note-TH: สำหรับความแม่นยำของการสรุปข้อความ Bedrock automatic evaluation ใช้ BERTScore ซึ่งเทียบความหมายกับข้อความอ้างอิง ส่วน AUC และ F1 เป็นเมตริกของงาน classification
+Keywords: automatic model evaluation; accuracy of the model
+
+Question 6
+An AI practitioner wants to predict the classification of flowers based on petal length, petal width, sepal length, and sepal width.
+Which algorithm meets these requirements?
+A. K-nearest neighbors (k-NN)
+B. K-mean
+C. Autoregressive Integrated Moving Average (ARIMA)
+D. Linear regression
+Answer: A
+Note: Classifying flowers from labeled measurements is supervised classification, which k-NN does. K-means is unsupervised clustering, ARIMA is forecasting and linear regression predicts numbers.
+Note-TH: การจำแนกดอกไม้จากค่าที่วัดและมี label คือ supervised classification ซึ่ง k-NN ทำได้ ส่วน K-means เป็น unsupervised clustering, ARIMA ใช้พยากรณ์ และ linear regression ทำนายค่าตัวเลข
+Keywords: classification of flowers
+
+Question 7
+A company is using custom models in Amazon Bedrock for a generative AI application. The company wants to use a company managed encryption key to encrypt the model artifacts that the model customization jobs create.
+Which AWS service meets these requirements?
+A. AWS Key Management Service (AWS KMS)
+B. Amazon Inspector
+C. Amazon Macie
+D. AWS Secrets Manager
+Answer: A
+Note: AWS KMS creates and manages customer managed keys that Bedrock uses to encrypt custom model artifacts.
+Note-TH: AWS KMS สร้างและจัดการ customer managed keys ที่ Bedrock ใช้เข้ารหัส model artifacts ของ custom model
+Keywords: company managed encryption key
+
+Question 8
+A company wants to use large language models (LLMs) to produce code from natural language code comments.
+Which LLM feature meets these requirements?
+A. Text summarization
+B. Text generation
+C. Text completion
+D. Text classification
+Answer: B
+Note: Review: some sources pick text completion. Producing new code from a natural language comment is generally classed as text generation.
+Note-TH: Review: บางแหล่งเลือก text completion แต่การสร้างโค้ดใหม่จากคอมเมนต์ภาษาธรรมชาติโดยทั่วไปจัดเป็น text generation
+Keywords: natural language code comments
+
+Question 9
+A company is introducing a mobile app that helps users learn foreign languages. The app makes text more coherent by calling a large language model (LLM). The company collected a diverse dataset of text and supplemented the dataset with examples of more readable versions. The company wants the LLM output to resemble the provided examples.
+Which metric should the company use to assess whether the LLM meets these requirements?
+A. Value of the loss function
+B. Semantic robustness
+C. Recall-Oriented Understudy for Gisting Evaluation (ROUGE) score
+D. Latency of the text generation
+Answer: C
+Note: ROUGE measures how much generated text overlaps with reference examples, so it shows whether the output resembles the provided readable versions.
+Note-TH: ROUGE วัดว่าข้อความที่สร้างซ้อนทับกับตัวอย่างอ้างอิงมากแค่ไหน จึงบอกได้ว่าเอาต์พุตคล้ายกับเวอร์ชันที่อ่านง่ายที่ให้ไว้หรือไม่
+Keywords: resemble the provided examples
+
+Question 10
+A company notices that its foundation model (FM) generates images that are unrelated to the prompts. The company wants to modify the prompt techniques to decrease unrelated images.
+Which solution meets these requirements?
+A. Use zero-shot prompts.
+B. Use negative prompts.
+C. Use positive prompts.
+D. Use ambiguous prompts.
+Answer: B
+Note: Negative prompts tell an image model what to leave out, which reduces unrelated content.
+Note-TH: Negative prompts บอก image model ว่าไม่ต้องใส่อะไรในภาพ ช่วยลดเนื้อหาที่ไม่เกี่ยวข้อง
+Keywords: decrease unrelated images
+
+Question 11
+A company wants to use a large language model (LLM) to generate concise, feature-specific descriptions for the company’s products.
+Which prompt engineering technique meets these requirements?
+A. Create one prompt that covers all products. Edit the responses to make the responses more specific, concise, and tailored to each product.
+B. Create prompts for each product category that highlight the key features. Include the desired output format and length for each prompt response.
+C. Include a diverse range of product features in each prompt to generate creative and unique descriptions.
+D. Provide detailed, product-specific prompts to ensure precise and customized descriptions.
+Answer: B
+Note: Prompts per product category that name the key features and set the output format and length give concise, feature-specific descriptions without manual editing.
+Note-TH: Prompt ต่อหมวดสินค้าที่ระบุ key features รวมทั้งรูปแบบและความยาวของเอาต์พุต จะได้คำอธิบายสั้นและตรงฟีเจอร์ โดยไม่ต้องแก้ไขด้วยมือ
+Keywords: concise, feature-specific descriptions
+
+Question 12
+A company is developing an ML model to predict customer churn. The model performs well on the training dataset but does not accurately predict churn for new data.
+Which solution will resolve this issue?
+A. Decrease the regularization parameter to increase model complexity.
+B. Increase the regularization parameter to decrease model complexity.
+C. Add more features to the input data.
+D. Train the model for more epochs.
+Answer: B
+Note: Good results on training data but poor results on new data means overfitting. A larger regularization parameter simplifies the model so it generalizes.
+Note-TH: ผลดีบนข้อมูลเทรนแต่แย่บนข้อมูลใหม่คืออาการ overfitting การเพิ่มค่า regularization ทำให้โมเดลง่ายขึ้นและ generalize ได้ดีขึ้น
+Keywords: performs well on the training dataset; does not accurately predict churn for new data
+
+Question 13
+A company wants to build an ML model by using Amazon SageMaker. The company needs to share and manage variables for model development across multiple teams.
+Which SageMaker feature meets these requirements?
+A. Amazon SageMaker Feature Store
+B. Amazon SageMaker Data Wrangler
+C. Amazon SageMaker Clarify
+D. Amazon SageMaker Model Cards
+Answer: A
+Note: SageMaker Feature Store is a central repository to store, share and reuse features (model variables) across teams.
+Note-TH: SageMaker Feature Store เป็นที่เก็บกลางสำหรับจัดเก็บ แชร์ และนำ features (ตัวแปรของโมเดล) กลับมาใช้ข้ามทีม
+Keywords: share and manage variables
+
+Question 14
+A company is implementing intelligent agents to provide conversational search experiences for its customers. The company needs a database service that will support storage and queries of embeddings from a generative AI model as vectors in the database.
+Which AWS service will meet these requirements?
+A. Amazon Athena
+B. Amazon Aurora PostgreSQL
+C. Amazon Redshift
+D. Amazon EMR
+Answer: B
+Note: Aurora PostgreSQL stores and queries vector embeddings with the pgvector extension. Athena, Redshift and EMR are analytics services.
+Note-TH: Aurora PostgreSQL เก็บและค้นหา vector embeddings ได้ด้วย extension pgvector ส่วน Athena, Redshift และ EMR เป็นบริการวิเคราะห์ข้อมูล
+Keywords: queries of embeddings
+
+Question 15
+A financial institution is building an AI solution to make loan approval decisions by using a foundation model (FM). For security and audit purposes, the company needs the AI solution's decisions to be explainable.
+Which factor relates to the explainability of the AI solution's decisions?
+A. Model complexity
+B. Training time
+C. Number of hyperparameters
+D. Deployment time
+Answer: A
+Note: Simpler models are easier to explain. The more complex the model, the harder its decisions are to interpret.
+Note-TH: โมเดลที่ง่ายกว่าอธิบายได้ง่ายกว่า ยิ่งโมเดลซับซ้อนยิ่งตีความการตัดสินใจได้ยาก
+Keywords: explainable
+
+Question 16
+A pharmaceutical company wants to analyze user reviews of new medications and provide a concise overview for each medication.
+Which solution meets these requirements?
+A. Create a time-series forecasting model to analyze the medication reviews by using Amazon Personalize.
+B. Create medication review summaries by using Amazon Bedrock large language models (LLMs).
+C. Create a classification model that categorizes medications into different groups by using Amazon SageMaker.
+D. Create medication review summaries by using Amazon Rekognition.
+Answer: B
+Note: LLMs on Amazon Bedrock can summarize many reviews into a short overview. Rekognition handles images and Personalize handles recommendations.
+Note-TH: LLM บน Amazon Bedrock สรุปรีวิวจำนวนมากให้เป็นภาพรวมสั้นๆ ได้ ส่วน Rekognition ใช้กับรูปภาพ และ Personalize ใช้กับระบบแนะนำ
+Keywords: concise overview
+
+Question 17
+A company wants to build a lead prioritization application for its employees to contact potential customers. The application must give employees the ability to view and adjust the weights assigned to different variables in the model based on domain knowledge and expertise.
+Which ML model type meets these requirements?
+A. Logistic regression model
+B. Deep learning model built on principal components
+C. K-nearest neighbors (k-NN) model
+D. Neural network
+Answer: A
+Note: Logistic regression has one weight per input variable, so employees can see and adjust them. Neural networks and k-NN have no readable weights.
+Note-TH: Logistic regression มีน้ำหนักหนึ่งค่าต่อตัวแปรอินพุต พนักงานจึงดูและปรับได้ ส่วน neural network และ k-NN ไม่มีน้ำหนักที่อ่านได้
+Keywords: view and adjust the weights
+
+Question 19
+Which strategy will determine if a foundation model (FM) effectively meets business objectives?
+A. Evaluate the model's performance on benchmark datasets.
+B. Analyze the model's architecture and hyperparameters.
+C. Assess the model's alignment with specific use cases.
+D. Measure the computational resources required for model deployment.
+Answer: C
+Note: An FM meets business objectives when it works well for the company's actual use cases. Benchmark scores and architecture details do not prove that.
+Note-TH: FM ตอบโจทย์ธุรกิจเมื่อทำงานได้ดีกับ use case จริงของบริษัท คะแนน benchmark และรายละเอียดสถาปัตยกรรมพิสูจน์เรื่องนี้ไม่ได้
+Keywords: meets business objectives
+
+Question 20
+A company needs to train an ML model to classify images of different types of animals. The company has a large dataset of labeled images and will not label more data.
+Which type of learning should the company use to train the model?
+A. Supervised learning
+B. Unsupervised learning
+C. Reinforcement learning
+D. Active learning
+Answer: A
+Note: A large labeled image dataset is the input for supervised learning. Active learning is for when you plan to label more data.
+Note-TH: ชุดข้อมูลรูปภาพที่มี label ขนาดใหญ่เหมาะกับ supervised learning ส่วน active learning ใช้เมื่อวางแผนจะ label ข้อมูลเพิ่ม
+Keywords: large dataset of labeled images; will not label more data
+
+Question 21
+Which phase of the ML lifecycle determines compliance and regulatory requirements?
+A. Feature engineering
+B. Model training
+C. Data collection
+D. Business goal identification
+Answer: D
+Note: Compliance and regulatory requirements are identified at the start, when the business goal is defined, because they shape every later phase.
+Note-TH: ข้อกำหนดด้าน compliance และกฎระเบียบถูกกำหนดตั้งแต่ต้นตอนระบุเป้าหมายทางธุรกิจ เพราะส่งผลต่อทุกเฟสถัดไป
+Keywords: compliance and regulatory requirements
+
+Question 22
+A food service company wants to develop an ML model to help decrease daily food waste and increase sales revenue. The company needs to continuously improve the model's accuracy.
+Which solution meets these requirements?
+A. Use Amazon SageMaker and iterate with newer data.
+B. Use Amazon Personalize and iterate with historical data.
+C. Use Amazon CloudWatch to analyze customer orders.
+D. Use Amazon Rekognition to optimize the model.
+Answer: A
+Note: SageMaker lets the company retrain the model regularly with new data, which keeps improving accuracy.
+Note-TH: SageMaker ช่วยให้เทรนโมเดลใหม่เป็นระยะด้วยข้อมูลล่าสุด ทำให้ความแม่นยำดีขึ้นต่อเนื่อง
+Keywords: continuously improve the model's accuracy
+
+Question 23
+A company has developed an ML model to predict real estate sale prices. The company wants to deploy the model to make predictions without managing servers or infrastructure.
+Which solution meets these requirements?
+A. Deploy the model on an Amazon EC2 instance.
+B. Deploy the model on an Amazon Elastic Kubernetes Service (Amazon EKS) cluster.
+C. Deploy the model by using Amazon CloudFront with an Amazon S3 integration.
+D. Deploy the model by using an Amazon SageMaker endpoint.
+Answer: D
+Note: A SageMaker endpoint hosts the model as a managed service, so the company does not manage servers. EC2 and EKS need infrastructure management.
+Note-TH: SageMaker endpoint โฮสต์โมเดลเป็นบริการแบบ managed บริษัทจึงไม่ต้องดูแลเซิร์ฟเวอร์ ส่วน EC2 และ EKS ต้องจัดการโครงสร้างพื้นฐานเอง
+Keywords: without managing servers or infrastructure
+
+Question 24
+A company wants to use generative AI to increase developer productivity and software development. The company wants to use Amazon Q Developer.
+What can Amazon Q Developer do to help the company meet these requirements?
+A. Create software snippets, reference tracking, and open source license tracking.
+B. Run an application without provisioning or managing servers.
+C. Enable voice commands for coding and providing natural language search.
+D. Convert audio files to text documents by using ML models.
+Answer: A
+Note: Amazon Q Developer generates code suggestions and tracks references to open source code and its licenses.
+Note-TH: Amazon Q Developer แนะนำโค้ด และติดตามการอ้างอิงถึงโอเพนซอร์สรวมถึงไลเซนส์
+Keywords: increase developer productivity
+
+Question 25
+A company wants to develop an AI application to help its employees check open customer claims, identify details for a specific claim, and access documents for a claim.
+Which solution meets these requirements?
+A. Use Agents for Amazon Bedrock with Amazon Fraud Detector to build the application.
+B. Use Agents for Amazon Bedrock with Amazon Bedrock knowledge bases to build the application.
+C. Use Amazon Personalize with Amazon Bedrock knowledge bases to build the application.
+D. Use Amazon SageMaker to build the application by training a new ML model.
+Answer: B
+Note: Bedrock Agents can call APIs to look up claims, and Bedrock knowledge bases give access to the claim documents.
+Note-TH: Bedrock Agents เรียก API เพื่อค้นหาข้อมูล claim ได้ และ Bedrock knowledge bases ให้เข้าถึงเอกสารของ claim
+Keywords: access documents for a claim
+
+Question 26
+A manufacturing company uses AI to inspect products and find any damages or defects.
+Which type of AI application is the company using?
+A. Recommendation system
+B. Natural language processing (NLP)
+C. Computer vision
+D. Image processing
+Answer: C
+Note: Inspecting products for damage from images is computer vision.
+Note-TH: การตรวจสินค้าว่าเสียหายหรือไม่จากภาพคือ computer vision
+Keywords: find any damages or defects
+
+Question 27
+A company wants to create an ML model to predict customer satisfaction. The company needs fully automated model tuning.
+Which AWS service meets these requirements?
+A. Amazon Personalize
+B. Amazon SageMaker
+C. Amazon Athena
+D. Amazon Comprehend
+Answer: B
+Note: SageMaker automatic model tuning finds the best hyperparameters without manual work.
+Note-TH: SageMaker automatic model tuning หา hyperparameters ที่ดีที่สุดให้โดยไม่ต้องทำเอง
+Keywords: fully automated model tuning
+
+Question 28
+Which technique can a company use to lower bias and toxicity in generative AI applications during the post-processing ML lifecycle?
+A. Human-in-the-loop
+B. Data augmentation
+C. Feature engineering
+D. Adversarial training
+Answer: A
+Note: Human-in-the-loop review checks generated outputs after the model produces them and catches biased or toxic content.
+Note-TH: Human-in-the-loop ให้คนตรวจเอาต์พุตหลังโมเดลสร้างเสร็จ และจับเนื้อหาที่มี bias หรือ toxic ได้
+Keywords: lower bias and toxicity; post-processing
+
+Question 29
+A bank has fine-tuned a large language model (LLM) to expedite the loan approval process. During an external audit of the model, the company discovered that the model was approving loans at a faster pace for a specific demographic than for other demographics.
+How should the bank fix this issue MOST cost-effectively?
+A. Include more diverse training data. Fine-tune the model again by using the new data.
+B. Use Retrieval Augmented Generation (RAG) with the fine-tuned model.
+C. Use AWS Trusted Advisor checks to eliminate bias.
+D. Pre-train a new LLM with more diverse training data.
+Answer: A
+Note: The bias comes from unrepresentative training data, so adding diverse data and fine-tuning again fixes it. Pre-training a new LLM costs far more, and RAG or Trusted Advisor do not remove bias.
+Note-TH: Bias มาจากข้อมูลเทรนที่ไม่ครอบคลุม การเพิ่มข้อมูลที่หลากหลายแล้ว fine-tune ใหม่จึงแก้ได้ การ pre-train LLM ใหม่แพงกว่ามาก ส่วน RAG หรือ Trusted Advisor ไม่ได้ลบ bias
+Keywords: MOST cost-effectively; approving loans at a faster pace for a specific demographic
+
+Question 31
+A company needs to log all requests made to its Amazon Bedrock API. The company must retain the logs securely for 5 years at the lowest possible cost.
+Which combination of AWS service and storage class meets these requirements? (Choose two.)
+A. AWS CloudTrail
+B. Amazon CloudWatch
+C. AWS Audit Manager
+D. Amazon S3 Intelligent-Tiering
+E. Amazon S3 Standard
+Answer: A, D
+Note: CloudTrail logs the Bedrock API calls, and S3 Intelligent-Tiering moves rarely read logs to cheaper tiers automatically for long retention.
+Note-TH: CloudTrail บันทึก Bedrock API calls และ S3 Intelligent-Tiering ย้ายล็อกที่ไม่ค่อยถูกอ่านไปชั้นที่ถูกกว่าโดยอัตโนมัติ เหมาะกับการเก็บระยะยาว
+Keywords: retain the logs securely for 5 years; lowest possible cost; Choose two
+
+Question 32
+An ecommerce company wants to improve search engine recommendations by customizing the results for each user of the company’s ecommerce platform.
+Which AWS service meets these requirements?
+A. Amazon Personalize
+B. Amazon Kendra
+C. Amazon Rekognition
+D. Amazon Transcribe
+Answer: A
+Note: Amazon Personalize builds per-user recommendations and personalized ranking of search results.
+Note-TH: Amazon Personalize สร้างคำแนะนำรายบุคคลและจัดอันดับผลการค้นหาให้เหมาะกับผู้ใช้แต่ละคน
+Keywords: customizing the results for each user
+
+Question 33
+A hospital is developing an AI system to assist doctors in diagnosing diseases based on patient records and medical images. To comply with regulations, the sensitive patient data must not leave the country the data is located in.
+Which data governance strategy will ensure compliance and protect patient privacy?
+A. Data residency
+B. Data quality
+C. Data discoverability
+D. Data enrichment
+Answer: A
+Note: Data residency keeps data stored and processed inside a specific country or Region.
+Note-TH: Data residency คือการเก็บและประมวลผลข้อมูลภายในประเทศหรือ Region ที่กำหนด
+Keywords: must not leave the country
+
+Question 34
+A company needs to monitor the performance of its ML systems by using a highly scalable AWS service.
+Which AWS service meets these requirements?
+A. Amazon CloudWatch
+B. AWS CloudTrail
+C. AWS Trusted Advisor
+D. AWS Config
+Answer: A
+Note: CloudWatch collects metrics and logs at any scale and monitors ML system performance. CloudTrail logs API activity, not performance.
+Note-TH: CloudWatch เก็บ metrics และล็อกได้ทุกขนาด และใช้ติดตามประสิทธิภาพของระบบ ML ส่วน CloudTrail บันทึกกิจกรรม API ไม่ใช่ประสิทธิภาพ
+Keywords: highly scalable
+
+Question 35
+A financial institution is using Amazon Bedrock to develop an AI application. The application is hosted in a VPC. To meet regulatory compliance standards, the VPC is not allowed access to any internet traffic.
+Which AWS service or feature will meet these requirements?
+A. AWS PrivateLink
+B. Amazon Macie
+C. Amazon CloudFront
+D. Internet gateway
+Answer: A
+Note: AWS PrivateLink gives the VPC a private endpoint for Bedrock, so traffic never goes over the internet.
+Note-TH: AWS PrivateLink ให้ VPC มี private endpoint ไปยัง Bedrock ทราฟฟิกจึงไม่ผ่านอินเทอร์เน็ต
+Keywords: not allowed access to any internet traffic
+
+Question 36
+An AI practitioner is developing a prompt for an Amazon Titan model. The model is hosted on Amazon Bedrock. The AI practitioner is using the model to solve numerical reasoning challenges. The AI practitioner adds the following phrase to the end of the prompt: “Ask the model to show its work by explaining its reasoning step by step.”
+Which prompt engineering technique is the AI practitioner using?
+A. Chain-of-thought prompting
+B. Prompt injection
+C. Few-shot prompting
+D. Prompt templating
+Answer: A
+Note: Asking the model to explain its reasoning step by step is chain-of-thought prompting.
+Note-TH: การให้โมเดลอธิบายเหตุผลทีละขั้นคือ chain-of-thought prompting
+Keywords: reasoning step by step
+
+Question 37
+Which AWS service makes foundation models (FMs) available to help users build and scale generative AI applications?
+A. Amazon Q Developer
+B. Amazon Bedrock
+C. Amazon Kendra
+D. Amazon Comprehend
+Answer: B
+Note: Amazon Bedrock offers FMs from Amazon and other providers through one API for building generative AI applications.
+Note-TH: Amazon Bedrock ให้ใช้ FM จาก Amazon และผู้ให้บริการอื่นผ่าน API เดียว เพื่อสร้าง generative AI application
+Keywords: foundation models (FMs) available
+
+Question 38
+A company is building a mobile app for users who have a visual impairment. The app must be able to hear what users say and provide voice responses.
+Which solution will meet these requirements?
+A. Use a deep learning neural network to perform speech recognition.
+B. Build ML models to search for patterns in numeric data.
+C. Use generative AI summarization to generate human-like text.
+D. Build custom models for image classification and recognition.
+Answer: A
+Note: Deep learning speech recognition turns what users say into text, which the app can answer with a voice (for example Amazon Polly).
+Note-TH: Deep learning speech recognition แปลงเสียงพูดของผู้ใช้เป็นข้อความ แล้วแอปตอบกลับด้วยเสียงได้ (เช่น Amazon Polly)
+Keywords: hear what users say and provide voice responses
+
+Question 39
+A company wants to enhance response quality for a large language model (LLM) for complex problem-solving tasks. The tasks require detailed reasoning and a step-by-step explanation process.
+Which prompt engineering technique meets these requirements?
+A. Few-shot prompting
+B. Zero-shot prompting
+C. Directional stimulus prompting
+D. Chain-of-thought prompting
+Answer: D
+Note: Chain-of-thought prompting asks the model to reason step by step, which improves complex problem solving.
+Note-TH: Chain-of-thought prompting ให้โมเดลให้เหตุผลทีละขั้น ซึ่งช่วยให้แก้ปัญหาซับซ้อนได้ดีขึ้น
+Keywords: detailed reasoning; step-by-step explanation process
+
+Question 40
+A company wants to keep its foundation model (FM) relevant by using the most recent data. The company wants to implement a model training strategy that includes regular updates to the FM.
+Which solution meets these requirements?
+A. Batch learning
+B. Continuous pre-training
+C. Static training
+D. Latent training
+Answer: B
+Note: Continued pre-training regularly trains the FM on new unlabeled data so it stays current.
+Note-TH: Continued pre-training เทรน FM ต่อด้วยข้อมูลใหม่ที่ไม่มี label เป็นระยะ เพื่อให้โมเดลทันสมัยอยู่เสมอ
+Keywords: most recent data; regular updates
+
+Question 42
+Which option is a characteristic of AI governance frameworks for building trust and deploying human-centered AI technologies?
+A. Expanding initiatives across business units to create long-term business value
+B. Ensuring alignment with business standards, revenue goals, and stakeholder expectations
+C. Overcoming challenges to drive business transformation and growth
+D. Developing policies and guidelines for data, transparency, responsible AI, and compliance
+Answer: D
+Note: AI governance frameworks set policies and guidelines for data, transparency, responsible AI and compliance.
+Note-TH: กรอบ AI governance กำหนดนโยบายและแนวปฏิบัติด้านข้อมูล transparency, responsible AI และ compliance
+Keywords: human-centered AI
+
+Question 43
+An ecommerce company is using a generative AI chatbot to respond to customer inquiries. The company wants to measure the financial effect of the chatbot on the company’s operations.
+Which metric should the company use?
+A. Number of customer inquiries handled
+B. Cost of training AI models
+C. Cost for each customer conversation
+D. Average handled time (AHT)
+Answer: C
+Note: Cost per conversation directly measures the chatbot's financial effect on operations.
+Note-TH: ต้นทุนต่อการสนทนาวัดผลทางการเงินของ chatbot ต่อการดำเนินงานได้โดยตรง
+Keywords: financial effect of the chatbot
+
+Question 44
+A company wants to find groups for its customers based on the customers’ demographics and buying patterns.
+Which algorithm should the company use to meet this requirement?
+A. K-nearest neighbors (k-NN)
+B. K-means
+C. Decision tree
+D. Support vector machine
+Answer: B
+Note: K-means clusters customers into groups without labels. k-NN, decision trees and SVMs need labeled data.
+Note-TH: K-means จัดกลุ่มลูกค้าโดยไม่ต้องมี label ส่วน k-NN, decision tree และ SVM ต้องใช้ข้อมูลที่มี label
+Keywords: find groups for its customers
+
+Question 45
+A company’s large language model (LLM) is experiencing hallucinations.
+How can the company decrease hallucinations?
+A. Set up Agents for Amazon Bedrock to supervise the model training.
+B. Use data pre-processing and remove any data that causes hallucinations.
+C. Decrease the temperature inference parameter for the model.
+D. Use a foundation model (FM) that is trained to not hallucinate.
+Answer: C
+Note: A lower temperature makes the model pick more likely tokens, which reduces made-up content.
+Note-TH: ค่า temperature ที่ต่ำลงทำให้โมเดลเลือก token ที่มีโอกาสสูงกว่า ลดการสร้างเนื้อหาที่แต่งขึ้น
+Keywords: hallucinations
+
+Question 46
+A company wants to develop an educational game where users answer questions such as the following: "A jar contains six red, four green, and three yellow marbles. What is the probability of choosing a green marble from the jar?"
+Which solution meets these requirements with the LEAST operational overhead?
+A. Use supervised learning to create a regression model that will predict probability.
+B. Use reinforcement learning to train a model to return the probability.
+C. Use code that will calculate probability by using simple rules and computations.
+D. Use unsupervised learning to create a model that will estimate probability density.
+Answer: C
+Note: The probability is a fixed calculation (4 out of 13), so plain code is cheaper and exact compared with any ML model.
+Note-TH: ความน่าจะเป็นนี้เป็นการคำนวณตายตัว (4 จาก 13) การเขียนโค้ดธรรมดาจึงถูกกว่าและแม่นยำกว่าโมเดล ML ใดๆ
+Keywords: LEAST operational overhead
+
+Question 47
+A company is using a large language model (LLM) on Amazon Bedrock to build a chatbot. The chatbot processes customer support requests. To resolve a request, the customer and the chatbot must interact a few times.
+Which solution gives the LLM the ability to use content from previous customer messages?
+A. Turn on model invocation logging to collect messages.
+B. Add messages to the model prompt.
+C. Use Amazon Personalize to save conversation history.
+D. Use Provisioned Throughput for the LLM.
+Answer: B
+Note: LLMs do not remember earlier calls. Including previous messages in the prompt gives the model the conversation context.
+Note-TH: LLM ไม่จำการเรียกครั้งก่อน การใส่ข้อความก่อนหน้าไว้ใน prompt ทำให้โมเดลเห็นบริบทของการสนทนา
+Keywords: use content from previous customer messages
+
+Question 48
+A company’s employees provide product descriptions and recommendations to customers when customers call the customer service center. These recommendations are based on where the customers are located. The company wants to use foundation models (FMs) to automate this process.
+Which AWS service meets these requirements?
+A. Amazon Macie
+B. Amazon Transcribe
+C. Amazon Bedrock
+D. Amazon Textract
+Answer: C
+Note: Amazon Bedrock provides foundation models that can generate location-based product descriptions and recommendations.
+Note-TH: Amazon Bedrock มี foundation models ที่สร้างคำอธิบายสินค้าและคำแนะนำตามตำแหน่งที่ตั้งได้
+Keywords: based on where the customers are located
+
+Question 49
+A company wants to upload customer service email messages to Amazon S3 to develop a business analysis application. The messages sometimes contain sensitive data. The company wants to receive an alert every time sensitive information is found.
+Which solution fully automates the sensitive information detection process with the LEAST development effort?
+A. Configure Amazon Macie to detect sensitive information in the documents that are uploaded to Amazon S3.
+B. Use Amazon SageMaker endpoints to deploy a large language model (LLM) to redact sensitive data.
+C. Develop multiple regex patterns to detect sensitive data. Expose the regex patterns on an Amazon SageMaker notebook.
+D. Ask the customers to avoid sharing sensitive information in their email messages.
+Answer: A
+Note: Amazon Macie automatically finds sensitive data in S3 and can send alerts through EventBridge, with no custom code.
+Note-TH: Amazon Macie ค้นหาข้อมูลอ่อนไหวใน S3 โดยอัตโนมัติ และส่ง alert ผ่าน EventBridge ได้ โดยไม่ต้องเขียนโค้ดเอง
+Keywords: fully automates; LEAST development effort
+
+Question 52
+Which option is a benefit of using Amazon SageMaker Model Cards to document AI models?
+A. Providing a visually appealing summary of a mode’s capabilities.
+B. Standardizing information about a model’s purpose, performance, and limitations.
+C. Reducing the overall computational requirements of a model.
+D. Physically storing models for archival purposes.
+Answer: B
+Note: Model Cards record a model's purpose, intended use, performance and limitations in a standard format.
+Note-TH: Model Cards บันทึกวัตถุประสงค์ การใช้งาน ประสิทธิภาพ และข้อจำกัดของโมเดลในรูปแบบมาตรฐาน
+Keywords: document AI models
+
+Question 53
+What does an F1 score measure in the context of foundation model (FM) performance?
+A. Model precision and recall
+B. Model speed in generating responses
+C. Financial cost of operating the model
+D. Energy efficiency of the model’s computations
+Answer: A
+Note: F1 is the harmonic mean of precision and recall.
+Note-TH: F1 คือ harmonic mean ของ precision และ recall
+Keywords: F1 score
+
+Question 54
+A company deployed an AI/ML solution to help customer service agents respond to frequently asked questions. The questions can change over time. The company wants to give customer service agents the ability to ask questions and receive automatically generated answers to common customer questions.
+Which strategy will meet these requirements MOST cost-effectively?
+A. Fine-tune the model regularly.
+B. Train the model by using context data.
+C. Pre-train and benchmark the model by using context data.
+D. Use Retrieval Augmented Generation (RAG) with prompt engineering techniques.
+Answer: D
+Note: RAG retrieves current answers from a knowledge source at query time, so changing questions do not require repeated fine-tuning.
+Note-TH: RAG ดึงคำตอบล่าสุดจากแหล่งความรู้ตอนที่ถามจริง คำถามที่เปลี่ยนไปจึงไม่ต้อง fine-tune ซ้ำ
+Keywords: questions can change over time; MOST cost-effectively
+
+Question 55
+A company built an AI-powered resume screening system. The company used a large dataset to train the model. The dataset contained resumes that were not representative of all demographics.
+Which core dimension of responsible AI does this scenario present?
+A. Fairness
+B. Explainability
+C. Privacy and security
+D. Transparency
+Answer: A
+Note: Training data that does not represent all demographics gives unfair results, which is a fairness issue.
+Note-TH: ข้อมูลเทรนที่ไม่ครอบคลุมทุกกลุ่มประชากรทำให้ผลลัพธ์ไม่เป็นธรรม ซึ่งเป็นประเด็น fairness
+Keywords: not representative of all demographics
+
+Question 56
+A global financial company has developed an ML application to analyze stock market data and provide stock market trends. The company wants to continuously monitor the application development phases and to ensure that company policies and industry regulations are followed.
+Which AWS services will help the company assess compliance requirements? (Choose two.)
+A. AWS Audit Manager
+B. AWS Config
+C. Amazon Inspector
+D. Amazon CloudWatch
+E. AWS CloudTrail
+Answer: A, B
+Note: Audit Manager collects evidence to assess compliance with regulations, and AWS Config continuously checks resource configurations against rules.
+Note-TH: Audit Manager รวบรวมหลักฐานเพื่อประเมิน compliance กับกฎระเบียบ และ AWS Config ตรวจสอบ configuration ของทรัพยากรกับกฎอย่างต่อเนื่อง
+Keywords: continuously monitor; Choose two
+
+Question 57
+Which metric measures the runtime efficiency of operating AI models?
+A. Customer satisfaction score (CSAT)
+B. Training time for each epoch
+C. Average response time
+D. Number of training instances
+Answer: C
+Note: Average response time measures how efficiently the model runs when serving requests. Training time and instance count are training metrics.
+Note-TH: Average response time วัดว่าโมเดลทำงานตอบคำขอได้มีประสิทธิภาพแค่ไหน ส่วนเวลาเทรนและจำนวน instance เป็นเมตริกของการเทรน
+Keywords: runtime efficiency
+
+Question 58
+A company wants to improve the accuracy of the responses from a generative AI application. The application uses a foundation model (FM) on Amazon Bedrock.
+Which solution meets these requirements MOST cost-effectively?
+A. Fine-tune the FM.
+B. Retrain the FM.
+C. Train a new FM.
+D. Use prompt engineering.
+Answer: D
+Note: Prompt engineering improves responses without the cost of training or retraining a model.
+Note-TH: Prompt engineering ช่วยให้คำตอบดีขึ้นโดยไม่ต้องเสียค่าเทรนหรือเทรนโมเดลใหม่
+Keywords: MOST cost-effectively
+
+Question 59
+A company wants to identify harmful language in the comments section of social media posts by using an ML model. The company will not use labeled data to train the model.
+Which strategy should the company use to identify harmful language?
+A. Use Amazon Rekognition moderation.
+B. Use Amazon Comprehend toxicity detection.
+C. Use Amazon SageMaker built-in algorithms to train the model.
+D. Use Amazon Polly to monitor comments.
+Answer: B
+Note: Amazon Comprehend toxicity detection is pre-trained, so no labeled data is needed. Rekognition moderation is for images and video.
+Note-TH: Amazon Comprehend toxicity detection ผ่านการเทรนมาแล้ว จึงไม่ต้องใช้ข้อมูลที่มี label ส่วน Rekognition moderation ใช้กับรูปภาพและวิดีโอ
+Keywords: will not use labeled data
+
+Question 60
+A media company wants to analyze viewer behavior and demographics to recommend personalized content. The company wants to deploy a customized ML model in its production environment. The company also wants to observe if the model quality drifts over time.
+Which AWS service or feature meets these requirements?
+A. Amazon Rekognition
+B. Amazon SageMaker Clarify
+C. Amazon Comprehend
+D. Amazon SageMaker Model Monitor
+Answer: D
+Note: SageMaker Model Monitor watches a production model for data and model quality drift.
+Note-TH: SageMaker Model Monitor เฝ้าดูโมเดลใน production เพื่อตรวจ drift ของข้อมูลและคุณภาพโมเดล
+Keywords: quality drifts over time
+
+Question 61
+A company is deploying AI/ML models by using AWS services. The company wants to offer transparency into the models’ decision-making processes and provide explanations for the model outputs.
+Which AWS service or feature meets these requirements?
+A. Amazon SageMaker Model Cards
+B. Amazon Rekognition
+C. Amazon Comprehend
+D. Amazon Lex
+Answer: A
+Note: Model Cards document how the model was built, its intended use and evaluation results, which gives transparency.
+Note-TH: Model Cards บันทึกวิธีสร้างโมเดล การใช้งานที่ตั้งใจ และผลการประเมิน จึงสร้างความโปร่งใส
+Keywords: provide explanations for the model outputs
+
+Question 62
+A manufacturing company wants to create product descriptions in multiple languages.
+Which AWS service will automate this task?
+A. Amazon Translate
+B. Amazon Transcribe
+C. Amazon Kendra
+D. Amazon Polly
+Answer: A
+Note: Amazon Translate automatically translates text into many languages.
+Note-TH: Amazon Translate แปลข้อความเป็นหลายภาษาโดยอัตโนมัติ
+Keywords: multiple languages
+
+Question 64
+Which AWS feature records details about ML instance data for governance and reporting?
+A. Amazon SageMaker Model Cards
+B. Amazon SageMaker Debugger
+C. Amazon SageMaker Model Monitor
+D. Amazon SageMaker JumpStart
+Answer: A
+Note: Model Cards record model details for governance and reporting.
+Note-TH: Model Cards บันทึกรายละเอียดของโมเดลเพื่อใช้ด้าน governance และการรายงาน
+Keywords: governance and reporting
+
+Question 65
+A financial company is using ML to help with some of the company’s tasks.
+Which option is a use of generative AI models?
+A. Summarizing customer complaints
+B. Classifying customers based on product usage
+C. Segmenting customers based on type of investments
+D. Forecasting revenue for certain products
+Answer: A
+Note: Summarizing complaints creates new text, which is generative AI. Classifying, segmenting and forecasting are traditional ML.
+Note-TH: การสรุปข้อร้องเรียนสร้างข้อความใหม่ ซึ่งเป็น generative AI ส่วนการจำแนก แบ่งกลุ่ม และพยากรณ์เป็น ML แบบดั้งเดิม
+Keywords: use of generative AI models
+
+Question 66
+A medical company wants to develop an AI application that can access structured patient records, extract relevant information, and generate concise summaries.
+Which solution will meet these requirements?
+A. Use Amazon Comprehend Medical to extract relevant medical entities and relationships. Apply rule-based logic to structure and format summaries.
+B. Use Amazon Personalize to analyze patient engagement patterns. Integrate the output with a general purpose text summarization tool.
+C. Use Amazon Textract to convert scanned documents into digital text. Design a keyword extraction system to generate summaries.
+D. Implement Amazon Kendra to provide a searchable index for medical records. Use a template-based system to format summaries.
+Answer: A
+Note: Comprehend Medical extracts medical entities and relationships from patient records, which can then be formatted into summaries.
+Note-TH: Comprehend Medical ดึง medical entities และความสัมพันธ์จากเวชระเบียน แล้วจัดรูปแบบเป็นบทสรุปได้
+Keywords: structured patient records
+
+Question 67
+Which option describes embeddings in the context of AI?
+A. A method for compressing large datasets
+B. An encryption method for securing sensitive data
+C. A method for visualizing high-dimensional data
+D. A numerical method for data representation in a reduced dimensionality space
+Answer: D
+Note: Embeddings are numeric vectors that represent data in a lower-dimensional space while keeping its meaning.
+Note-TH: Embeddings คือเวกเตอร์ตัวเลขที่แทนข้อมูลในมิติที่ต่ำลง โดยยังคงความหมายไว้
+Keywords: embeddings
+
+Question 68
+A company is building a contact center application and wants to gain insights from customer conversations. The company wants to analyze and extract key information from the audio of the customer calls.
+Which solution meets these requirements?
+A. Build a conversational chatbot by using Amazon Lex.
+B. Transcribe call recordings by using Amazon Transcribe.
+C. Extract information from call recordings by using Amazon SageMaker Model Monitor.
+D. Create classification labels by using Amazon Comprehend.
+Answer: B
+Note: Amazon Transcribe converts call audio into text so key information can be analyzed.
+Note-TH: Amazon Transcribe แปลงเสียงในสายโทรเป็นข้อความ เพื่อนำไปวิเคราะห์ข้อมูลสำคัญต่อ
+Keywords: audio of the customer calls
+
+Question 69
+A company is building an AI application to summarize books of varying lengths. During testing, the application fails to summarize some books.
+Why does the application fail to summarize some books?
+A. The temperature is set too high.
+B. The selected model does not support fine-tuning.
+C. The Top P value is too high.
+D. The input tokens exceed the model’s context size.
+Answer: D
+Note: Long books exceed the model's context window, so the input cannot be processed in one request.
+Note-TH: หนังสือยาวเกินขนาด context window ของโมเดล จึงประมวลผลอินพุตในคำขอเดียวไม่ได้
+Keywords: fails to summarize some books
+
+Question 70
+An airline company wants to build a conversational AI assistant to answer customer questions about flight schedules, booking, and payments. The company wants to use large language models (LLMs) and a knowledge base to create a text-based chatbot interface.
+Which solution will meet these requirements with the LEAST development effort?
+A. Train models on Amazon SageMaker Autopilot.
+B. Develop a Retrieval Augmented Generation (RAG) agent by using Amazon Bedrock.
+C. Create a Python application by using Amazon Q Developer.
+D. Fine-tune models on Amazon SageMaker Jumpstart.
+Answer: B
+Note: A RAG agent on Amazon Bedrock combines an LLM with a knowledge base with little development. Training or fine-tuning models takes more effort.
+Note-TH: RAG agent บน Amazon Bedrock รวม LLM กับ knowledge base ได้โดยพัฒนาน้อย ส่วนการเทรนหรือ fine-tune โมเดลใช้ความพยายามมากกว่า
+Keywords: LEAST development effort
+
+Question 71
+What is tokenization used for in natural language processing (NLP)?
+A. To encrypt text data
+B. To compress text files
+C. To break text into smaller units for processing
+D. To translate text between languages
+Answer: C
+Note: Tokenization splits text into smaller units such as words or subwords that the model processes.
+Note-TH: Tokenization แบ่งข้อความเป็นหน่วยเล็กๆ เช่น คำหรือ subword ให้โมเดลประมวลผล
+Keywords: tokenization
+
+Question 72
+Which option is a characteristic of transformer-based language models?
+A. Transformer-based language models use convolutional layers to apply filters across an input to capture local patterns through filtered views.
+B. Transformer-based language models can process only text data.
+C. Transformer-based language models use self-attention mechanisms to capture contextual relationships.
+D. Transformer-based language models process data sequences one element at a time in cyclic iterations.
+Answer: C
+Note: Transformers use self-attention to relate every token to every other token. Convolution describes CNNs, and one-element-at-a-time loops describe RNNs.
+Note-TH: Transformer ใช้ self-attention เชื่อมโยงทุก token กับ token อื่นทั้งหมด ส่วน convolution เป็นของ CNN และการประมวลผลทีละองค์ประกอบเป็นของ RNN
+Keywords: transformer-based language models
+
+Question 73
+A financial company is using AI systems to obtain customer credit scores as part of the loan application process. The company wants to expand to a new market in a different geographic area. The company must ensure that it can operate in that geographic area.
+Which compliance laws should the company review?
+A. Local health data protection laws
+B. Local payment card data protection laws
+C. Local education privacy laws
+D. Local algorithm accountability laws
+Answer: D
+Note: AI credit scoring falls under local algorithm accountability laws, which govern automated decisions.
+Note-TH: การให้คะแนนเครดิตด้วย AI อยู่ภายใต้กฎหมาย algorithm accountability ของท้องถิ่น ซึ่งควบคุมการตัดสินใจอัตโนมัติ
+Keywords: operate in that geographic area
+
+Question 74
+A company uses Amazon Bedrock for its generative AI application. The company wants to use Amazon Bedrock Guardrails to detect and filter harmful user inputs and model-generated outputs.
+Which content categories can the guardrails filter? (Choose two.)
+A. Hate
+B. Politics
+C. Violence
+D. Gambling
+E. Religion
+Answer: A, C
+Note: Bedrock Guardrails content filters cover hate, insults, sexual, violence, misconduct and prompt attacks. Politics, gambling and religion need denied topics.
+Note-TH: Content filters ของ Bedrock Guardrails ครอบคลุม hate, insults, sexual, violence, misconduct และ prompt attacks ส่วน politics, gambling และ religion ต้องใช้ denied topics
+Keywords: harmful user inputs; Choose two
+
+Question 75
+Which scenario describes a potential risk and limitation of prompt engineering in the context of a generative AI model?
+A. Prompt engineering does not ensure that the model always produces consistent and deterministic outputs, eliminating the need for validation.
+B. Prompt engineering could expose the model to vulnerabilities such as prompt injection attacks.
+C. Properly designed prompts reduce but do not eliminate the risk of data poisoning or model hijacking.
+D. Prompt engineering does not ensure that the model will consistently generate highly reliable outputs when working with real-world data.
+Answer: B
+Note: Prompts can be manipulated through prompt injection, where users override the instructions.
+Note-TH: Prompt ถูกบิดเบือนได้ด้วย prompt injection ที่ผู้ใช้เขียนทับคำสั่งเดิม
+Keywords: potential risk and limitation
+
+Question 76
+A publishing company built a Retrieval Augmented Generation (RAG) based solution to give its users the ability to interact with published content. New content is published daily. The company wants to provide a near real-time experience to users.
+Which steps in the RAG pipeline should the company implement by using offline batch processing to meet these requirements? (Choose two.)
+A. Generation of content embeddings
+B. Generation of embeddings for user queries
+C. Creation of the search index
+D. Retrieval of relevant content
+E. Response generation for the user
+Answer: A, C
+Note: Content embeddings and the search index can be built offline in batches as new content arrives. Query embeddings, retrieval and responses must run at request time.
+Note-TH: Content embeddings และ search index สร้างแบบ offline เป็น batch ได้เมื่อมีเนื้อหาใหม่ ส่วน query embeddings, retrieval และการสร้างคำตอบต้องทำตอนมีคำขอ
+Keywords: offline batch processing; near real-time
+
+Question 77
+Which technique breaks a complex task into smaller subtasks that are sent sequentially to a large language model (LLM)?
+A. One-shot prompting
+B. Prompt chaining
+C. Tree of thoughts
+D. Retrieval Augmented Generation (RAG)
+Answer: B
+Note: Prompt chaining splits a task into subtasks and feeds each output into the next prompt.
+Note-TH: Prompt chaining แบ่งงานเป็นงานย่อยและส่งเอาต์พุตของแต่ละขั้นเข้า prompt ถัดไป
+Keywords: smaller subtasks; sent sequentially
+
+Question 78
+An AI practitioner needs to improve the accuracy of a natural language generation model. The model uses rapidly changing inventory data.
+Which technique will improve the model's accuracy?
+A. Transfer learning
+B. Federated learning
+C. Retrieval Augmented Generation (RAG)
+D. One-shot prompting
+Answer: C
+Note: RAG pulls the latest inventory data at query time, so answers stay accurate without retraining.
+Note-TH: RAG ดึงข้อมูลสินค้าคงคลังล่าสุดตอนถาม คำตอบจึงแม่นยำโดยไม่ต้องเทรนใหม่
+Keywords: rapidly changing inventory data
+
+Question 79
+A company has petabytes of unlabeled customer data to use for an advertisement campaign. The company wants to classify its customers into tiers to advertise and promote the company's products.
+Which methodology should the company use to meet these requirements?
+A. Supervised learning
+B. Unsupervised learning
+C. Reinforcement learning
+D. Reinforcement learning from human feedback (RLHF)
+Answer: B
+Note: Unlabeled data that must be grouped into tiers calls for unsupervised learning (clustering).
+Note-TH: ข้อมูลที่ไม่มี label และต้องจัดเป็นระดับ เหมาะกับ unsupervised learning (clustering)
+Keywords: unlabeled customer data
+
+Question 80
+A company wants to collaborate with several research institutes to develop an AI model. The company needs standardized documentation of model version tracking and a record of model development.
+Which solution meets these requirements?
+A. Track the model changes by using Git.
+B. Track the model changes by using Amazon Fraud Detector.
+C. Track the model changes by using Amazon SageMaker Model Cards.
+D. Track the model changes by using Amazon Comprehend.
+Answer: C
+Note: Model Cards give standardized documentation of model versions and development history.
+Note-TH: Model Cards ให้เอกสารมาตรฐานของเวอร์ชันโมเดลและประวัติการพัฒนา
+Keywords: standardized documentation
+
+Question 81
+A company that uses multiple ML models wants to identify changes in original model quality so that the company can resolve any issues.
+Which AWS service or feature meets these requirements?
+A. Amazon SageMaker JumpStart
+B. Amazon SageMaker HyperPod
+C. Amazon SageMaker Data Wrangler
+D. Amazon SageMaker Model Monitor
+Answer: D
+Note: SageMaker Model Monitor detects changes in model quality compared with a baseline.
+Note-TH: SageMaker Model Monitor ตรวจจับการเปลี่ยนแปลงของคุณภาพโมเดลเทียบกับ baseline
+Keywords: identify changes in original model quality
+
+Question 82
+What is the purpose of chunking in Retrieval Augmented Generation (RAG)?
+A. To avoid database storage limitations for large text documents by storing parts or chunks of the text
+B. To improve efficiency by avoiding the need to convert large text into vector embeddings
+C. To improve the contextual relevancy of results retrieved from the vector index
+D. To decrease the cost of storage by storing parts or chunks of the text
+Answer: C
+Note: Chunking splits documents into focused pieces, so retrieval returns the most relevant context.
+Note-TH: Chunking แบ่งเอกสารเป็นชิ้นที่โฟกัส ทำให้การ retrieval ได้บริบทที่เกี่ยวข้องที่สุด
+Keywords: chunking
+
+Question 83
+A company is developing an editorial assistant application that uses generative AI. During the pilot phase, usage is low and application performance is not a concern. The company cannot predict application usage after the application is fully deployed and wants to minimize application costs.
+Which solution will meet these requirements?
+A. Use GPU-powered Amazon EC2 instances.
+B. Use Amazon Bedrock with Provisioned Throughput.
+C. Use Amazon Bedrock with On-Demand Throughput.
+D. Use Amazon SageMaker JumpStart.
+Answer: C
+Note: On-Demand throughput charges only for the tokens used, which suits low and unpredictable usage. Provisioned Throughput is a fixed hourly commitment.
+Note-TH: On-Demand throughput คิดเงินเฉพาะ token ที่ใช้ เหมาะกับการใช้งานน้อยและคาดเดาไม่ได้ ส่วน Provisioned Throughput เป็นข้อผูกมัดรายชั่วโมงแบบคงที่
+Keywords: cannot predict application usage; minimize application costs
+
+Question 84
+A company deployed a Retrieval Augmented Generation (RAG) application on Amazon Bedrock that gathers financial news to distribute in daily newsletters. Users have recently reported politically influenced ideas in the newsletters.
+Which Amazon Bedrock guardrail can identify and filter this content?
+A. Word filters
+B. Denied topics
+C. Sensitive information filters
+D. Content filters
+Answer: B
+Note: Denied topics block whole subjects such as politics. Content filters cover harm categories, not political ideas.
+Note-TH: Denied topics บล็อกทั้งหัวข้อ เช่น การเมือง ส่วน content filters ครอบคลุมหมวดเนื้อหาที่เป็นอันตราย ไม่ใช่แนวคิดทางการเมือง
+Keywords: politically influenced ideas
+
+Question 85
+A financial company is developing a fraud detection system that flags potential fraud cases in credit card transactions. Employees will evaluate the flagged fraud cases. The company wants to minimize the amount of time the employees spend reviewing flagged fraud cases that are not actually fraudulent.
+Which evaluation metric meets these requirements?
+A. Recall
+B. Accuracy
+C. Precision
+D. Lift chart
+Answer: C
+Note: Precision is the share of flagged cases that are really fraud. High precision means fewer false alarms to review.
+Note-TH: Precision คือสัดส่วนของเคสที่ถูก flag ว่าเป็นการโกงจริง ค่า precision สูงหมายถึงต้องตรวจ false alarm น้อยลง
+Keywords: not actually fraudulent
+
+Question 86
+A company designed an AI-powered agent to answer customer inquiries based on product manuals.
+Which strategy can improve customer confidence levels in the AI-powered agent's responses?
+A. Writing the confidence level in the response
+B. Including referenced product manual links in the response
+C. Designing an agent avatar that looks like a computer
+D. Training the agent to respond in the company's language style
+Answer: B
+Note: Linking the source manuals lets customers check the answer, which builds confidence.
+Note-TH: การใส่ลิงก์ไปยังคู่มือต้นทางทำให้ลูกค้าตรวจสอบคำตอบได้ ซึ่งสร้างความเชื่อมั่น
+Keywords: improve customer confidence levels
+
+Question 87
+A hospital developed an AI system to provide personalized treatment recommendations for patients. The AI system must provide the rationale behind the recommendations and make the insights accessible to doctors and patients.
+Which human-centered design principle does this scenario present?
+A. Explainability
+B. Privacy and security
+C. Fairness
+D. Data governance
+Answer: A
+Note: Giving the rationale behind recommendations in an understandable way is explainability.
+Note-TH: การให้เหตุผลเบื้องหลังคำแนะนำในรูปแบบที่เข้าใจได้คือ explainability
+Keywords: rationale behind the recommendations
+
+Question 88
+Which statement presents an advantage of using Retrieval Augmented Generation (RAG) for natural language processing (NLP) tasks?
+A. RAG can use external knowledge sources to generate more accurate and informative responses.
+B. RAG is designed to improve the speed of language model training.
+C. RAG is primarily used for speech recognition tasks.
+D. RAG is a technique for data augmentation in computer vision tasks.
+Answer: A
+Note: RAG adds external knowledge to the prompt, which makes responses more accurate and current.
+Note-TH: RAG เพิ่มความรู้จากภายนอกเข้าไปใน prompt ทำให้คำตอบแม่นยำและทันสมัยขึ้น
+Keywords: advantage of using Retrieval Augmented Generation
+
+Question 89
+A company has created a custom model by fine-tuning an existing large language model (LLM) from Amazon Bedrock. The company wants to deploy the model to production and use the model to handle a steady rate of requests each minute.
+Which solution meets these requirements MOST cost-effectively?
+A. Deploy the model by using an Amazon EC2 compute optimized instance.
+B. Use the model with on-demand throughput on Amazon Bedrock.
+C. Store the model in Amazon S3 and host the model by using AWS Lambda.
+D. Purchase Provisioned Throughput for the model on Amazon Bedrock.
+Answer: D
+Note: Custom models on Bedrock run on Provisioned Throughput, which also suits a steady request rate.
+Note-TH: Custom model บน Bedrock รันบน Provisioned Throughput ซึ่งเหมาะกับอัตราคำขอที่สม่ำเสมอด้วย
+Keywords: steady rate of requests each minute; MOST cost-effectively
+
+Question 90
+An AI practitioner wants to use a foundation model (FM) to design a search application. The search application must handle queries that have text and images.
+Which type of FM should the AI practitioner use to power the search application?
+A. Multi-modal embedding model
+B. Text embedding model
+C. Multi-modal generation model
+D. Image generation model
+Answer: A
+Note: A multimodal embedding model puts text and images in the same vector space, so one search handles both.
+Note-TH: Multimodal embedding model วางข้อความและรูปภาพไว้ใน vector space เดียวกัน การค้นหาครั้งเดียวจึงรองรับทั้งสองแบบ
+Keywords: text and images
+

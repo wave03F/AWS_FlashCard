@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_EXAM_SETTINGS,
+  DEFAULT_STUDY_SETTINGS,
   buildExam,
   chronologicalOrder,
   examSearch,
+  filterStudyQuestions,
   isAnswerCorrect,
   lastUpdated,
   parseExamSearch,
+  studySearch,
 } from './examSettings'
 import type { ExamQuestion } from './types'
 
@@ -32,10 +35,43 @@ function seeded(seed: number) {
 describe('exam prepper settings', () => {
   it('round-trips settings through the query string', () => {
     const settings = { count: 12, showAnswer: false, showDiscussion: true, mostRecent: true, chronological: false }
-    expect(parseExamSearch(examSearch('exam', settings))).toEqual({ view: 'exam', settings, print: false })
+    expect(parseExamSearch(examSearch('exam', settings))).toEqual({
+      view: 'exam',
+      settings,
+      study: DEFAULT_STUDY_SETTINGS,
+      print: false,
+    })
     expect(parseExamSearch(examSearch('all', settings, true))).toMatchObject({ view: 'all', print: true })
-    expect(parseExamSearch('')).toEqual({ view: 'intro', settings: DEFAULT_EXAM_SETTINGS, print: false })
+    expect(parseExamSearch('')).toEqual({
+      view: 'intro',
+      settings: DEFAULT_EXAM_SETTINGS,
+      study: DEFAULT_STUDY_SETTINGS,
+      print: false,
+    })
     expect(parseExamSearch('?view=exam&count=-3').settings.count).toBe(DEFAULT_EXAM_SETTINGS.count)
+  })
+
+  it('round-trips study settings and ignores unknown values', () => {
+    const study = { filter: 'wrong', reveal: 'try', query: 'Bedrock' } as const
+    expect(studySearch(DEFAULT_STUDY_SETTINGS)).toBe('?view=study')
+    expect(parseExamSearch(studySearch(study))).toMatchObject({ view: 'study', study })
+    expect(parseExamSearch('?view=study&filter=nope&reveal=x').study).toEqual(DEFAULT_STUDY_SETTINGS)
+  })
+
+  it('filters study questions by list, Review mark and text', () => {
+    const bank = [
+      { ...q('a'), explanation: 'Review: unsure' },
+      { ...q('b'), choices: ['Amazon Bedrock', 'x'] },
+      q('c'),
+    ]
+    const lists = { wrong: ['c', 'zzz'], bookmarks: ['a'] }
+    const ids = (filter: 'all' | 'wrong' | 'bookmarks' | 'review', query = '') =>
+      filterStudyQuestions(bank, { filter, query }, lists).map((x) => x.id)
+    expect(ids('all')).toEqual(['a', 'b', 'c'])
+    expect(ids('wrong')).toEqual(['c'])
+    expect(ids('bookmarks')).toEqual(['a'])
+    expect(ids('review')).toEqual(['a'])
+    expect(ids('all', 'bedrock')).toEqual(['b'])
   })
 
   it('orders undated questions first, then by date', () => {

@@ -1,0 +1,984 @@
+Question 91
+Which technique involves training AI models on labeled datasets to adapt the models to specific industry terminology and requirements?
+A. Data augmentation
+B. Fine-tuning
+C. Model quantization
+D. Continuous pre-training
+Answer: B
+Note: Fine-tuning trains a pre-trained model on labeled, domain-specific examples so it learns industry terms and requirements.
+Note-TH: Fine-tuning คือการฝึกโมเดลที่ pre-trained แล้วด้วยตัวอย่างที่มี label เฉพาะโดเมน เพื่อให้โมเดลเรียนรู้ศัพท์และข้อกำหนดของอุตสาหกรรม
+Keywords: labeled datasets; industry terminology
+
+Question 92
+A company is creating an agent for its application by using Amazon Bedrock Agents. The agent is performing well, but the company wants to improve the agent’s accuracy by providing some specific examples.
+Which solution meets these requirements?
+A. Modify the advanced prompts for the agent to include the examples.
+B. Create a guardrail for the agent that includes the examples.
+C. Use Amazon SageMaker Ground Truth to label the examples.
+D. Run a script in AWS Lambda that adds the examples to the training dataset.
+Answer: A
+Note: Advanced prompts let you edit the agent's prompt templates, including adding examples. Guardrails filter content and do not hold examples.
+Note-TH: Advanced prompts ให้แก้ prompt template ของ agent ได้ รวมถึงเพิ่มตัวอย่าง ส่วน Guardrails ใช้กรองเนื้อหา ไม่ได้เก็บตัวอย่าง
+Keywords: providing some specific examples
+
+Question 93
+Which option is a benefit of using infrastructure as code (IaC) in machine learning operations (MLOps)?
+A. IaC eliminates the need for hyperparameter tuning.
+B. IaC always provisions powerful compute instances, contributing to the training of more accurate models.
+C. IaC streamlines the deployment of scalable and consistent ML workloads in cloud environments.
+D. IaC minimizes overall expenses by deploying only low-cost instances.
+Answer: C
+Note: IaC defines infrastructure as code, so ML environments deploy the same way every time and scale easily.
+Note-TH: IaC กำหนดโครงสร้างพื้นฐานเป็นโค้ด ทำให้ ML environment ถูก deploy ได้เหมือนเดิมทุกครั้งและ scale ได้ง่าย
+Keywords: infrastructure as code (IaC)
+
+Question 94
+A company wants to fine-tune a foundation model (FM) to answer questions for a specific domain. The company wants to use instruction-based fine-tuning.
+How should the company prepare the training data?
+A. Gather company internal documents and industry-specific materials. Merge the documents and materials into a single file.
+B. Collect external company reviews from various online sources. Manually label each review as either positive or negative.
+C. Create pairs of questions and answers that specifically address topics related to the company's industry domain.
+D. Create few-shot prompts to instruct the model to answer only domain knowledge.
+Answer: C
+Note: Instruction-based fine-tuning uses labeled prompt and response pairs, such as domain questions with their answers.
+Note-TH: Instruction-based fine-tuning ใช้คู่ prompt และ response ที่มี label เช่น คำถามเฉพาะโดเมนพร้อมคำตอบ
+Keywords: instruction-based fine-tuning
+
+Question 95
+Which ML technique ensures data compliance and privacy when training AI models on AWS?
+A. Reinforcement learning
+B. Transfer learning
+C. Federated learning
+D. Unsupervised learning
+Answer: C
+Note: Federated learning trains where the data lives and shares only model updates, so raw data stays private.
+Note-TH: Federated learning ฝึกโมเดลในที่ที่ข้อมูลอยู่ และแชร์เฉพาะการอัปเดตของโมเดล ข้อมูลดิบจึงยังเป็นส่วนตัว
+Keywords: data compliance and privacy
+
+Question 97
+A manufacturing company has an application that ingests consumer complaints from publicly available sources. The application uses complex hard-coded logic to process the complaints. The company wants to scale this logic across markets and product lines.
+Which advantage do generative AI models offer for this scenario?
+A. Predictability of outputs
+B. Adaptability
+C. Less sensitivity to changes in inputs
+D. Explainability
+Answer: B
+Note: Generative AI adapts to new markets and products from instructions and examples, instead of hard-coded rules for each case.
+Note-TH: Generative AI ปรับตัวเข้ากับตลาดและผลิตภัณฑ์ใหม่ได้จากคำสั่งและตัวอย่าง โดยไม่ต้องเขียน hard-coded rule สำหรับแต่ละกรณี
+Keywords: complex hard-coded logic; scale this logic
+
+Question 98
+A financial company wants to flag all credit card activity as possibly fraudulent or non-fraudulent based on transaction data.
+Which type of ML model meets these requirements?
+A. Regression
+B. Diffusion
+C. Binary classification
+D. Multi-class classification
+Answer: C
+Note: Two possible outcomes (fraudulent or not) is binary classification.
+Note-TH: ผลลัพธ์มีสองแบบ (ฉ้อโกงหรือไม่) จึงเป็น binary classification
+Keywords: fraudulent or non-fraudulent
+
+Question 100
+A hospital wants to use a generative AI solution with speech-to-text functionality to help improve employee skills in dictating clinical notes.
+Which AWS service meets these requirements?
+A. Amazon Q Developer
+B. Amazon Polly
+C. Amazon Rekognition
+D. AWS HealthScribe
+Answer: D
+Note: AWS HealthScribe uses speech recognition and generative AI to create clinical notes from conversations.
+Note-TH: AWS HealthScribe ใช้ speech recognition และ generative AI สร้างบันทึกทางคลินิกจากบทสนทนา
+Keywords: speech-to-text functionality; dictating clinical notes
+
+Question 101
+A company uses a foundation model (FM) from Amazon Bedrock for an AI search tool. The company wants to fine-tune the model to be more accurate by using the company's data.
+Which strategy will successfully fine-tune the model?
+A. Provide labeled data with the prompt field and the completion field.
+B. Prepare the training dataset by creating a .txt file that contains multiple lines in .csv format.
+C. Purchase Provisioned Throughput for Amazon Bedrock.
+D. Train the model on journals and textbooks.
+Answer: A
+Note: Bedrock fine-tuning takes labeled JSONL records with a prompt field and a completion field.
+Note-TH: การ fine-tuning ใน Bedrock ใช้ข้อมูล JSONL ที่มี label โดยมีฟิลด์ prompt และ completion
+Keywords: fine-tune the model; company's data
+
+Question 102
+Which type of AI model makes numeric predictions?
+A. Diffusion
+B. Regression
+C. Transformer
+D. Multi-modal
+Answer: B
+Note: Regression models predict continuous numeric values.
+Note-TH: Regression model ทำนายค่าตัวเลขแบบต่อเนื่อง
+Keywords: numeric predictions
+
+Question 104
+What is the purpose of vector embeddings in a large language model (LLM)?
+A. Splitting text into manageable pieces of data
+B. Grouping a set of characters to be treated as a single unit
+C. Providing the ability to mathematically compare texts
+D. Providing the count of every word in the input
+Answer: C
+Note: Embeddings turn text into vectors, so texts can be compared mathematically (for example with cosine similarity).
+Note-TH: Embeddings แปลงข้อความเป็น vector จึงเปรียบเทียบข้อความทางคณิตศาสตร์ได้ (เช่น cosine similarity)
+Keywords: vector embeddings
+
+Question 105
+A company wants to fine-tune a foundation model (FM) by using AWS services. The company needs to ensure that its data stays private, safe, and secure in the source AWS Region where the data is stored.
+Which combination of steps will meet these requirements MOST cost-effectively? (Choose two.)
+A. Host the model on premises by using AWS Outposts.
+B. Use the Amazon Bedrock API.
+C. Use AWS PrivateLink and a VPC.
+D. Host the Amazon Bedrock API on premises.
+E. Use Amazon CloudWatch logs and metrics.
+Answer: B, C
+Note: The Bedrock API keeps data in the Region and does not use it to train base models. PrivateLink with a VPC keeps traffic off the internet. Outposts or on-premises hosting costs more.
+Note-TH: Bedrock API เก็บข้อมูลไว้ใน Region และไม่นำไปฝึก base model ส่วน PrivateLink กับ VPC ทำให้ traffic ไม่ผ่านอินเทอร์เน็ต การใช้ Outposts หรือโฮสต์ on-premises มีต้นทุนสูงกว่า
+Keywords: stays private, safe, and secure; MOST cost-effectively; Choose two
+
+Question 106
+A financial company uses AWS to host its generative AI models. The company must generate reports to show adherence to international regulations for handling sensitive customer data.
+Which AWS service meets these requirements?
+A. Amazon Macie
+B. AWS Artifact
+C. AWS Secrets Manager
+D. AWS Config
+Answer: B
+Note: Review: AWS Artifact provides AWS compliance reports such as ISO and SOC that show adherence to regulations. The source listed two D options; they were relabeled C and D.
+Note-TH: Review: AWS Artifact ให้รายงาน compliance ของ AWS เช่น ISO และ SOC เพื่อแสดงการปฏิบัติตามกฎระเบียบ ต้นฉบับมีตัวเลือก D สองข้อ จึงเปลี่ยนเป็น C และ D
+Keywords: reports to show adherence; international regulations
+
+Question 107
+A medical company wants to modernize its onsite information processing application. The company wants to use generative AI to respond to medical questions from patients.
+Which AWS service should the company use to ensure responsible AI for the application?
+A. Guardrails for Amazon Bedrock
+B. Amazon Inspector
+C. Amazon Rekognition
+D. AWS Trusted Advisor
+Answer: A
+Note: Guardrails for Amazon Bedrock filter harmful or off-topic content and enforce responsible AI policies.
+Note-TH: Guardrails for Amazon Bedrock กรองเนื้อหาที่เป็นอันตรายหรือนอกหัวข้อ และบังคับใช้นโยบาย responsible AI
+Keywords: ensure responsible AI
+
+Question 108
+Which metric is used to evaluate the performance of foundation models (FMs) for text summarization tasks?
+A. F1 score
+B. Bilingual Evaluation Understudy (BLEU) score
+C. Accuracy
+D. Mean squared error (MSE)
+Answer: B
+Note: Review: ROUGE is the usual summarization metric but is not offered. BLEU is the only text-overlap metric among the options.
+Note-TH: Review: ROUGE เป็นเมตริกมาตรฐานสำหรับ summarization แต่ไม่มีในตัวเลือก BLEU เป็นเมตริกวัดการทับซ้อนของข้อความเพียงตัวเดียวในตัวเลือก
+Keywords: text summarization tasks
+
+Question 109
+What is the benefit of fine-tuning a foundation model (FM)?
+A. Fine-tuning reduces the FM's size and complexity and enables slower inference.
+B. Fine-tuning uses specific training data to retrain the FM from scratch to adapt to a specific use case.
+C. Fine-tuning keeps the FM's knowledge up to date by pre-training the FM on more recent data.
+D. Fine-tuning improves the performance of the FM on a specific task by further training the FM on new labeled data.
+Answer: D
+Note: Fine-tuning further trains an existing FM on new labeled data to improve one task. It does not retrain from scratch.
+Note-TH: Fine-tuning ฝึกต่อ FM ที่มีอยู่ด้วยข้อมูลที่มี label ใหม่เพื่อให้ทำงานเฉพาะอย่างได้ดีขึ้น ไม่ได้ฝึกใหม่ตั้งแต่ต้น
+Keywords: benefit of fine-tuning
+
+Question 110
+A company wants to improve its chatbot's responses to match the company's desired tone. The company has 100 examples of high-quality conversations between customer service agents and customers. The company wants to use this data to incorporate company tone into the chatbot's responses.
+Which solution meets these requirements?
+A. Use Amazon Personalize to generate responses.
+B. Create an Amazon SageMaker HyperPod pre-training job.
+C. Host the model by using Amazon SageMaker. Use TensorRT for large language model (LLM) deployment.
+D. Create an Amazon Bedrock fine-tuning job.
+Answer: D
+Note: A Bedrock fine-tuning job on the 100 example conversations teaches the model the company's tone.
+Note-TH: Bedrock fine-tuning job ที่ใช้บทสนทนาตัวอย่าง 100 รายการ จะสอนโมเดลให้ใช้น้ำเสียงของบริษัท
+Keywords: 100 examples; company tone
+
+Question 111
+An ecommerce company is using a chatbot to automate the customer order submission process. The chatbot is powered by AI and is available to customers directly from the company's website 24 hours a day, 7 days a week.
+Which option is an AI system input vulnerability that the company needs to resolve before the chatbot is made available?
+A. Data leakage
+B. Prompt injection
+C. Large language model (LLM) hallucinations
+D. Concept drift
+Answer: B
+Note: Prompt injection is an input attack where users craft prompts that make the chatbot ignore its instructions.
+Note-TH: Prompt injection เป็นการโจมตีทาง input ที่ผู้ใช้สร้าง prompt ให้ chatbot ละเลยคำสั่งเดิม
+Keywords: input vulnerability
+
+Question 112
+A law firm wants to build an AI application by using large language models (LLMs). The application will read legal documents and extract key points from the documents.
+Which solution meets these requirements?
+A. Build an automatic named entity recognition system.
+B. Create a recommendation engine.
+C. Develop a summarization chatbot.
+D. Develop a multi-language translation system.
+Answer: C
+Note: Extracting the key points from documents is summarization.
+Note-TH: การดึงประเด็นสำคัญจากเอกสารคือ summarization
+Keywords: extract key points
+
+Question 113
+A company wants to use AI to protect its application from threats. The AI solution needs to check if an IP address is from a suspicious source.
+Which solution meets these requirements?
+A. Build a speech recognition system.
+B. Create a natural language processing (NLP) named entity recognition system.
+C. Develop an anomaly detection system.
+D. Create a fraud forecasting system.
+Answer: C
+Note: Anomaly detection flags IP addresses whose behavior differs from normal traffic.
+Note-TH: Anomaly detection ตรวจจับ IP address ที่พฤติกรรมต่างจาก traffic ปกติ
+Keywords: suspicious source
+
+Question 114
+A social media company wants to prevent users from posting discriminatory content on the company's application. The company wants to use Amazon Bedrock as part of the solution.
+How can the company use Amazon Bedrock to meet these requirements?
+A. Give users the ability to interact based on user preferences.
+B. Block interactions related to predefined topics.
+C. Restrict user conversations to predefined topics.
+D. Provide a variety of responses to select from for user engagement.
+Answer: B
+Note: Bedrock Guardrails can block interactions about defined topics, such as discriminatory content.
+Note-TH: Bedrock Guardrails บล็อกการโต้ตอบเกี่ยวกับหัวข้อที่กำหนดได้ เช่น เนื้อหาที่เลือกปฏิบัติ
+Keywords: prevent users from posting discriminatory content
+
+Question 115
+An education company wants to build a private tutor application. The application will give users the ability to enter text or provide a picture of a question. The application will respond with a written answer and an explanation of the written answer.
+Which model type meets these requirements?
+A. Computer vision model
+B. Large multi-modal language model
+C. Diffusion model
+D. Text-to-speech model
+Answer: B
+Note: A multimodal LLM accepts both text and images and writes a text answer with an explanation.
+Note-TH: Multimodal LLM รับได้ทั้งข้อความและรูปภาพ และเขียนคำตอบพร้อมคำอธิบายเป็นข้อความ
+Keywords: text or provide a picture
+
+Question 116
+In which stage of the generative AI model lifecycle are tests performed to examine the model's accuracy?
+A. Deployment
+B. Data selection
+C. Fine-tuning
+D. Evaluation
+Answer: D
+Note: Accuracy tests are run in the evaluation stage.
+Note-TH: การทดสอบความแม่นยำทำในขั้นตอน evaluation
+Keywords: examine the model
+
+Question 117
+Which statement correctly describes embeddings in generative AI?
+A. Embeddings represent data as high-dimensional vectors that capture semantic relationships.
+B. Embeddings is a technique that searches data to find the most helpful information to answer natural language questions.
+C. Embeddings reduce the hardware requirements of a model by using a less precise data type for the weights and activations.
+D. Embeddings provide the ability to store and retrieve data for generative AI applications.
+Answer: A
+Note: Embeddings are high-dimensional vectors where similar meanings sit close together.
+Note-TH: Embeddings คือ vector หลายมิติที่ความหมายคล้ายกันจะอยู่ใกล้กัน
+Keywords: embeddings in generative AI
+
+Question 118
+A company wants to add generative AI functionality to its application by integrating a large language model (LLM). The responses from the LLM must be as deterministic and as stable as possible.
+Which solution meets these requirements?
+A. Configure the application to automatically set the temperature parameter to 0 when submitting the prompt to the LLM.
+B. Configure the application to automatically add "make your response deterministic" at the end of the prompt before submitting the prompt to the LLM.
+C. Configure the application to automatically add "make your response deterministic" at the beginning of the prompt before submitting the prompt to the LLM.
+D. Configure the application to automatically set the temperature parameter to 1 when submitting the prompt to the LLM.
+Answer: A
+Note: Temperature 0 always picks the most likely token, which makes output as deterministic as possible. Instructions in the prompt do not control randomness.
+Note-TH: Temperature 0 เลือก token ที่น่าจะเป็นที่สุดเสมอ ทำให้ผลลัพธ์ deterministic มากที่สุด คำสั่งใน prompt ควบคุมความสุ่มไม่ได้
+Keywords: as deterministic and as stable as possible
+
+Question 119
+A company needs to select a generative AI model to build an application. The application must provide responses to users in real time.
+Which model characteristic should the company consider to meet these requirements?
+A. Model complexity
+B. Innovation speed
+C. Inference speed
+D. Training time
+Answer: C
+Note: Real-time responses depend on inference speed (latency).
+Note-TH: การตอบสนองแบบ real time ขึ้นอยู่กับ inference speed (latency)
+Keywords: in real time
+
+Question 120
+Which term refers to the instructions given to foundation models (FMs) so that the FMs provide a more accurate response to a question?
+A. Prompt
+B. Direction
+C. Dialog
+D. Translation
+Answer: A
+Note: A prompt is the input and instructions given to an FM.
+Note-TH: Prompt คือ input และคำสั่งที่ให้กับ FM
+Keywords: instructions given to foundation models
+
+Question 121
+A retail company wants to build an ML model to recommend products to customers. The company wants to build the model based on responsible practices.
+Which practice should the company apply when collecting data to decrease model bias?
+A. Use data from only customers who match the demographics of the company's overall customer base.
+B. Collect data from customers who have a past purchase history.
+C. Ensure that the data is balanced and collected from a diverse group.
+D. Ensure that the data is from a publicly available dataset.
+Answer: C
+Note: Balanced data collected from a diverse group reduces bias in the model.
+Note-TH: ข้อมูลที่สมดุลและเก็บจากกลุ่มที่หลากหลายช่วยลด bias ในโมเดล
+Keywords: decrease model bias
+
+Question 122
+A company is developing an ML model to predict customer churn.
+Which evaluation metric will assess the model's performance on a binary classification task such as predicting churn?
+A. F1 score
+B. Mean squared error (MSE)
+C. R-squared
+D. Time used to train the model
+Answer: A
+Note: F1 balances precision and recall for binary classification. MSE and R-squared are regression metrics.
+Note-TH: F1 สร้างสมดุลระหว่าง precision และ recall สำหรับ binary classification ส่วน MSE และ R-squared เป็นเมตริกของ regression
+Keywords: binary classification task
+
+Question 123
+An AI practitioner is evaluating the performance of an Amazon SageMaker model. The AI practitioner must choose a performance metric. The metric must show the ratio of the number of correctly classified items to the total number of correctly and incorrectly classified items.
+Which metric meets these requirements?
+A. Accuracy
+B. Precision
+C. F1 score
+D. Recall
+Answer: A
+Note: Accuracy is correct predictions divided by all predictions.
+Note-TH: Accuracy คือจำนวนที่ทำนายถูกต้องหารด้วยจำนวนการทำนายทั้งหมด
+Keywords: ratio of the number of correctly classified items
+
+Question 124
+Which feature of Amazon OpenSearch Service gives companies the ability to build vector database applications?
+A. Integration with Amazon S3 for object storage
+B. Support for geospatial indexing and queries
+C. Scalable index management and nearest neighbor search capability
+D. Ability to perform real-time analysis on streaming data
+Answer: C
+Note: OpenSearch Service supports k-NN (nearest neighbor) vector search with scalable index management.
+Note-TH: OpenSearch Service รองรับ vector search แบบ k-NN (nearest neighbor) พร้อมการจัดการ index ที่ scale ได้
+Keywords: build vector database applications
+
+Question 125
+An ecommerce company receives multiple gigabytes of customer data daily. The company uses the data to train an ML model to forecast future product demand. The company needs a solution to perform inferences once each day.
+Which inference type meets these requirements?
+A. Batch inference
+B. Asynchronous inference
+C. Real-time inference
+D. Serverless inference
+Answer: A
+Note: Batch inference processes the day's data in one scheduled job, with no endpoint running all day.
+Note-TH: Batch inference ประมวลผลข้อมูลของวันในงานที่ตั้งเวลาไว้ครั้งเดียว โดยไม่ต้องรัน endpoint ทั้งวัน
+Keywords: once each day
+
+Question 126
+A company has developed a generative AI model for customer segmentation. The model has been deployed in the company's production environment for a long time. The company recently noticed some inconsistency in the model's responses. The company wants to evaluate model bias and drift.
+Which AWS service or feature meets these requirements?
+A. Amazon SageMaker Model Monitor
+B. Amazon SageMaker Clarify
+C. Amazon SageMaker Model Cards
+D. Amazon SageMaker Feature Store
+Answer: A
+Note: Review: Model Monitor watches a deployed model for data, quality and bias drift (bias drift uses Clarify). Some sources pick Clarify.
+Note-TH: Review: Model Monitor เฝ้าดู model ที่ deploy แล้วเรื่อง data, quality และ bias drift (bias drift ใช้ Clarify) บางแหล่งเลือก Clarify
+Keywords: evaluate model bias and drift
+
+Question 127
+A company has signed up for Amazon Bedrock access to build applications. The company wants to restrict employee access to specific models available on Amazon Bedrock.
+Which solution meets these requirements?
+A. Use AWS Identity and Access Management (IAM) policies to restrict model access.
+B. Use AWS Security Token Service (AWS STS) to generate temporary credentials for model use.
+C. Use AWS Identity and Access Management (IAM) service roles to restrict model subscription.
+D. Use Amazon Inspector to monitor model access.
+Answer: A
+Note: IAM policies can allow or deny access to specific Bedrock model IDs.
+Note-TH: IAM policy อนุญาตหรือปฏิเสธการเข้าถึง Bedrock model ID ที่ระบุได้
+Keywords: restrict employee access
+
+Question 128
+Which ML technique uses training data that is labeled with the correct output values?
+A. Supervised learning
+B. Unsupervised learning
+C. Reinforcement learning
+D. Transfer learning
+Answer: A
+Note: Supervised learning trains on data labeled with the correct outputs.
+Note-TH: Supervised learning ฝึกด้วยข้อมูลที่มี label เป็นผลลัพธ์ที่ถูกต้อง
+Keywords: labeled with the correct output values
+
+Question 129
+Which large language model (LLM) parameter controls the number of possible next words or tokens considered at each step of the text generation process?
+A. Maximum tokens
+B. Top K
+C. Temperature
+D. Batch size
+Answer: B
+Note: Top K limits the choice to the K most likely next tokens at each step.
+Note-TH: Top K จำกัดการเลือกไว้ที่ K token ถัดไปที่มีโอกาสสูงสุดในแต่ละขั้น
+Keywords: number of possible next words or tokens
+
+Question 130
+A company is making a chatbot. The chatbot uses Amazon Lex and Amazon OpenSearch Service. The chatbot uses the company's private data to answer questions. The company needs to convert the data into a vector representation before storing the data in a database.
+Which type of foundation model (FM) meets these requirements?
+A. Text completion model
+B. Instruction following model
+C. Text embeddings model
+D. Image generation model
+Answer: C
+Note: A text embeddings model converts text into vectors to store in OpenSearch for retrieval.
+Note-TH: Text embeddings model แปลงข้อความเป็น vector เพื่อเก็บใน OpenSearch สำหรับการดึงข้อมูล
+Keywords: vector representation
+
+Question 131
+A company wants to use a large language model (LLM) to generate product descriptions. The company wants to give the model example descriptions that follow a format.
+Which prompt engineering technique will generate descriptions that match the format?
+A. Zero-shot prompting
+B. Chain-of-thought prompting
+C. One-shot prompting
+D. Few-shot prompting
+Answer: D
+Note: Few-shot prompting includes several examples in the format the output should follow.
+Note-TH: Few-shot prompting ใส่ตัวอย่างหลายรายการในรูปแบบที่ต้องการให้ output ทำตาม
+Keywords: example descriptions that follow a format
+
+Question 132
+A bank is fine-tuning a large language model (LLM) on Amazon Bedrock to assist customers with questions about their loans. The bank wants to ensure that the model does not reveal any private customer data.
+Which solution meets these requirements?
+A. Use Amazon Bedrock Guardrails.
+B. Remove personally identifiable information (PII) from the customer data before fine-tuning the LLM.
+C. Increase the Top-K parameter of the LLM.
+D. Store customer data in Amazon S3. Encrypt the data before fine-tuning the LLM.
+Answer: B
+Note: Removing PII before fine-tuning means the model cannot learn or reveal it. Guardrails only filter at inference time.
+Note-TH: การลบ PII ก่อน fine-tuning ทำให้โมเดลไม่สามารถเรียนรู้หรือเปิดเผยข้อมูลนั้นได้ ส่วน Guardrails กรองเฉพาะตอน inference
+Keywords: does not reveal any private customer data
+
+Question 133
+A grocery store wants to create a chatbot to help customers find products in the store. The chatbot must check the inventory in real time and provide the product location in the store.
+Which prompt engineering technique should the store use to build the chatbot?
+A. Zero-shot prompting
+B. Few-shot prompting
+C. Least-to-most prompting
+D. Reasoning and acting (ReAct) prompting
+Answer: D
+Note: ReAct combines reasoning with actions such as calling an inventory API, which real-time lookups need.
+Note-TH: ReAct รวมการให้เหตุผลกับการกระทำ เช่น เรียก inventory API ซึ่งจำเป็นสำหรับการค้นหาแบบ real time
+Keywords: check the inventory in real time
+
+Question 134
+A company uses a third-party model on Amazon Bedrock to analyze confidential documents. The company is concerned about data privacy.
+Which statement describes how Amazon Bedrock protects data privacy?
+A. User inputs and model outputs are anonymized and shared with third-party model providers.
+B. User inputs and model outputs are not shared with any third-party model providers.
+C. User inputs are kept confidential, but model outputs are shared with third-party model providers.
+D. User inputs and model outputs are redacted before the inputs and outputs are shared with third-party model providers.
+Answer: B
+Note: Bedrock does not share prompts or outputs with model providers and does not use them to train base models.
+Note-TH: Bedrock ไม่แชร์ prompt หรือ output กับผู้ให้บริการโมเดล และไม่นำไปฝึก base model
+Keywords: protects data privacy
+
+Question 135
+Which option is a use case for generative AI models?
+A. Improving network security by using intrusion detection systems
+B. Creating photorealistic images from text descriptions for digital marketing
+C. Enhancing database performance by using optimized indexing
+D. Analyzing financial data to forecast stock market trends
+Answer: B
+Note: Creating images from text is a generative AI use case. The other options are security, database tuning and forecasting.
+Note-TH: การสร้างภาพจากข้อความเป็น use case ของ generative AI ตัวเลือกอื่นเป็นงานด้าน security, การปรับแต่งฐานข้อมูล และการพยากรณ์
+Keywords: use case for generative AI
+
+Question 136
+An animation company wants to provide subtitles for its content.
+Which AWS service meets this requirement?
+A. Amazon Comprehend
+B. Amazon Polly
+C. Amazon Transcribe
+D. Amazon Translate
+Answer: C
+Note: Amazon Transcribe converts the audio to text and can output subtitle files (SRT, WebVTT).
+Note-TH: Amazon Transcribe แปลงเสียงเป็นข้อความ และสร้างไฟล์ subtitle (SRT, WebVTT) ได้
+Keywords: provide subtitles
+
+Question 137
+An ecommerce company wants to group customers based on their purchase history and preferences to personalize the user experience of the company's application.
+Which ML technique should the company use?
+A. Classification
+B. Clustering
+C. Regression
+D. Content generation
+Answer: B
+Note: Grouping customers by similarity without labels is clustering.
+Note-TH: การจัดกลุ่มลูกค้าตามความคล้ายโดยไม่ใช้ label คือ clustering
+Keywords: group customers
+
+Question 138
+A company wants to control employee access to publicly available foundation models (FMs).
+Which solution meets these requirements?
+A. Analyze cost and usage reports in AWS Cost Explorer.
+B. Download AWS security and compliance documents from AWS Artifact.
+C. Configure Amazon SageMaker JumpStart to restrict discoverable FMs.
+D. Build a hybrid search solution by using Amazon OpenSearch Service.
+Answer: C
+Note: SageMaker JumpStart lets admins restrict which models users can discover and use (private hub).
+Note-TH: SageMaker JumpStart ให้ผู้ดูแลจำกัดได้ว่าผู้ใช้จะค้นหาและใช้โมเดลใดได้ (private hub)
+Keywords: control employee access; publicly available foundation models
+
+Question 139
+A company has set up a translation tool to help its customer service team handle issues from customers around the world. The company wants to evaluate the performance of the translation tool. The company sets up a parallel data process that compares the responses from the tool to responses from actual humans. Both sets of responses are generated on the same set of documents.
+Which strategy should the company use to evaluate the translation tool?
+A. Use the Bilingual Evaluation Understudy (BLEU) score to estimate the absolute translation quality of the two methods.
+B. Use the Bilingual Evaluation Understudy (BLEU) score to estimate the relative translation quality of the two methods.
+C. Use the BERTScore to estimate the absolute translation quality of the two methods.
+D. Use the BERTScore to estimate the relative translation quality of the two methods.
+Answer: B
+Note: Review: BLEU compares translations with human references and is meant for comparing systems (relative quality), not as an absolute score.
+Note-TH: Review: BLEU เปรียบเทียบคำแปลกับคำแปลอ้างอิงของมนุษย์ และมีไว้เปรียบเทียบระบบ (คุณภาพเชิงเปรียบเทียบ) ไม่ใช่คะแนนสัมบูรณ์
+Keywords: parallel data process; compares the responses
+
+Question 140
+An AI practitioner wants to generate more diverse and more creative outputs from a large language model (LLM).
+How should the AI practitioner adjust the inference parameter?
+A. Increase the temperature value.
+B. Decrease the Top K value.
+C. Increase the response length.
+D. Decrease the prompt length.
+Answer: A
+Note: A higher temperature spreads probability across more tokens, which gives more diverse, creative output.
+Note-TH: Temperature ที่สูงขึ้นกระจายความน่าจะเป็นไปยัง token มากขึ้น ทำให้ผลลัพธ์หลากหลายและสร้างสรรค์ขึ้น
+Keywords: more diverse and more creative outputs
+
+Question 141
+A company has developed custom computer vision models. The company needs a user-friendly interface for data labeling to minimize model mistakes on new real-world data.
+Which AWS service, feature, or tool meets these requirements?
+A. Amazon SageMaker Ground Truth
+B. Amazon SageMaker Canvas
+C. Amazon Bedrock playground
+D. Amazon Bedrock Agents
+Answer: A
+Note: SageMaker Ground Truth provides labeling interfaces and workforces to label data.
+Note-TH: SageMaker Ground Truth มี interface และ workforce สำหรับ label ข้อมูล
+Keywords: user-friendly interface for data labeling
+
+Question 142
+A company is integrating AI into its employee recruitment and hiring solution. The company wants to mitigate bias risks and ensure responsible AI practices while prioritizing equitable hiring decisions.
+Which core dimensions of responsible AI should the company consider? (Choose two.)
+A. Fairness
+B. Tolerance
+C. Flexibility
+D. Open source
+E. Transparency
+Answer: A, E
+Note: Fairness prevents discrimination against candidates, and transparency explains how hiring decisions are made.
+Note-TH: Fairness ป้องกันการเลือกปฏิบัติต่อผู้สมัคร และ transparency อธิบายว่าตัดสินใจจ้างงานอย่างไร
+Keywords: mitigate bias risks; Choose two
+
+Question 143
+A financial company has deployed an ML model to predict customer churn. The model has been running in production for 1 week. The company wants to evaluate how accurately the model predicts churn compared to actual customer behavior.
+Which metric meets these requirements?
+A. Root mean squared error (RMSE)
+B. Return on investment (ROI)
+C. F1 score
+D. Bilingual Evaluation Understudy (BLEU) score
+Answer: C
+Note: F1 compares predicted churn with real churn and balances precision and recall. RMSE is for regression and BLEU for translation.
+Note-TH: F1 เปรียบเทียบการทำนาย churn กับ churn จริง และสร้างสมดุลระหว่าง precision กับ recall ส่วน RMSE ใช้กับ regression และ BLEU ใช้กับการแปล
+Keywords: compared to actual customer behavior
+
+Question 144
+A company has a generative AI application that uses a pre-trained foundation model (FM) on Amazon Bedrock. The company wants the FM to include more context by using company information.
+Which solution meets these requirements MOST cost-effectively?
+A. Use Amazon Bedrock Knowledge Bases.
+B. Choose a different FM on Amazon Bedrock.
+C. Use Amazon Bedrock Agents.
+D. Deploy a custom model on Amazon Bedrock.
+Answer: A
+Note: Knowledge Bases add company information to prompts through RAG without training a model.
+Note-TH: Knowledge Bases เพิ่มข้อมูลบริษัทเข้าไปใน prompt ผ่าน RAG โดยไม่ต้องฝึกโมเดล
+Keywords: include more context; MOST cost-effectively
+
+Question 146
+A company wants to build a generative AI application by using Amazon Bedrock and needs to choose a foundation model (FM). The company wants to know how much information can fit into one prompt.
+Which consideration will inform the company's decision?
+A. Temperature
+B. Context window
+C. Batch size
+D. Model size
+Answer: B
+Note: The context window is the maximum number of tokens a model accepts in one prompt.
+Note-TH: Context window คือจำนวน token สูงสุดที่โมเดลรับได้ใน prompt เดียว
+Keywords: how much information can fit into one prompt
+
+Question 147
+A food service company wants to collect a dataset to predict customer food preferences. The company wants to ensure that the food preferences of all demographics are included in the data.
+Which dataset characteristic does this scenario present?
+A. Accuracy
+B. Diversity
+C. Recency bias
+D. Reliability
+Answer: B
+Note: Including all demographics in the data is diversity.
+Note-TH: การรวมทุกกลุ่มประชากรไว้ในข้อมูลคือ diversity
+Keywords: food preferences of all demographics
+
+Question 148
+A company wants to create a chatbot that answers questions about human resources policies. The company is using a large language model (LLM) and has a large digital documentation base.
+Which technique should the company use to optimize the generated responses?
+A. Use Retrieval Augmented Generation (RAG).
+B. Use few-shot prompting.
+C. Set the temperature to 1.
+D. Decrease the token size.
+Answer: A
+Note: RAG retrieves the relevant HR documents and grounds the answer in them.
+Note-TH: RAG ดึงเอกสาร HR ที่เกี่ยวข้องมา และทำให้คำตอบอิงจากเอกสารเหล่านั้น
+Keywords: large digital documentation base
+
+Question 149
+An education company is building a chatbot whose target audience is teenagers. The company is training a custom large language model (LLM). The company wants the chatbot to speak in the target audience's language style by using creative spelling and shortened words.
+Which metric will assess the LLM's performance?
+A. F1 score
+B. BERTScore
+C. Recall-Oriented Understudy for Gisting Evaluation (ROUGE)
+D. Bilingual Evaluation Understudy (BLEU) score
+Answer: B
+Note: Review: BERTScore compares meaning with embeddings, so it tolerates creative spelling better than exact word-overlap metrics such as ROUGE or BLEU.
+Note-TH: Review: BERTScore เปรียบเทียบความหมายด้วย embeddings จึงรองรับการสะกดแบบสร้างสรรค์ได้ดีกว่าเมตริกที่นับคำตรงกันอย่าง ROUGE หรือ BLEU
+Keywords: creative spelling and shortened words
+
+Question 150
+A customer service team is developing an application to analyze customer feedback and automatically classify the feedback into different categories. The categories include product quality, customer service, and delivery experience.
+Which AI concept does this scenario present?
+A. Computer vision
+B. Natural language processing (NLP)
+C. Recommendation systems
+D. Fraud detection
+Answer: B
+Note: Classifying text feedback into categories is natural language processing.
+Note-TH: การจัดข้อความ feedback เข้าหมวดหมู่คือ natural language processing
+Keywords: automatically classify the feedback
+
+Question 151
+A financial services company must ensure that its generative AI-powered chatbot provides factual responses for regulatory compliance.
+Which solution prevents the underlying foundation model (FM) from hallucinating?
+A. Use AWS Config to query compliance metadata by using natural language.
+B. Configure Amazon Bedrock Guardrails to evaluate user inputs and model responses.
+C. Use Amazon Fraud Detector to detect potentially fraudulent online activities.
+D. Use AWS Audit Manager to prepare IT audit and compliance reports.
+Answer: B
+Note: Review: Guardrails contextual grounding checks block responses that the source data does not support. No option fully prevents hallucination.
+Note-TH: Review: contextual grounding check ของ Guardrails บล็อกคำตอบที่ข้อมูลต้นทางไม่รองรับ ไม่มีตัวเลือกใดป้องกัน hallucination ได้สมบูรณ์
+Keywords: provides factual responses; prevents the underlying foundation model (FM) from hallucinating
+
+Question 153
+A company has created multiple ML models. The company needs a solution for storing, managing, and versioning the models.
+Which AWS service or feature meets these requirements?
+A. AWS Audit Manager
+B. Amazon SageMaker Model Monitor
+C. Amazon SageMaker Model Registry
+D. Amazon SageMaker Canvas
+Answer: C
+Note: SageMaker Model Registry catalogs, versions and approves models.
+Note-TH: SageMaker Model Registry จัดทำแคตตาล็อก จัดการเวอร์ชัน และอนุมัติโมเดล
+Keywords: storing, managing, and versioning
+
+Question 154
+An AI practitioner is building an ML model. The AI practitioner wants to provide model transparency and explainability to stakeholders.
+Which solution will meet these requirements?
+A. Present the model Shapley values.
+B. Provide the model accuracy measure.
+C. Provide the model confusion matrix.
+D. Provide a secure model inference endpoint.
+Answer: A
+Note: Shapley values show how much each feature contributed to a prediction, which explains the model.
+Note-TH: Shapley values แสดงว่าแต่ละ feature มีส่วนต่อการทำนายเท่าใด ซึ่งอธิบายการทำงานของโมเดลได้
+Keywords: transparency and explainability
+
+Question 155
+A company is developing an ML application. The application must automatically group similar customers and products based on their characteristics. Which ML strategy should the company use to meet these requirements?
+A. Unsupervised learning
+B. Supervised learning
+C. Reinforcement learning
+D. Semi-supervised learning
+Answer: A
+Note: Grouping similar items without labels is unsupervised learning.
+Note-TH: การจัดกลุ่มสิ่งที่คล้ายกันโดยไม่มี label คือ unsupervised learning
+Keywords: automatically group similar customers
+
+Question 156
+A news agency publishes articles in English. The agency wants to make articles available in other languages.
+Which solution meets these requirements?
+A. Add Amazon Transcribe to the company’s website.
+B. Use the Amazon Translate real-time translation feature.
+C. Add Amazon Personalize to the company’s website.
+D. Use the Amazon Textract real-time document processing feature.
+Answer: B
+Note: Amazon Translate translates text between languages, including in real time.
+Note-TH: Amazon Translate แปลข้อความระหว่างภาษา รวมถึงแบบ real time
+Keywords: make articles available in other languages
+
+Question 157
+A company wants to make a chatbot to help customers. The chatbot will help solve technical problems without human intervention.
+The company chose a foundation model (FM) for the chatbot. The chatbot needs to produce responses that adhere to company tone.
+Which solution meets these requirements?
+A. Set a low limit on the number of tokens the FM can produce.
+B. Use batch inferencing to process detailed responses.
+C. Experiment and refine the prompt until the FM produces the desired responses.
+D. Define a higher number for the temperature parameter.
+Answer: C
+Note: Refining the prompt (instructions, examples, tone) is the simplest way to make responses follow the company tone.
+Note-TH: การปรับ prompt (คำสั่ง ตัวอย่าง น้ำเสียง) เป็นวิธีที่ง่ายที่สุดที่ทำให้คำตอบเป็นไปตามน้ำเสียงของบริษัท
+Keywords: adhere to company tone
+
+Question 158
+A bank is building a chatbot to answer customer questions about opening a bank account. The chatbot will use public bank documents to generate responses. The company will use Amazon Bedrock and prompt engineering to improve the chatbot’s responses.
+Which prompt engineering technique meets these requirements?
+A. Complexity-based prompting
+B. Zero-shot prompting
+C. Few-shot prompting
+D. Directional stimulus prompting
+Answer: B
+Note: Review: the bank documents supply the context, so plain zero-shot prompts work. Some sources pick few-shot (C).
+Note-TH: Review: เอกสารของธนาคารให้บริบทอยู่แล้ว จึงใช้ zero-shot prompt ธรรมดาได้ บางแหล่งเลือก few-shot (C)
+Keywords: public bank documents
+
+Question 159
+A company wants to fine-tune an ML model that is hosted on Amazon Bedrock. The company wants to use its own sensitive data that is stored in private databases in a VPC. The data needs to stay within the company’s private network.
+Which solution will meet these requirements?
+A. Restrict access to Amazon Bedrock by using an AWS Identity and Access Management (IAM) service role.
+B. Restrict access to Amazon Bedrock by using an AWS Identity and Access Management (IAM) resource policy.
+C. Use AWS PrivateLink to connect the VPC and Amazon Bedrock.
+D. Use AWS Key Management Service (AWS KMS) keys to encrypt the data.
+Answer: C
+Note: PrivateLink connects the VPC to Bedrock privately, so the data never crosses the internet.
+Note-TH: PrivateLink เชื่อม VPC กับ Bedrock แบบส่วนตัว ข้อมูลจึงไม่ผ่านอินเทอร์เน็ต
+Keywords: stay within the company’s private network
+
+Question 160
+A documentary filmmaker wants to reach more viewers. The filmmaker wants to automatically add subtitles and voice-overs in multiple languages to their films.
+Which combination of steps will meet these requirements? (Choose two.)
+A. Use Amazon Transcribe and Amazon Translate to generate subtitles in other languages.
+B. Use Amazon Textract and Amazon Translate to generate subtitles in other languages.
+C. Use Amazon Polly to generate voice-overs in other languages.
+D. Use Amazon Translate to generate voice-overs in other languages.
+E. Use Amazon Textract to generate voice-overs in other languages.
+Answer: A, C
+Note: Transcribe turns speech into text and Translate converts it into subtitles in other languages. Polly creates voice-overs from the translated text.
+Note-TH: Transcribe แปลงเสียงเป็นข้อความ และ Translate แปลเป็น subtitle ภาษาอื่น ส่วน Polly สร้างเสียงพากย์จากข้อความที่แปลแล้ว
+Keywords: subtitles and voice-overs in multiple languages; Choose two
+
+Question 161
+A company wants to create a chatbot to answer employee questions about company policies. Company policies are updated frequently. The chatbot must reflect the changes in near real time. The company wants to choose a large language model (LLM).
+Which solution meets these requirements?
+A. Fine-tune an LLM on the company policy text by using Amazon SageMaker.
+B. Select a foundation model (FM) from Amazon Bedrock to build an application.
+C. Create a Retrieval Augmented Generation (RAG) workflow by using Amazon Bedrock Knowledge Bases.
+D. Use Amazon Q Business to build a custom Q App.
+Answer: C
+Note: A RAG workflow with Knowledge Bases reads the latest policy documents on each query, so updates show up without retraining.
+Note-TH: RAG workflow ด้วย Knowledge Bases อ่านเอกสารนโยบายล่าสุดทุกครั้งที่ถาม การอัปเดตจึงมีผลโดยไม่ต้องฝึกใหม่
+Keywords: updated frequently; near real time
+
+Question 162
+A company is using supervised learning to train an AI model on a small labeled dataset that is specific to a target task.
+Which step of the foundation model (FM) lifecycle does this describe?
+A. Fine-tuning
+B. Data selection
+C. Pre-training
+D. Evaluation
+Answer: A
+Note: Training a pre-trained model on a small labeled task-specific dataset is fine-tuning.
+Note-TH: การฝึกโมเดล pre-trained ด้วยชุดข้อมูลที่มี label ขนาดเล็กเฉพาะงานคือ fine-tuning
+Keywords: small labeled dataset
+
+Question 164
+A company is introducing a new feature for its application. The feature will refine the style of output messages. The company will fine-tune a large language model (LLM) on Amazon Bedrock to implement the feature.
+Which type of data does the company need to meet these requirements?
+A. Samples of only input messages
+B. Samples of only output messages
+C. Samples of pairs of input and output messages
+D. Separate samples of input and output messages
+Answer: C
+Note: Fine-tuning needs paired examples: an input message and the desired styled output.
+Note-TH: Fine-tuning ต้องใช้ตัวอย่างเป็นคู่ คือข้อความ input และ output ที่มีสไตล์ตามต้องการ
+Keywords: refine the style of output messages
+
+Question 165
+A healthcare company is building an AI solution to predict patient readmission within 30 days of patient discharge. The company has trained a model on historical patient data including medical history, demographics, and treatment specifications, to provide readmission predictions in real time.
+Which task describes AI model inference in this scenario?
+A. Gather historical patient readmission data.
+B. Use appropriate metrics and assess model performance.
+C. Use data to identify patient patterns and correlations.
+D. Use a trained model to predict patient readmission.
+Answer: D
+Note: Inference is using the trained model to make new predictions.
+Note-TH: Inference คือการใช้โมเดลที่ฝึกแล้วเพื่อทำนายผลใหม่
+Keywords: AI model inference
+
+Question 166
+A financial company wants to build workflows for human review of ML predictions. The company wants to define confidence thresholds for its use case and adjust the thresholds over time.
+Which AWS service meets these requirements?
+A. Amazon Personalize
+B. Amazon Augmented AI (Amazon A2I)
+C. Amazon Inspector
+D. AWS Audit Manager
+Answer: B
+Note: Amazon A2I builds human review workflows and sends predictions to reviewers based on confidence thresholds you set.
+Note-TH: Amazon A2I สร้าง workflow ให้มนุษย์ตรวจสอบ และส่งการทำนายไปให้ผู้ตรวจตาม confidence threshold ที่กำหนด
+Keywords: human review of ML predictions; confidence thresholds
+
+Question 167
+A company wants to develop an AI assistant for employees to query internal data.
+Which AWS service will meet this requirement?
+A. Amazon Rekognition
+B. Amazon Textract
+C. Amazon Lex
+D. Amazon Q Business
+Answer: D
+Note: Amazon Q Business is a generative AI assistant that answers questions from internal company data.
+Note-TH: Amazon Q Business เป็น generative AI assistant ที่ตอบคำถามจากข้อมูลภายในบริษัท
+Keywords: query internal data
+
+Question 168
+A company wants to use a large language model (LLM) on Amazon Bedrock for sentiment analysis. The company wants to classify the sentiment of text passages as positive or negative.
+Which prompt engineering strategy meets these requirements?
+A. Provide examples of text passages with corresponding positive or negative labels in the prompt followed by the new text passage to be classified.
+B. Provide a detailed explanation of sentiment analysis and how LLMs work in the prompt.
+C. Provide the new text passage to be classified without any additional context or examples.
+D. Provide the new text passage with a few examples of unrelated tasks, such as text summarization or question answering.
+Answer: A
+Note: Giving labeled examples before the new passage (few-shot prompting) improves classification.
+Note-TH: การให้ตัวอย่างที่มี label ก่อนข้อความใหม่ (few-shot prompting) ช่วยให้การจัดประเภทดีขึ้น
+Keywords: classify the sentiment of text passages
+
+Question 169
+A company wants to build and deploy ML models on AWS without writing any code.
+Which AWS service or feature meets these requirements?
+A. Amazon SageMaker Canvas
+B. Amazon Rekognition
+C. AWS DeepRacer
+D. Amazon Comprehend
+Answer: A
+Note: SageMaker Canvas builds and deploys ML models through a no-code visual interface.
+Note-TH: SageMaker Canvas สร้างและ deploy โมเดล ML ผ่าน interface แบบ visual ที่ไม่ต้องเขียนโค้ด
+Keywords: without writing any code
+
+Question 170
+A design company is using a foundation model (FM) on Amazon Bedrock to generate images for various projects. The company wants to have control over how detailed or abstract each generated image appears
+Which model parameter should the company modify?
+A. Model checkpoint
+B. Batch size
+C. Generation step
+D. Token length
+Answer: C
+Note: More generation (diffusion) steps add detail; fewer steps give rougher, more abstract images.
+Note-TH: จำนวน generation (diffusion) step ที่มากขึ้นเพิ่มรายละเอียด ส่วน step น้อยให้ภาพหยาบและนามธรรมกว่า
+Keywords: detailed or abstract
+
+Question 171
+A financial company has offices in different countries worldwide. The company requires that all API calls between generative AI applications and foundation models (FM) must not travel across the public internet.
+Which AWS service should the company use?
+A. AWS PrivateLink
+B. Amazon Q
+C. Amazon CloudFront
+D. AWS CloudTrail
+Answer: A
+Note: PrivateLink keeps API calls between applications and FMs on the AWS network.
+Note-TH: PrivateLink ทำให้ API call ระหว่างแอปกับ FM อยู่บนเครือข่ายของ AWS
+Keywords: must not travel across the public internet
+
+Question 172
+An ecommerce company is deploying a chatbot. The chatbot will give users the ability to ask questions about the company’s products and receive details on users’ orders. The company must implement safeguards for the chatbot to filter harmful content from the input prompts and chatbot responses.
+Which AWS feature or resource meets these requirements?
+A. Amazon Bedrock Guardrails
+B. Amazon Bedrock Agents
+C. Amazon Bedrock inference APIs
+D. Amazon Bedrock custom models
+Answer: A
+Note: Bedrock Guardrails filter harmful content in both prompts and responses.
+Note-TH: Bedrock Guardrails กรองเนื้อหาที่เป็นอันตรายทั้งใน prompt และคำตอบ
+Keywords: filter harmful content
+
+Question 173
+A company wants to learn about generative AI applications in an experimental environment.
+Which solution will meet this requirement MOST cost-effectively?
+A. Amazon Q Developer
+B. Amazon SageMaker JumpStart
+C. Amazon Bedrock PartyRock
+D. Amazon Q Business
+Answer: C
+Note: PartyRock is a free, no-code playground to experiment with generative AI apps.
+Note-TH: PartyRock เป็น playground แบบไม่ต้องเขียนโค้ดและฟรี สำหรับทดลองสร้างแอป generative AI
+Keywords: experimental environment; MOST cost-effectively
+
+Question 174
+A company needs to collect a large dataset to train an AI assistant in a specific content area.
+Which dataset will meet this requirement?
+A. Diverse conversations that use relevant terminology
+B. Time series data of general purpose historical sales
+C. Sentiment analysis of news articles
+D. Unique product IDs and corresponding user IDs
+Answer: A
+Note: An assistant for a content area learns from diverse conversations that use that area's terminology.
+Note-TH: ผู้ช่วยสำหรับสาขาเนื้อหาหนึ่งเรียนรู้ได้จากบทสนทนาที่หลากหลายซึ่งใช้ศัพท์ของสาขานั้น
+Keywords: specific content area
+
+Question 175
+A financial company is developing a generative AI application for loan approval decisions. The company needs the application output to be responsible and fair.
+Which solution meets these requirements?
+A. Review the training data to check for biases. Include data from all demographics in the training data.
+B. Use a deep learning model with many hidden layers.
+C. Keep the model’s decision-making process a secret to protect proprietary algorithms.
+D. Continuously monitor the model’s performance on a static test dataset
+Answer: A
+Note: Checking training data for bias and including all demographics makes loan decisions fairer.
+Note-TH: การตรวจสอบ bias ในข้อมูลฝึกและรวมข้อมูลจากทุกกลุ่มประชากรทำให้การตัดสินใจเรื่องสินเชื่อยุติธรรมขึ้น
+Keywords: responsible and fair
+
+Question 177
+An AI practitioner who has minimal ML knowledge wants to predict employee attrition without writing code.
+Which Amazon SageMaker feature meets this requirement?
+A. SageMaker Canvas
+B. SageMaker Clarify
+C. SageMaker Model Monitor
+D. SageMaker Data Wrangler
+Answer: A
+Note: SageMaker Canvas lets users without ML skills build predictions with no code.
+Note-TH: SageMaker Canvas ให้ผู้ที่ไม่มีทักษะ ML สร้างการทำนายได้โดยไม่ต้องเขียนโค้ด
+Keywords: minimal ML knowledge; without writing code
+
+Question 178
+A company is using AI to improve its services. The company needs to ensure that the AI system is fair and explainable. The company wants to require training for members of the AI system development team.
+Which training will meet these requirements?
+A. Training on advanced coding skills
+B. Training on data privacy and encryption protocols
+C. Training on bias awareness and responsible AI
+D. Training on advanced ML algorithms
+Answer: C
+Note: Training on bias awareness and responsible AI addresses fairness and explainability directly.
+Note-TH: การอบรมเรื่อง bias awareness และ responsible AI ตอบโจทย์ความยุติธรรมและความสามารถในการอธิบายโดยตรง
+Keywords: fair and explainable
+
+Question 179
+A security company is using Amazon Bedrock to run foundation models (FMs). The company wants to ensure that only authorized users invoke the models. The company needs to identify any unauthorized access attempts to set appropriate AWS Identity and Access Management (IAM) policies and roles for future iterations of the FMs.
+Which AWS service should the company use to identify unauthorized users that are trying to access Amazon Bedrock?
+A. AWS Audit Manager
+B. AWS CloudTrail
+C. Amazon Fraud Detector
+D. AWS Trusted Advisor
+Answer: B
+Note: CloudTrail logs every API call, including denied attempts to invoke Bedrock models.
+Note-TH: CloudTrail บันทึกทุก API call รวมถึงความพยายามเรียกใช้ Bedrock model ที่ถูกปฏิเสธ
+Keywords: identify unauthorized users
+
+Question 180
+A company has an ML model. The company wants to know how the model makes predictions.
+Which term refers to understanding model predictions?
+A. Model interpretability
+B. Model training
+C. Model interoperability
+D. Model performance
+Answer: A
+Note: Interpretability is the ability to understand how a model makes its predictions.
+Note-TH: Interpretability คือความสามารถในการเข้าใจว่าโมเดลทำนายอย่างไร
+Keywords: understanding model predictions

@@ -9,6 +9,8 @@ import type { ExamQuestion } from './types'
  *   B. Second option
  *   Answer: B                      (several letters for multiple response: "B, D" or "BD")
  *   Note: optional explanation     (shown as the discussion)
+ *   Note-TH: optional Thai explanation (shown instead when the site is in Thai)
+ *   Keywords: phrase one; phrase two  (optional, copied from the question text, highlighted in study mode)
  *   Date: 2026-11-23               (optional, YYYY-MM-DD)
  *
  * Questions are separated by one or more blank lines.
@@ -24,6 +26,8 @@ const HEADER = /^Question\s+(\d+)\s*$/i
 const OPTION = /^([A-H])[.)]\s+(.+)$/
 const ANSWER = /^Answer:\s*(.+)$/i
 const NOTE = /^(?:Note|Explanation):\s*(.+)$/i
+const NOTE_TH = /^Note-TH:\s*(.+)$/i
+const KEYWORDS = /^Keywords:\s*(.+)$/i
 const DATE = /^Date:\s*(\d{4}-\d{2}-\d{2})\s*$/i
 
 export function parseExamText(text: string, idPrefix: string): ParseResult {
@@ -45,15 +49,25 @@ export function parseExamText(text: string, idPrefix: string): ParseResult {
     const choices: string[] = []
     let answer: string | null = null
     let note: string | undefined
+    let noteTh: string | undefined
+    let keywords: string[] | undefined
     let date: string | undefined
 
     for (const line of lines.slice(1)) {
       const option = OPTION.exec(line)
       const answerMatch = ANSWER.exec(line)
       const noteMatch = NOTE.exec(line)
+      const noteThMatch = NOTE_TH.exec(line)
+      const keywordsMatch = KEYWORDS.exec(line)
       const dateMatch = DATE.exec(line)
       if (answerMatch !== null) answer = answerMatch[1]
       else if (noteMatch !== null) note = noteMatch[1]
+      else if (noteThMatch !== null) noteTh = noteThMatch[1]
+      else if (keywordsMatch !== null)
+        keywords = keywordsMatch[1]
+          .split(';')
+          .map((phrase) => phrase.trim())
+          .filter((phrase) => phrase !== '')
       else if (dateMatch !== null) date = dateMatch[1]
       else if (option !== null && option[1].charCodeAt(0) - 65 === choices.length) choices.push(option[2])
       else if (choices.length === 0) questionLines.push(line)
@@ -78,6 +92,8 @@ export function parseExamText(text: string, idPrefix: string): ParseResult {
       choices,
       correct,
       ...(note === undefined ? {} : { explanation: note }),
+      ...(noteTh === undefined ? {} : { explanationTh: noteTh }),
+      ...(keywords === undefined || keywords.length === 0 ? {} : { keywords }),
       ...(date === undefined ? {} : { addedAt: date }),
     })
   }

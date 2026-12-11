@@ -1,0 +1,464 @@
+Question 18
+A company wants to build an ML application.
+Which order of steps correctly develops a well-architected ML workload?
+1. Process data  2. Deploy the model  3. Identify the business goal  4. Develop (train and tune) the model  5. Frame the ML problem  6. Monitor the model
+A. 3, 5, 1, 4, 2, 6
+B. 5, 3, 1, 4, 6, 2
+C. 1, 3, 5, 4, 2, 6
+D. 3, 1, 5, 2, 4, 6
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Well-architected ML lifecycle: business goal, ML problem framing, data processing, model development, deployment, monitoring.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) วงจร ML ที่ well-architected คือ กำหนดเป้าหมายทางธุรกิจ, กำหนดโจทย์ ML, ประมวลผลข้อมูล, พัฒนาโมเดล, deploy และ monitor
+Keywords: well-architected ML workload; Identify the business goal; Frame the ML problem
+
+Question 30
+A company has developed a large language model (LLM) and wants to make the LLM available to multiple internal teams. The company needs to select the appropriate inference mode for each team.
+Use cases:
+1. A customer support chatbot that must answer each message immediately
+2. A nightly job that scores millions of stored records
+3. A team that sends large payloads that take several minutes to process and does not need an immediate response
+Which inference mode matches each use case?
+A. 1 = Batch; 2 = Real-time; 3 = Asynchronous
+B. 1 = Real-time; 2 = Asynchronous; 3 = Batch
+C. 1 = Real-time; 2 = Batch; 3 = Asynchronous
+D. 1 = Asynchronous; 2 = Batch; 3 = Real-time
+Answer: C
+Note: Self-written (the original HOTSPOT options are images). Real-time for instant answers, batch for large offline jobs, asynchronous for large payloads with long processing.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Real-time ใช้เมื่อต้องตอบทันที, batch ใช้กับงาน offline ขนาดใหญ่ และ asynchronous ใช้กับ payload ใหญ่ที่ใช้เวลาประมวลผลนาน
+Keywords: immediately; nightly job; does not need an immediate response
+
+Question 41
+A company wants to develop ML applications to improve business operations and efficiency.
+Use cases:
+1. Predict whether a customer will cancel a subscription (yes or no)
+2. Predict next month's sales revenue in dollars
+3. Group customers by purchase behavior without predefined labels
+Which ML paradigm matches each use case?
+A. 1 = Binary classification; 2 = Regression; 3 = Clustering
+B. 1 = Regression; 2 = Binary classification; 3 = Clustering
+C. 1 = Clustering; 2 = Regression; 3 = Binary classification
+D. 1 = Binary classification; 2 = Clustering; 3 = Regression
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). A yes/no outcome is binary classification, a dollar value is regression and grouping without labels is clustering.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ผลลัพธ์แบบใช่/ไม่ใช่คือ binary classification, ค่าเป็นจำนวนเงินคือ regression และการจัดกลุ่มโดยไม่มี label คือ clustering
+Keywords: yes or no; in dollars; without predefined labels
+
+Question 50
+A company is training its employees on how to structure prompts for foundation models.
+Prompt templates:
+1. "Classify the sentiment of this review as positive or negative: [review]"
+2. "Review: 'Great product' = positive. Review: 'Broke in a day' = negative. Review: [review] ="
+3. "Solve the problem. Explain your reasoning step by step before giving the final answer: [problem]"
+Which prompt engineering technique matches each template?
+A. 1 = Few-shot; 2 = Zero-shot; 3 = Chain-of-thought
+B. 1 = Zero-shot; 2 = Chain-of-thought; 3 = Few-shot
+C. 1 = Chain-of-thought; 2 = Few-shot; 3 = Zero-shot
+D. 1 = Zero-shot; 2 = Few-shot; 3 = Chain-of-thought
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). No examples is zero-shot, labeled examples is few-shot and step-by-step reasoning is chain-of-thought.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ไม่มีตัวอย่างคือ zero-shot, มีตัวอย่างพร้อม label คือ few-shot และให้คิดเป็นขั้นตอนคือ chain-of-thought
+Keywords: Classify the sentiment; Review: 'Great product' = positive; step by step
+
+Question 51
+A company is using a generative AI model to develop a digital assistant. The model's responses occasionally include undesirable and potentially harmful content.
+Mitigation actions:
+1. Block hateful, violent, and sexual content in prompts and responses
+2. Stop the assistant from giving investment advice
+3. Block a list of specific profane words and competitor names
+4. Mask email addresses and phone numbers in responses
+Which Amazon Bedrock Guardrails filter policy matches each action?
+A. 1 = Denied topics; 2 = Content filters; 3 = Word filters; 4 = Sensitive information filters
+B. 1 = Content filters; 2 = Denied topics; 3 = Word filters; 4 = Sensitive information filters
+C. 1 = Content filters; 2 = Word filters; 3 = Denied topics; 4 = Sensitive information filters
+D. 1 = Sensitive information filters; 2 = Denied topics; 3 = Word filters; 4 = Content filters
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Content filters cover harm categories, denied topics block subjects, word filters block exact words and sensitive information filters mask PII.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Content filters ครอบคลุมหมวดเนื้อหาที่เป็นอันตราย, Denied topics บล็อกหัวข้อที่กำหนด, Word filters บล็อกคำที่ระบุตรงตัว และ Sensitive information filters ปิดบังข้อมูล PII
+Keywords: hateful, violent, and sexual content; investment advice; specific profane words
+
+Question 63
+A company wants more customized responses to its generative AI models' prompts.
+Use cases:
+1. Answer questions from company documents that change every day
+2. Improve performance on a specific task by using labeled prompt and response examples
+3. Teach the model industry vocabulary from a large set of unlabeled domain documents
+Which customization methodology matches each use case?
+A. 1 = Retrieval Augmented Generation (RAG); 2 = Fine-tuning; 3 = Continued pre-training
+B. 1 = Fine-tuning; 2 = RAG; 3 = Continued pre-training
+C. 1 = RAG; 2 = Continued pre-training; 3 = Fine-tuning
+D. 1 = Continued pre-training; 2 = Fine-tuning; 3 = RAG
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). RAG for data that changes, fine-tuning for labeled examples and continued pre-training for unlabeled domain text.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ใช้ RAG กับข้อมูลที่เปลี่ยนแปลงบ่อย, fine-tuning กับตัวอย่างที่มี label และ continued pre-training กับข้อความโดเมนที่ไม่มี label
+Keywords: change every day; labeled prompt and response examples; large set of unlabeled domain documents
+
+Question 96
+A company needs to customize a base model that is hosted on Amazon Bedrock.
+Requirements:
+1. Use labeled prompt and completion pairs to make the model better at one task
+2. Use a large amount of unlabeled industry text to give the model domain knowledge
+3. Make the model answer in the company's format by using example question and answer pairs
+Which model customization method matches each requirement?
+A. 1 = Continued pre-training; 2 = Fine-tuning; 3 = Fine-tuning
+B. 1 = Fine-tuning; 2 = Fine-tuning; 3 = Continued pre-training
+C. 1 = Continued pre-training; 2 = Continued pre-training; 3 = Fine-tuning
+D. 1 = Fine-tuning; 2 = Continued pre-training; 3 = Fine-tuning
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). Labeled pairs mean fine-tuning; unlabeled text means continued pre-training.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) คู่ prompt และ completion ที่มี label คือ fine-tuning ส่วนข้อความที่ไม่มี label คือ continued pre-training
+Keywords: labeled prompt and completion pairs; large amount of unlabeled industry text; example question and answer pairs
+
+Question 99
+A company is designing a customer service chatbot by using a fine-tuned large language model (LLM). The company wants to ensure that the chatbot uses responsible AI characteristics.
+Design actions:
+1. Test that the chatbot gives equal quality answers to customers of all demographic groups
+2. Tell users that they are talking to an AI system
+3. Remove personal data from the fine-tuning dataset
+4. Block responses that could cause harm to users
+Which responsible AI characteristic matches each action?
+A. 1 = Transparency; 2 = Fairness; 3 = Privacy and security; 4 = Safety
+B. 1 = Fairness; 2 = Transparency; 3 = Safety; 4 = Privacy and security
+C. 1 = Fairness; 2 = Transparency; 3 = Privacy and security; 4 = Safety
+D. 1 = Safety; 2 = Transparency; 3 = Privacy and security; 4 = Fairness
+Answer: C
+Note: Self-written (the original HOTSPOT options are images). Equal quality across groups is fairness, telling users it is AI is transparency, removing personal data is privacy and security, and blocking harmful output is safety.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) คุณภาพคำตอบเท่าเทียมทุกกลุ่มคือ fairness, แจ้งผู้ใช้ว่าเป็น AI คือ transparency, ลบข้อมูลส่วนบุคคลคือ privacy and security และบล็อกผลลัพธ์ที่เป็นอันตรายคือ safety
+Keywords: equal quality answers; talking to an AI system; Remove personal data
+
+Question 103
+A company wants to use Amazon SageMaker features for various use cases.
+Use cases:
+1. Business analysts build ML models without writing code
+2. Start quickly with pre-trained foundation models and solution templates
+3. Store, version, and approve trained models
+4. Document a model's intended use, risks, and evaluation results
+Which SageMaker feature matches each use case?
+A. 1 = SageMaker Canvas; 2 = SageMaker JumpStart; 3 = SageMaker Model Registry; 4 = SageMaker Model Cards
+B. 1 = SageMaker JumpStart; 2 = SageMaker Canvas; 3 = SageMaker Model Registry; 4 = SageMaker Model Cards
+C. 1 = SageMaker Canvas; 2 = SageMaker JumpStart; 3 = SageMaker Model Cards; 4 = SageMaker Model Registry
+D. 1 = SageMaker Canvas; 2 = SageMaker Model Registry; 3 = SageMaker JumpStart; 4 = SageMaker Model Cards
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Canvas is no-code ML, JumpStart has pre-trained models, Model Registry versions models and Model Cards document them.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Canvas คือ ML แบบ no-code, JumpStart มีโมเดล pre-trained, Model Registry จัดเก็บและทำ version ของโมเดล และ Model Cards ใช้บันทึกข้อมูลของโมเดล
+Keywords: without writing code; pre-trained foundation models; Store, version, and approve
+
+Question 145
+A company is using Amazon SageMaker to develop AI models.
+Workflow steps:
+1. Label raw images with a human workforce
+2. Store and share engineered features across teams
+3. Detect bias in the dataset before training
+4. Watch the deployed model for data drift
+Which SageMaker feature matches each step?
+A. 1 = SageMaker Clarify; 2 = SageMaker Feature Store; 3 = SageMaker Ground Truth; 4 = SageMaker Model Monitor
+B. 1 = SageMaker Ground Truth; 2 = SageMaker Model Monitor; 3 = SageMaker Clarify; 4 = SageMaker Feature Store
+C. 1 = SageMaker Ground Truth; 2 = SageMaker Feature Store; 3 = SageMaker Model Monitor; 4 = SageMaker Clarify
+D. 1 = SageMaker Ground Truth; 2 = SageMaker Feature Store; 3 = SageMaker Clarify; 4 = SageMaker Model Monitor
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). Ground Truth labels data, Feature Store shares features, Clarify finds bias and Model Monitor watches for drift.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Ground Truth ใช้ label ข้อมูล, Feature Store ใช้แชร์ feature, Clarify ตรวจหา bias และ Model Monitor ตรวจจับ drift
+Keywords: human workforce; Detect bias; data drift
+
+Question 152
+A company wants to develop a solution that uses generative AI to create content for product advertisements, including sample images and slogans.
+Actions:
+1. Generate sample product images from a text description
+2. Write short advertising slogans
+Which model type matches each action?
+A. 1 = Large language model (LLM); 2 = Diffusion model
+B. 1 = Diffusion model; 2 = Large language model (LLM)
+C. 1 = Diffusion model; 2 = Diffusion model
+D. 1 = Embedding model; 2 = Large language model (LLM)
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Diffusion models generate images; LLMs generate text such as slogans.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Diffusion models สร้างภาพ ส่วน LLM สร้างข้อความ เช่น สโลแกน
+Keywords: from a text description; Write short advertising slogans
+
+Question 163
+A company is developing an AI application to help the company approve or deny personal loans. The application must follow the principles of responsible AI.
+Actions:
+1. Show applicants which factors led to a denial
+2. Compare approval rates across demographic groups
+3. Encrypt applicant data and restrict who can read it
+4. Keep records of model versions, approvals, and decisions for audits
+Which responsible AI principle matches each action?
+A. 1 = Explainability; 2 = Fairness; 3 = Privacy and security; 4 = Governance
+B. 1 = Fairness; 2 = Explainability; 3 = Privacy and security; 4 = Governance
+C. 1 = Explainability; 2 = Fairness; 3 = Governance; 4 = Privacy and security
+D. 1 = Governance; 2 = Fairness; 3 = Privacy and security; 4 = Explainability
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Reasons for a denial is explainability, comparing groups is fairness, encryption is privacy and security, and audit records are governance.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) การแสดงเหตุผลที่ถูกปฏิเสธคือ explainability, การเปรียบเทียบระหว่างกลุ่มคือ fairness, การเข้ารหัสคือ privacy and security และบันทึกสำหรับ audit คือ governance
+Keywords: factors led to a denial; Compare approval rates; Encrypt applicant data
+
+Question 176
+Use cases:
+1. Detect the sentiment of customer reviews
+2. Convert recorded phone calls to text
+3. Read text aloud in a natural voice
+4. Extract text and tables from scanned forms
+Which AWS service matches each use case?
+A. 1 = Amazon Comprehend; 2 = Amazon Polly; 3 = Amazon Transcribe; 4 = Amazon Textract
+B. 1 = Amazon Comprehend; 2 = Amazon Transcribe; 3 = Amazon Polly; 4 = Amazon Textract
+C. 1 = Amazon Textract; 2 = Amazon Transcribe; 3 = Amazon Polly; 4 = Amazon Comprehend
+D. 1 = Amazon Comprehend; 2 = Amazon Transcribe; 3 = Amazon Translate; 4 = Amazon Textract
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Comprehend for sentiment, Transcribe for speech to text, Polly for text to speech and Textract for scanned documents.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Comprehend ใช้วิเคราะห์ sentiment, Transcribe แปลงเสียงเป็นข้อความ, Polly แปลงข้อความเป็นเสียง และ Textract ใช้กับเอกสารที่สแกน
+Keywords: sentiment; Convert recorded phone calls to text; Extract text and tables from scanned forms
+
+Question 184
+A company uses ML techniques to build applications.
+Tasks:
+1. Predict house prices from a dataset of past sales with known prices
+2. Find natural groupings in unlabeled customer data
+3. Teach a robot to walk by rewarding progress
+Which ML technique matches each task?
+A. 1 = Unsupervised learning; 2 = Supervised learning; 3 = Reinforcement learning
+B. 1 = Supervised learning; 2 = Reinforcement learning; 3 = Unsupervised learning
+C. 1 = Supervised learning; 2 = Unsupervised learning; 3 = Reinforcement learning
+D. 1 = Reinforcement learning; 2 = Unsupervised learning; 3 = Supervised learning
+Answer: C
+Note: Self-written (the original HOTSPOT options are images). Learning from known prices is supervised, grouping unlabeled data is unsupervised and learning from rewards is reinforcement learning.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) การเรียนรู้จากราคาที่ทราบคือ supervised, การจัดกลุ่มข้อมูลที่ไม่มี label คือ unsupervised และการเรียนรู้จากรางวัลคือ reinforcement learning
+Keywords: known prices; unlabeled customer data; rewarding progress
+
+Question 187
+A company is building an AI solution by using Amazon SageMaker AI. The company wants to use SageMaker AI features to facilitate application development.
+Use cases:
+1. Automate the steps of data processing, training, and deployment as a repeatable workflow
+2. Prepare and transform data with a visual interface
+3. Get human workers to label training data
+4. Explain which features influenced a prediction
+Which SageMaker AI feature matches each use case?
+A. 1 = SageMaker Pipelines; 2 = SageMaker Ground Truth; 3 = SageMaker Data Wrangler; 4 = SageMaker Clarify
+B. 1 = SageMaker Data Wrangler; 2 = SageMaker Pipelines; 3 = SageMaker Ground Truth; 4 = SageMaker Clarify
+C. 1 = SageMaker Pipelines; 2 = SageMaker Data Wrangler; 3 = SageMaker Clarify; 4 = SageMaker Ground Truth
+D. 1 = SageMaker Pipelines; 2 = SageMaker Data Wrangler; 3 = SageMaker Ground Truth; 4 = SageMaker Clarify
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). Pipelines automate workflows, Data Wrangler prepares data, Ground Truth labels data and Clarify explains predictions.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Pipelines ทำ workflow อัตโนมัติ, Data Wrangler เตรียมข้อมูล, Ground Truth ใช้ label ข้อมูล และ Clarify อธิบายผลการทำนาย
+Keywords: repeatable workflow; visual interface; human workers
+
+Question 196
+An ecommerce company is developing a generative AI solution to create personalized product recommendations for its application users. The company wants to track how effectively the AI solution increases product sales and user engagement in the application.
+Business goals:
+1. Measure how engaging the product recommendations are to users
+2. Determine the effect of the AI solution on the total value of user purchases
+3. Assess the AI solution's ability to encourage users to return to the platform
+Which business metric matches each goal?
+A. 1 = Average order value (AOV); 2 = Click-through rate (CTR); 3 = Retention rate
+B. 1 = Click-through rate (CTR); 2 = Retention rate; 3 = Average order value (AOV)
+C. 1 = Click-through rate (CTR); 2 = Average order value (AOV); 3 = Retention rate
+D. 1 = Retention rate; 2 = Average order value (AOV); 3 = Click-through rate (CTR)
+Answer: C
+Note: HOTSPOT question converted to multiple choice; the goals and metrics come from the original. Click-through rate measures engagement, average order value measures purchase value and retention rate measures return visits.
+Note-TH: ข้อ HOTSPOT ที่แปลงเป็นแบบเลือกตอบ โดยเป้าหมายและ metric มาจากข้อต้นฉบับ Click-through rate วัดความน่าสนใจ, average order value วัดมูลค่าการซื้อ และ retention rate วัดการกลับมาใช้ซ้ำ
+Keywords: how engaging; total value of user purchases; return to the platform
+
+Question 202
+A company wants to improve multiple ML models.
+Use cases:
+1. A model performs well on training data but poorly on new data
+2. An image model has too few training images
+3. The team wants to find the best learning rate and batch size automatically
+Which technique matches each use case?
+A. 1 = Regularization; 2 = Data augmentation; 3 = Hyperparameter tuning
+B. 1 = Data augmentation; 2 = Regularization; 3 = Hyperparameter tuning
+C. 1 = Hyperparameter tuning; 2 = Data augmentation; 3 = Regularization
+D. 1 = Regularization; 2 = Hyperparameter tuning; 3 = Data augmentation
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Regularization reduces overfitting, data augmentation adds training variety and hyperparameter tuning finds the best settings.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Regularization ลด overfitting, data augmentation เพิ่มความหลากหลายของข้อมูลฝึก และ hyperparameter tuning หาค่าที่ดีที่สุด
+Keywords: poorly on new data; too few training images; automatically
+
+Question 205
+Statements:
+1. The broad field of building machines that perform tasks that need human intelligence
+2. Systems that learn patterns from data instead of following explicit rules
+3. Models that use neural networks with many layers
+4. Models that create new text, images, or audio
+Which AI term matches each statement?
+A. 1 = Machine learning; 2 = Artificial intelligence; 3 = Deep learning; 4 = Generative AI
+B. 1 = Artificial intelligence; 2 = Machine learning; 3 = Generative AI; 4 = Deep learning
+C. 1 = Artificial intelligence; 2 = Deep learning; 3 = Machine learning; 4 = Generative AI
+D. 1 = Artificial intelligence; 2 = Machine learning; 3 = Deep learning; 4 = Generative AI
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). AI is the broad field, ML learns from data, deep learning uses many-layer neural networks and generative AI creates new content.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) AI คือสาขาที่กว้างที่สุด, ML เรียนรู้จากข้อมูล, deep learning ใช้ neural network หลายชั้น และ generative AI สร้างเนื้อหาใหม่
+Keywords: broad field; instead of following explicit rules; many layers
+
+Question 214
+An AI practitioner is determining the appropriate data type for various use cases.
+Use cases:
+1. Hourly temperature readings from a sensor
+2. A customer table with columns for age, city, and plan
+3. Product reviews written by customers
+4. Chest X-ray scans
+Which data type matches each use case?
+A. 1 = Tabular data; 2 = Time series data; 3 = Text data; 4 = Image data
+B. 1 = Time series data; 2 = Tabular data; 3 = Text data; 4 = Image data
+C. 1 = Time series data; 2 = Text data; 3 = Tabular data; 4 = Image data
+D. 1 = Time series data; 2 = Tabular data; 3 = Image data; 4 = Text data
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Readings over time are time series, rows and columns are tabular, reviews are text and X-rays are images.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ค่าที่วัดตามเวลาคือ time series, แถวและคอลัมน์คือ tabular, รีวิวคือ text และภาพ X-ray คือ image
+Keywords: Hourly temperature readings; columns for age, city, and plan; Chest X-ray scans
+
+Question 233
+Which order of steps correctly describes the ML lifecycle for a new custom model?
+1. Train the model  2. Collect data  3. Deploy the model  4. Preprocess the data  5. Evaluate the model  6. Monitor the model
+A. 2, 1, 4, 5, 3, 6
+B. 2, 4, 5, 1, 3, 6
+C. 2, 4, 1, 5, 3, 6
+D. 4, 2, 1, 5, 6, 3
+Answer: C
+Note: Self-written (the original HOTSPOT options are images). Order: collect data, preprocess, train, evaluate, deploy, monitor.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ลำดับคือ รวบรวมข้อมูล, preprocess, train, evaluate, deploy และ monitor
+Keywords: new custom model; ML lifecycle
+
+Question 236
+Descriptions:
+1. The prompt gives the task with no examples
+2. The prompt includes several solved examples before the task
+3. The prompt asks the model to reason step by step
+4. The prompt tells an image model what to leave out of the image
+Which prompt engineering technique matches each description?
+A. 1 = Zero-shot prompting; 2 = Few-shot prompting; 3 = Chain-of-thought prompting; 4 = Negative prompting
+B. 1 = Few-shot prompting; 2 = Zero-shot prompting; 3 = Chain-of-thought prompting; 4 = Negative prompting
+C. 1 = Zero-shot prompting; 2 = Few-shot prompting; 3 = Negative prompting; 4 = Chain-of-thought prompting
+D. 1 = Zero-shot prompting; 2 = Chain-of-thought prompting; 3 = Few-shot prompting; 4 = Negative prompting
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Zero-shot has no examples, few-shot has examples, chain-of-thought asks for steps and a negative prompt lists exclusions.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Zero-shot ไม่มีตัวอย่าง, few-shot มีตัวอย่าง, chain-of-thought ให้คิดเป็นขั้นตอน และ negative prompt ระบุสิ่งที่ไม่ต้องการ
+Keywords: no examples; several solved examples; step by step
+
+Question 238
+A company periodically updates its product database by manually uploading digital product guides. The product guides contain text and images. The company wants to automate this task by using generative AI.
+Which order of steps automates the database update task?
+1. Use a foundation model to generate structured product records  2. Upload the product guides to Amazon S3  3. Write the validated records to the product database  4. Extract the text and images from the guides  5. Validate the generated records
+A. 2, 1, 4, 5, 3
+B. 2, 4, 1, 5, 3
+C. 4, 2, 1, 3, 5
+D. 2, 4, 5, 1, 3
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Order: upload the guides, extract text and images, generate records, validate them, write them to the database.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ลำดับคือ อัปโหลดคู่มือ, ดึงข้อความและรูปภาพ, สร้างระเบียนด้วย foundation model, ตรวจสอบ และเขียนลงฐานข้อมูล
+Keywords: manually uploading; text and images; structured product records
+
+Question 254
+A company wants to build generative AI applications by using Amazon Bedrock. The company wants to minimize development effort.
+Which order lists the model development techniques from the LEAST development effort to the MOST development effort?
+A. Prompt engineering, Retrieval Augmented Generation (RAG), Fine-tuning, Continued pre-training
+B. RAG, Prompt engineering, Fine-tuning, Continued pre-training
+C. Prompt engineering, Fine-tuning, RAG, Continued pre-training
+D. Prompt engineering, RAG, Continued pre-training, Fine-tuning
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Prompt engineering needs no training, RAG adds a data pipeline, fine-tuning needs labeled data and training, and continued pre-training needs the most data and compute.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Prompt engineering ไม่ต้อง train, RAG ต้องเพิ่ม data pipeline, fine-tuning ต้องใช้ข้อมูลที่มี label และการ train ส่วน continued pre-training ใช้ข้อมูลและ compute มากที่สุด
+Keywords: LEAST development effort; MOST development effort
+
+Question 279
+A company wants to use ML to increase customer engagement and sales. The company has collected a large dataset that includes customer demographics, purchase history, browsing patterns, and product ratings.
+Use cases:
+1. Suggest products that similar customers rated highly
+2. Group customers into segments for marketing campaigns
+3. Predict whether a customer will stop buying
+Which ML approach matches each use case?
+A. 1 = Clustering; 2 = Recommendation (collaborative filtering); 3 = Classification
+B. 1 = Recommendation (collaborative filtering); 2 = Classification; 3 = Clustering
+C. 1 = Classification; 2 = Clustering; 3 = Recommendation (collaborative filtering)
+D. 1 = Recommendation (collaborative filtering); 2 = Clustering; 3 = Classification
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). Using similar customers' ratings is collaborative filtering, segments come from clustering and predicting who stops buying is classification.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) การใช้เรตติ้งของลูกค้าที่คล้ายกันคือ collaborative filtering, การแบ่งกลุ่มใช้ clustering และการทำนายว่าใครจะเลิกซื้อคือ classification
+Keywords: similar customers rated highly; Group customers into segments; stop buying
+
+Question 280
+A company wants to build a new ML solution. The company already has data. The company needs to understand the ML lifecycle before building the solution.
+Which order of steps correctly describes the ML lifecycle?
+1. Deploy the model  2. Define the business goal  3. Train and evaluate the model  4. Prepare the data  5. Monitor the model  6. Frame the ML problem
+A. 2, 4, 6, 3, 1, 5
+B. 6, 2, 4, 3, 1, 5
+C. 2, 6, 4, 3, 1, 5
+D. 2, 6, 3, 4, 5, 1
+Answer: C
+Note: Self-written (the original HOTSPOT options are images). Order: business goal, ML problem framing, data preparation, training and evaluation, deployment, monitoring.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ลำดับคือ เป้าหมายทางธุรกิจ, กำหนดโจทย์ ML, เตรียมข้อมูล, train และ evaluate, deploy และ monitor
+Keywords: already has data; ML lifecycle
+
+Question 296
+A company wants to customize a foundation model (FM). The company wants to understand the customization methods and data types that are available.
+Descriptions:
+1. Train the FM further on unlabeled domain data to add domain knowledge
+2. Use a larger teacher model's responses to train a smaller, faster student model
+3. Train the FM on labeled prompt and response pairs for a specific task
+Which customization method matches each description?
+A. 1 = Fine-tuning; 2 = Distillation; 3 = Continued pre-training
+B. 1 = Continued pre-training; 2 = Distillation; 3 = Fine-tuning
+C. 1 = Continued pre-training; 2 = Fine-tuning; 3 = Distillation
+D. 1 = Distillation; 2 = Continued pre-training; 3 = Fine-tuning
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Unlabeled domain data is continued pre-training, teacher and student models is distillation, and labeled pairs is fine-tuning.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ข้อมูลโดเมนที่ไม่มี label คือ continued pre-training, โมเดล teacher และ student คือ distillation และคู่ที่มี label คือ fine-tuning
+Keywords: unlabeled domain data; teacher model; labeled prompt and response pairs
+
+Question 319
+A company is building an AI assistant application. The company must implement a core governance process for the application development project. The company must ensure that the application aligns with responsible AI practices.
+Which order of steps correctly describes a core governance process?
+1. Assess the risks of the use case  2. Define responsible AI policies and principles  3. Monitor and audit the application  4. Implement controls such as guardrails and access policies  5. Assign governance roles and owners
+A. 2, 5, 1, 4, 3
+B. 1, 2, 5, 4, 3
+C. 2, 1, 5, 3, 4
+D. 5, 2, 4, 1, 3
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Define policies first, assign owners, assess risks, implement controls, then monitor and audit.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) กำหนดนโยบายก่อน, มอบหมายผู้รับผิดชอบ, ประเมินความเสี่ยง, ใช้มาตรการควบคุม แล้วจึง monitor และ audit
+Keywords: core governance process; responsible AI practices
+
+Question 350
+An AI practitioner is using an Amazon Nova text model. The AI practitioner wants to apply prompt engineering techniques to ensure that prompts support an iterative refinement process.
+Definitions:
+1. What the model must do
+2. Background information that helps the model answer
+3. The text or data that the model works on
+4. The structure that the response must follow
+Which prompt design component matches each definition?
+A. 1 = Context; 2 = Instructions; 3 = Input data; 4 = Output format
+B. 1 = Instructions; 2 = Context; 3 = Output format; 4 = Input data
+C. 1 = Instructions; 2 = Input data; 3 = Context; 4 = Output format
+D. 1 = Instructions; 2 = Context; 3 = Input data; 4 = Output format
+Answer: D
+Note: Self-written (the original HOTSPOT options are images). Instructions say what to do, context gives background, input data is what to work on and output format sets the structure.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Instructions บอกว่าต้องทำอะไร, context ให้ข้อมูลพื้นหลัง, input data คือสิ่งที่ต้องประมวลผล และ output format กำหนดโครงสร้างของคำตอบ
+Keywords: iterative refinement process; What the model must do; Background information
+
+Question 378
+A company is using Amazon Bedrock AgentCore to build, deploy, and implement agents at scale. The company needs to identify which resources to use.
+Descriptions:
+1. Hosts and runs agents in a secure serverless environment
+2. Keeps short-term and long-term context across sessions
+3. Turns existing APIs and Lambda functions into tools that agents can call
+4. Manages agent authentication and access to other services
+Which AgentCore resource matches each description?
+A. 1 = AgentCore Runtime; 2 = AgentCore Memory; 3 = AgentCore Gateway; 4 = AgentCore Identity
+B. 1 = AgentCore Gateway; 2 = AgentCore Memory; 3 = AgentCore Runtime; 4 = AgentCore Identity
+C. 1 = AgentCore Runtime; 2 = AgentCore Identity; 3 = AgentCore Gateway; 4 = AgentCore Memory
+D. 1 = AgentCore Runtime; 2 = AgentCore Memory; 3 = AgentCore Observability; 4 = AgentCore Identity
+Answer: A
+Note: Self-written (the original HOTSPOT options are images). Runtime hosts agents, Memory keeps context, Gateway turns APIs into tools and Identity manages authentication.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) Runtime โฮสต์ agent, Memory เก็บบริบท, Gateway เปลี่ยน API เป็นเครื่องมือ และ Identity จัดการ authentication
+Keywords: secure serverless environment; short-term and long-term context; existing APIs and Lambda functions
+
+Question 379
+A company wants to use Amazon Bedrock to create a knowledge base from existing documents. The documents include text, tables, and images.
+Which order of steps describes how to convert the documents into a knowledge base by using an ingestion process in Amazon Bedrock?
+1. Split the parsed content into chunks  2. Store the documents in Amazon S3  3. Store the vectors in a vector store  4. Parse the documents, including tables and images  5. Create embeddings for each chunk
+A. 2, 1, 4, 5, 3
+B. 2, 4, 1, 5, 3
+C. 4, 2, 1, 5, 3
+D. 2, 4, 5, 1, 3
+Answer: B
+Note: Self-written (the original HOTSPOT options are images). Order: store in S3, parse (including tables and images), chunk, create embeddings, store the vectors.
+Note-TH: ข้อนี้แต่งขึ้นเอง (ตัวเลือกต้นฉบับเป็นรูปภาพ) ลำดับคือ เก็บใน S3, parse (รวมตารางและรูปภาพ), แบ่ง chunk, สร้าง embeddings และเก็บ vectors
+Keywords: text, tables, and images; ingestion process
