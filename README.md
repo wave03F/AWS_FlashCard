@@ -143,6 +143,8 @@ flowchart LR
 
 Flows and diagrams for routes, providers, language switching, storage, Match Game, Exam Prepper, the leaderboard and deployment: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
+Full feature, storage, security and to-do overview (Thai): **[docs/OVERVIEW.md](docs/OVERVIEW.md)**.
+
 ## Online Leaderboard
 
 The Cloud Practitioner course has an **opt-in** shared leaderboard for Match Game times. It is designed but not part of the Vercel deployment yet:
