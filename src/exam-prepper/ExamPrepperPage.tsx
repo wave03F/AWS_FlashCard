@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Confetti } from '../components/ui/Confetti'
@@ -8,8 +8,11 @@ import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
 import { buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
-import { playSound, useCountUp } from './feedback'
-import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
+import { playSound, prefersReducedMotion, useCountUp, useFocusAidsSetting, useHighlightSetting } from './feedback'
+import { BrakeNotice, ConditionChecklist, FocusAidsToggle } from './FocusAids'
+import { brakeReasons, checklistItems, toggleEliminated } from './focusAidsLogic'
+import type { BrakeReason } from './focusAidsLogic'
+import { ComboBadge, GoalReached, HighlightToggle, SoundToggle } from './GameBits'
 import { recordPracticeInBrowser } from './practiceStore'
 import { EXAM_QUESTIONS } from './questions'
 import { QuestionCard } from './QuestionCard'
@@ -133,6 +136,12 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const course = useCourse()
   const { tr } = useLang()
   const bookmarkFor = useBookmarkFor()
+  const [highlightOn] = useHighlightSetting()
+  const [focusAids] = useFocusAidsSetting()
+  const [eliminated, setEliminated] = useState<number[]>([])
+  const [checked, setChecked] = useState<number[]>([])
+  const [brake, setBrake] = useState<BrakeReason[]>([])
+  const shownAt = useRef(Date.now())
   const [questions, setQuestions] = useState(() => buildExam(bank, settings))
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
@@ -155,21 +164,59 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     setCombo(0)
     setGoalJustMet(false)
     setAttempt((value) => value + 1)
+    resetQuestionAids()
     window.scrollTo({ top: 0 })
   }
 
   const current = questions[index]
   const isMulti = current !== undefined && current.correct.length > 1
+  const checklist = current === undefined ? [] : checklistItems(current, tr)
+
+  /** Clears cross-outs, ticks and the brake, and restarts the reading timer for a new question. */
+  function resetQuestionAids() {
+    setEliminated([])
+    setChecked([])
+    setBrake([])
+    shownAt.current = Date.now()
+  }
 
   const togglePick = (choice: number) => {
     if (submitted) return
+    setBrake([])
+    // Picking a crossed-out option brings it back.
+    setEliminated((list) => list.filter((value) => value !== choice))
     setPicked((list) =>
       isMulti ? (list.includes(choice) ? list.filter((c) => c !== choice) : [...list, choice]) : [choice],
     )
   }
 
-  const submit = () => {
+  const eliminate = (choice: number) => {
+    if (submitted) return
+    setEliminated((list) => toggleEliminated(list, choice))
+    // A crossed-out option cannot stay picked.
+    setPicked((list) => list.filter((value) => value !== choice))
+  }
+
+  const toggleChecked = (item: number) => {
+    setBrake([])
+    setChecked((list) => (list.includes(item) ? list.filter((value) => value !== item) : [...list, item]))
+  }
+
+  const submit = (force = false) => {
     if (picked.length === 0 || current === undefined) return
+    if (!force) {
+      const reasons = brakeReasons({
+        enabled: focusAids,
+        elapsedMs: Date.now() - shownAt.current,
+        checklistTotal: checklist.length,
+        checklistDone: checked.length,
+      })
+      if (reasons.length > 0) {
+        setBrake(reasons)
+        return
+      }
+    }
+    setBrake([])
     setAnswers((list) => [...list, picked])
     const correct = isAnswerCorrect(current, picked)
     // Wrong answers go to the study list; a right answer takes the question off it.
@@ -189,6 +236,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const advance = () => {
     setPicked([])
     setSubmitted(false)
+    resetQuestionAids()
     if (index + 1 >= questions.length) setFinished(true)
     else setIndex((value) => value + 1)
   }
@@ -247,7 +295,9 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         <p className="text-sm text-slate-500">
           {tr('Question', 'ข้อ')} <strong className="tabular-nums text-slate-700">{index + 1}</strong> / {questions.length}
         </p>
-        <span className="ml-auto">
+        <span className="ml-auto flex flex-wrap items-center gap-2">
+          <HighlightToggle />
+          <FocusAidsToggle />
           <SoundToggle />
         </span>
       </div>
@@ -264,18 +314,36 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         picked={picked}
         reveal={submitted && settings.showAnswer}
         showDiscussion={submitted && settings.showDiscussion}
-        highlight={submitted}
+        // Before submitting, the toggle only marks phrases; hint tooltips would give the answer away.
+        highlight={submitted || highlightOn}
+        hints={submitted}
         bookmark={bookmarkFor(current.id)}
         animateFeedback
+        eliminated={eliminated}
+        onEliminate={submitted ? undefined : eliminate}
         onPick={submitted ? undefined : togglePick}
       />
+
+      {focusAids && !submitted && <ConditionChecklist items={checklist} checked={checked} onToggle={toggleChecked} />}
+      {brake.length > 0 && !submitted && (
+        <BrakeNotice
+          reasons={brake}
+          missing={Math.max(checklist.length - checked.length, 0)}
+          onReadAgain={() => {
+            setBrake([])
+            shownAt.current = Date.now()
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+          }}
+          onSubmitAnyway={() => submit(true)}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         {!submitted ? (
           <button
             type="button"
             disabled={picked.length === 0}
-            onClick={submit}
+            onClick={() => submit()}
             className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600 disabled:bg-slate-200 disabled:text-slate-400"
           >
             {tr('Submit answer', 'ส่งคำตอบ')}

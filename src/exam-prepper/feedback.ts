@@ -44,6 +44,46 @@ export function useSoundSetting(): [boolean, (on: boolean) => void] {
   return [on, set]
 }
 
+// --- On/off exam settings kept in localStorage (all off unless the learner turns them on) ---
+
+export const HIGHLIGHT_KEY = 'cloud-junior-exam-highlight'
+export const FOCUS_AIDS_KEY = 'cloud-junior-exam-focus-aids'
+
+/** A remembered on/off switch; every component using the same key stays in sync. */
+function createFlag(key: string): () => [boolean, (on: boolean) => void] {
+  const listeners = new Set<() => void>()
+  const read = () => {
+    try {
+      return window.localStorage.getItem(key) === 'on'
+    } catch {
+      return false
+    }
+  }
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }
+  return function useFlag() {
+    const on = useSyncExternalStore(subscribe, read, () => false)
+    const set = (next: boolean) => {
+      try {
+        window.localStorage.setItem(key, next ? 'on' : 'off')
+      } catch {
+        // Ignore: the toggle just won't persist.
+      }
+      for (const listener of listeners) listener()
+    }
+    return [on, set]
+  }
+}
+
+/** Mark key phrases in exam questions before answering (no hints). */
+export const useHighlightSetting = createFlag(HIGHLIGHT_KEY)
+/** Pre-answer checklist and the "answered very fast" brake. */
+export const useFocusAidsSetting = createFlag(FOCUS_AIDS_KEY)
+
 // --- Sounds ---
 
 export type SoundName = 'correct' | 'wrong' | 'pass' | 'goal'

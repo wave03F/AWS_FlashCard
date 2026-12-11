@@ -4,30 +4,46 @@ import { highlightSegments } from './keywords'
 import type { Segment } from './keywords'
 
 /**
- * Question text with clue phrases and question keywords highlighted. Each highlight
- * is a focusable button; hovering, focusing or tapping it shows a short hint.
+ * Question text with clue phrases and question keywords highlighted. With `hints`
+ * (the default) each highlight is a focusable button whose tooltip says what the
+ * phrase usually points to. Without hints the phrases are only marked, so an
+ * unanswered exam question gets no clue about the answer.
  */
-export function HighlightedText({ text, keywords }: { text: string; keywords?: readonly string[] }) {
+export function HighlightedText({
+  text,
+  keywords,
+  hints = true,
+}: {
+  text: string
+  keywords?: readonly string[]
+  hints?: boolean
+}) {
   const segments = useMemo(() => highlightSegments(text, keywords), [text, keywords])
   return (
     <>
-      {segments.map((segment, index) =>
-        segment.keyword === true || segment.clue !== undefined ? (
-          <Highlight key={index} segment={segment} />
-        ) : (
-          <span key={index}>{segment.text}</span>
-        ),
-      )}
+      {segments.map((segment, index) => {
+        if (segment.keyword !== true && segment.clue === undefined) return <span key={index}>{segment.text}</span>
+        if (hints) return <Highlight key={index} segment={segment} />
+        return (
+          <mark key={index} className={`rounded px-0.5 text-inherit underline decoration-2 underline-offset-2 ${toneFor(segment)}`}>
+            {segment.text}
+          </mark>
+        )
+      })}
     </>
   )
+}
+
+function toneFor(segment: Segment): string {
+  return segment.keyword
+    ? 'bg-sky-100 text-sky-900 decoration-sky-500'
+    : 'bg-amber-100 text-amber-900 decoration-amber-500'
 }
 
 function Highlight({ segment }: { segment: Segment }) {
   const { tr } = useLang()
   const tipId = useId()
-  const tone = segment.keyword
-    ? 'bg-sky-100 text-sky-900 decoration-sky-500'
-    : 'bg-amber-100 text-amber-900 decoration-amber-500'
+  const tone = toneFor(segment)
   const hint = segment.clue === undefined ? null : tr(segment.clue.en, segment.clue.th)
 
   return (

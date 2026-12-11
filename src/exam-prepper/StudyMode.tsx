@@ -11,6 +11,7 @@ import { recordAnswerInBrowser, useStudyList } from './studyStore'
 import { playSound } from './feedback'
 import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
 import { recordPracticeInBrowser } from './practiceStore'
+import { toggleEliminated } from './focusAidsLogic'
 import type { ExamQuestion } from './types'
 
 /**
@@ -145,6 +146,7 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
   const [checked, setChecked] = useState(false)
   const [combo, setCombo] = useState(0)
   const [goalJustMet, setGoalJustMet] = useState(false)
+  const [eliminated, setEliminated] = useState<number[]>([])
 
   const current = questions[Math.min(index, questions.length - 1)]
   const reveal = settings.reveal === 'instant' || checked
@@ -155,10 +157,18 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
     setPicked([])
     setChecked(false)
     setGoalJustMet(false)
+    setEliminated([])
+  }
+
+  const eliminate = (choice: number) => {
+    if (reveal) return
+    setEliminated((list) => toggleEliminated(list, choice))
+    setPicked((list) => list.filter((value) => value !== choice))
   }
 
   const pick = (choice: number) => {
     if (reveal || current === undefined || choice >= current.choices.length) return
+    setEliminated((list) => list.filter((value) => value !== choice))
     setPicked((list) => (isMulti ? (list.includes(choice) ? list.filter((c) => c !== choice) : [...list, choice]) : [choice]))
   }
 
@@ -251,6 +261,8 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
             highlight
             bookmark={{ on: bookmarkIds.includes(current.id), toggle: () => toggleBookmark(current.id) }}
             animateFeedback={checked}
+            eliminated={eliminated}
+            onEliminate={reveal ? undefined : eliminate}
             onPick={reveal ? undefined : pick}
           />
           {checked && (combo >= 2 || goalJustMet) && (

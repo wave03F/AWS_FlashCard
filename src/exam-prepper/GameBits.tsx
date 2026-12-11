@@ -1,6 +1,6 @@
 import { IconFire } from '../components/ui/Icons'
 import { useLang } from '../i18n/LanguageContext'
-import { useSoundSetting } from './feedback'
+import { useHighlightSetting, useSoundSetting } from './feedback'
 import { usePracticeStats } from './practiceStore'
 
 /** "🔥 3 in a row!" after two or more right answers in a row. Re-pops on every step. */
@@ -52,6 +52,32 @@ export function SoundToggle() {
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none" />
         {on ? <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
+      </svg>
+      {label}
+    </button>
+  )
+}
+
+/** Marker button that turns keyword highlighting on or off during an exam. */
+export function HighlightToggle() {
+  const { tr } = useLang()
+  const [on, setOn] = useHighlightSetting()
+  const label = on ? tr('Highlight on', 'ไฮไลท์คีย์เวิร์ด: เปิด') : tr('Highlight keywords', 'ไฮไลท์คีย์เวิร์ด')
+  return (
+    <button
+      type="button"
+      onClick={() => setOn(!on)}
+      aria-pressed={on}
+      title={tr(
+        'Marks the key phrases in the question. Hints about the answer appear only after you submit.',
+        'ทำเครื่องหมายวลีสำคัญในโจทย์ คำใบ้เกี่ยวกับคำตอบจะขึ้นหลังส่งคำตอบเท่านั้น',
+      )}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-2 transition-colors print:hidden ${
+        on ? 'bg-amber-50 text-amber-800 ring-amber-300' : 'bg-white text-slate-500 ring-slate-200 hover:bg-slate-50'
+      }`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+        <path d="M15.2 3.3l5.5 5.5-8.9 8.9H6.3v-5.5zM4 19.5h16V21H4z" />
       </svg>
       {label}
     </button>
