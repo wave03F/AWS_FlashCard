@@ -87,6 +87,20 @@ time with the answer and explanation beside it (below on small screens).
 - **Keys:** ← → move, Space/Enter check, 1-8 pick an option, B bookmark.
 - URL: `filter=wrong|bookmarks|review`, `reveal=try`, `q=<text>`.
 
+## Mock exam
+
+`?view=mock` (`MockExam.tsx`, logic in `mockExamLogic.ts`). The real exam format
+from `course.mockExam` in `src/courses/courses.ts`: Foundational exams are 65
+questions, 90 minutes (+30 with the ESL option), 700/1000 to pass.
+
+- Random questions, no answers, hints, highlights or warning banners until the end.
+- Free navigation, a question palette, flags for review, crossed-out options,
+  and a review screen that lists unanswered and flagged questions.
+- The deadline is a wall-clock time and the session is saved in localStorage
+  (`cloud-junior-mock-<course>`), so a refresh resumes. Time up submits automatically.
+- The result shows an estimated 100-1000 score, pass/fail and every question with its
+  explanation. Answers are recorded to the wrong-answer list and the daily streak.
+
 ## Dialog options
 
 | Option | Effect |

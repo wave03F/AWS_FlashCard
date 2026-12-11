@@ -68,7 +68,22 @@ export interface CourseConfig {
   matchPresets: readonly MatchPreset[]
   /** Data-driven topic pages (route = topic id). CLF uses hand-built pages instead. */
   topics: readonly Topic[]
+  /** Real exam format used by the Exam Prepper mock exam. */
+  mockExam: MockExamFormat
 }
+
+/** Length, time limit and passing score of the real exam (from the AWS exam guide). */
+export interface MockExamFormat {
+  questions: number
+  minutes: number
+  /** Extra minutes of the "English as a second language" accommodation. */
+  extraMinutes: number
+  /** Passing score on AWS's 100-1000 scale. */
+  passScore: number
+}
+
+/** Foundational exams (CLF-C02, AIF-C01): 65 questions, 90 minutes, 700 to pass. */
+const FOUNDATIONAL_EXAM: MockExamFormat = { questions: 65, minutes: 90, extraMinutes: 30, passScore: 700 }
 
 /**
  * The online leaderboard needs the Lambda API, which is not deployed yet. It stays
@@ -112,6 +127,7 @@ export const CLF_COURSE: CourseConfig = {
   matchGroupById,
   matchPresets: MATCH_PRESETS,
   topics: [],
+  mockExam: FOUNDATIONAL_EXAM,
 }
 
 export const AIF_COURSE: CourseConfig = {
@@ -144,6 +160,7 @@ export const AIF_COURSE: CourseConfig = {
   matchGroupById: aifMatchGroupById,
   matchPresets: AIF_MATCH_PRESETS,
   topics: AIF_TOPICS,
+  mockExam: FOUNDATIONAL_EXAM,
 }
 
 export const COURSES: readonly CourseConfig[] = [CLF_COURSE, AIF_COURSE]

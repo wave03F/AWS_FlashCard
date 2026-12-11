@@ -24,7 +24,10 @@ export const DEFAULT_EXAM_SETTINGS: ExamSettings = {
 }
 
 /** What the Exam Prepper page shows; it is driven by the URL so it can be bookmarked. */
-export type ExamView = 'intro' | 'exam' | 'all' | 'study'
+export type ExamView = 'intro' | 'exam' | 'all' | 'study' | 'mock'
+
+/** Query string of the timed mock exam. */
+export const MOCK_SEARCH = '?view=mock'
 
 /** Which questions study mode walks through. */
 export type StudyFilter = 'all' | 'wrong' | 'bookmarks' | 'review'
@@ -75,7 +78,7 @@ export function filterStudyQuestions(
 }
 
 /** Builds the query string the dialog navigates to. */
-export function examSearch(view: Exclude<ExamView, 'intro' | 'study'>, settings: ExamSettings, print = false): string {
+export function examSearch(view: Exclude<ExamView, 'intro' | 'study' | 'mock'>, settings: ExamSettings, print = false): string {
   const params = new URLSearchParams({ view })
   if (view === 'exam') {
     params.set('count', String(settings.count))
@@ -97,7 +100,7 @@ export function parseExamSearch(search: string): {
 } {
   const params = new URLSearchParams(search)
   const raw = params.get('view')
-  const view: ExamView = raw === 'exam' || raw === 'all' || raw === 'study' ? raw : 'intro'
+  const view: ExamView = raw === 'exam' || raw === 'all' || raw === 'study' || raw === 'mock' ? raw : 'intro'
   const rawFilter = params.get('filter')
   const study: StudySettings = {
     filter: STUDY_FILTERS.find((filter) => filter === rawFilter) ?? DEFAULT_STUDY_SETTINGS.filter,

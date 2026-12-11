@@ -4,7 +4,7 @@ import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import { useLang } from '../i18n/LanguageContext'
-import { DEFAULT_EXAM_SETTINGS, DEFAULT_STUDY_SETTINGS, examSearch, lastUpdated, studySearch } from './examSettings'
+import { DEFAULT_EXAM_SETTINGS, DEFAULT_STUDY_SETTINGS, MOCK_SEARCH, examSearch, lastUpdated, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
 import { EXAM_QUESTIONS } from './questions'
 
@@ -229,6 +229,20 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
             <IconBolt className="h-5 w-5" />
             {tr('Generate exam', 'สร้างชุดข้อสอบ')}
             {canStart && <span className="text-sm font-bold opacity-90">· {count}</span>}
+          </button>
+          <button
+            type="button"
+            disabled={total === 0}
+            onClick={() => go(MOCK_SEARCH)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-base font-extrabold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          >
+            ⏱ {tr('Mock exam', 'สอบจำลองเหมือนจริง')}
+            <span className="text-xs font-bold opacity-90">
+              {tr(
+                `· ${course.mockExam.questions} questions · ${course.mockExam.minutes} min`,
+                `· ${course.mockExam.questions} ข้อ · ${course.mockExam.minutes} นาที`,
+              )}
+            </span>
           </button>
           <button
             type="button"

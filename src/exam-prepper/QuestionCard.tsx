@@ -29,6 +29,8 @@ export interface QuestionCardProps {
   eliminated?: readonly number[]
   /** Shows a ✕ button per option to cross it out or bring it back. */
   onEliminate?: (choice: number) => void
+  /** NOT / "pick N" banners while answering (default true). The mock exam turns them off, like the real exam. */
+  warnings?: boolean
   /** Omit to make the card read-only. */
   onPick?: (choice: number) => void
 }
@@ -72,6 +74,7 @@ export function QuestionCard({
   report = true,
   eliminated = [],
   onEliminate,
+  warnings = true,
   onPick,
 }: QuestionCardProps) {
   const { tr } = useLang()
@@ -91,7 +94,7 @@ export function QuestionCard({
       <p className="mt-1 whitespace-pre-line text-[15px] font-semibold leading-relaxed text-slate-900">
         {highlight ? <HighlightedText text={question.question} keywords={question.keywords} hints={hints} /> : question.question}
       </p>
-      {onPick !== undefined ? (
+      {onPick !== undefined && warnings ? (
         <QuestionWarningsBanner question={question} picked={picked.length} />
       ) : (
         isMulti && (

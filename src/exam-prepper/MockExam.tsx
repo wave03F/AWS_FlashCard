@@ -1,0 +1,506 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Confetti } from '../components/ui/Confetti'
+import { IconBolt } from '../components/ui/Icons'
+import { useCourse, useCoursePath } from '../courses/CourseContext'
+import { useLang } from '../i18n/LanguageContext'
+import { EXAM_PREPPER_PATH } from './ExamPrepperDialog'
+import { DEFAULT_STUDY_SETTINGS, isAnswerCorrect, studySearch } from './examSettings'
+import { playSound, useCountUp } from './feedback'
+import { toggleEliminated } from './focusAidsLogic'
+import {
+  createMockSession,
+  examMinutes,
+  formatClock,
+  gradeMock,
+  mockStorageKey,
+  readMockSession,
+  remainingMs,
+  summarize,
+} from './mockExamLogic'
+import type { MockSession } from './mockExamLogic'
+import { recordPracticeInBrowser } from './practiceStore'
+import { LETTERS, QuestionCard } from './QuestionCard'
+import { recordAnswerInBrowser } from './studyStore'
+import type { ExamQuestion } from './types'
+
+/** Mock exam in the real format: start screen, timed exam, review, result. */
+export function MockExam({ bank }: { bank: readonly ExamQuestion[] }) {
+  const course = useCourse()
+  const key = mockStorageKey(course.id)
+  const [session, setSession] = useState<MockSession | null>(() => {
+    try {
+      return readMockSession(window.localStorage.getItem(key), bank)
+    } catch {
+      return null
+    }
+  })
+
+  // Save after every change so a refresh or a closed tab can carry on.
+  useEffect(() => {
+    try {
+      if (session === null) window.localStorage.removeItem(key)
+      else window.localStorage.setItem(key, JSON.stringify(session))
+    } catch {
+      // Storage full or blocked: the exam still works, it just cannot resume.
+    }
+  }, [key, session])
+
+  const questions = useMemo(() => {
+    if (session === null) return []
+    const byId = new Map(bank.map((q) => [q.id, q]))
+    return session.ids.map((id) => byId.get(id)).filter((q): q is ExamQuestion => q !== undefined)
+  }, [bank, session?.ids])
+
+  if (session === null) {
+    return <MockStart bankSize={bank.length} onStart={(extra) => setSession(createMockSession(bank, course.mockExam, extra, Date.now()))} />
+  }
+  if (session.finishedAt !== undefined) {
+    return <MockResultView session={session} questions={questions} onNew={() => setSession(null)} />
+  }
+  return <MockRunner session={session} questions={questions} setSession={setSession} />
+}
+
+function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTime: boolean) => void }) {
+  const course = useCourse()
+  const { tr } = useLang()
+  const format = course.mockExam
+  const [extra, setExtra] = useState(false)
+  const count = Math.min(format.questions, bankSize)
+
+  const rules = [
+    tr('No answers, hints or highlights until you submit, like the real exam.', 'ไม่มีเฉลย คำใบ้ หรือไฮไลท์จนกว่าจะส่ง เหมือนสอบจริง'),
+    tr('Move freely between questions, flag any for review and cross out options.', 'ข้ามไปมาระหว่างข้อได้ ติดธงข้อที่อยากกลับมาดู และตัดตัวเลือกทิ้งได้'),
+    tr('The timer keeps running even if you leave the page. Progress is saved in this browser.', 'เวลาเดินต่อแม้ออกจากหน้านี้ ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้'),
+    tr('When time runs out, the exam is submitted automatically.', 'หมดเวลาแล้วระบบจะส่งข้อสอบให้อัตโนมัติ'),
+    tr('Unanswered questions count as wrong, so answer every question.', 'ข้อที่ไม่ได้ตอบนับเป็นผิด ควรตอบให้ครบทุกข้อ'),
+  ]
+
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="prepper-glow rounded-2xl p-7 text-white shadow-lg sm:p-9">
+        <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-white/85">
+          <IconBolt className="h-5 w-5" /> {course.code}
+        </p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">{tr('Mock exam', 'สอบจำลองเหมือนจริง')}</h1>
+        <dl className="mt-5 grid max-w-xl grid-cols-3 gap-3">
+          {[
+            { label: tr('Questions', 'จำนวนข้อ'), value: String(count) },
+            { label: tr('Time', 'เวลา'), value: tr(`${examMinutes(format, extra)} min`, `${examMinutes(format, extra)} นาที`) },
+            { label: tr('Pass mark', 'คะแนนผ่าน'), value: `${format.passScore}/1000` },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl bg-white/15 px-3 py-2 ring-1 ring-white/30">
+              <dt className="text-xs font-semibold text-white/80">{item.label}</dt>
+              <dd className="text-2xl font-black tabular-nums">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-slate-700">
+          {rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-sky-50 p-4 ring-2 ring-sky-100">
+          <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} className="mt-1 h-4 w-4 accent-sky-600" />
+          <span>
+            <span className="block text-sm font-bold text-slate-800">
+              {tr(`+${format.extraMinutes} minutes (English as a second language)`, `+${format.extraMinutes} นาที (ผู้สอบที่ภาษาอังกฤษไม่ใช่ภาษาแม่)`)}
+            </span>
+            <span className="block text-xs text-slate-500">
+              {tr(
+                `AWS gives this extra time on request (ESL +30). Total ${examMinutes(format, true)} minutes.`,
+                `AWS ให้เวลาเพิ่มนี้เมื่อขอไว้ล่วงหน้า (ESL +30) รวม ${examMinutes(format, true)} นาที`,
+              )}
+            </span>
+          </span>
+        </label>
+        {count < format.questions && (
+          <p className="text-sm text-amber-700">
+            {tr(`The bank has only ${bankSize} questions, so this exam uses all of them.`, `คลังมีแค่ ${bankSize} ข้อ ชุดนี้จึงใช้ทั้งหมด`)}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => onStart(extra)}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-2xl bg-orange-500 px-6 py-3 text-lg text-white hover:bg-orange-600"
+        >
+          <IconBolt className="h-5 w-5" />
+          {tr('Start the mock exam', 'เริ่มสอบ')}
+        </button>
+      </section>
+    </div>
+  )
+}
+
+interface RunnerProps {
+  session: MockSession
+  questions: readonly ExamQuestion[]
+  setSession: (update: (current: MockSession | null) => MockSession | null) => void
+}
+
+function MockRunner({ session, questions, setSession }: RunnerProps) {
+  const course = useCourse()
+  const { tr } = useLang()
+  const [index, setIndex] = useState(() => Math.max(0, session.answers.findIndex((a) => a.length === 0)))
+  const [reviewing, setReviewing] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const left = remainingMs(session, now)
+  const summary = summarize(session)
+  const current = questions[index]
+
+  const update = (change: (s: MockSession) => MockSession) => setSession((s) => (s === null ? s : change(s)))
+
+  const finishedRef = useRef(false)
+  const finish = (timedOut: boolean) => {
+    if (finishedRef.current) return
+    finishedRef.current = true
+    // Record each question once, at the end, so the study lists and streak match the real attempt.
+    questions.forEach((question, i) => {
+      const picked = session.answers[i] ?? []
+      recordAnswerInBrowser(course.id, question.id, isAnswerCorrect(question, picked))
+      if (picked.length > 0) recordPracticeInBrowser()
+    })
+    update((s) => ({ ...s, finishedAt: Math.min(Date.now(), s.deadline), ...(timedOut ? { timedOut: true } : {}) }))
+    window.scrollTo({ top: 0 })
+  }
+
+  // Time is up (also right after reopening an expired exam): submit what is there, as the real exam does.
+  const timeUp = left === 0
+  useEffect(() => {
+    if (timeUp) finish(true)
+  })
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (reviewing || event.altKey || event.ctrlKey || event.metaKey) return
+      if (target !== null && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      if (event.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, questions.length - 1))
+      else if (event.key === 'ArrowLeft') setIndex((i) => Math.max(i - 1, 0))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [reviewing, questions.length])
+
+  if (current === undefined) return null
+  const picked = session.answers[index] ?? []
+  const isMulti = current.correct.length > 1
+  const isFlagged = session.flagged.includes(index)
+
+  const pick = (choice: number) =>
+    update((s) => {
+      const answers = s.answers.map((a) => [...a])
+      const list = answers[index] ?? []
+      answers[index] = isMulti ? (list.includes(choice) ? list.filter((c) => c !== choice) : [...list, choice]) : [choice]
+      const eliminated = s.eliminated.map((e, i) => (i === index ? e.filter((c) => c !== choice) : e))
+      return { ...s, answers, eliminated }
+    })
+  const eliminate = (choice: number) =>
+    update((s) => ({
+      ...s,
+      eliminated: s.eliminated.map((e, i) => (i === index ? toggleEliminated(e, choice) : e)),
+      answers: s.answers.map((a, i) => (i === index ? a.filter((c) => c !== choice) : a)),
+    }))
+  const toggleFlag = () =>
+    update((s) => ({ ...s, flagged: s.flagged.includes(index) ? s.flagged.filter((f) => f !== index) : [...s.flagged, index] }))
+  const goTo = (target: number) => {
+    setIndex(target)
+    setReviewing(false)
+    window.scrollTo({ top: 0 })
+  }
+
+  const clockTone = left <= 5 * 60_000 ? 'bg-red-500 text-white' : left <= 15 * 60_000 ? 'bg-amber-100 text-amber-900' : 'bg-slate-900 text-white'
+
+  const header = (
+    <div className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-xl bg-white/95 p-3 shadow-md ring-1 ring-slate-200 backdrop-blur">
+      <p className={`rounded-lg px-3 py-1.5 font-mono text-lg font-black tabular-nums ${clockTone}`} role="timer" aria-label={tr('Time left', 'เวลาที่เหลือ')}>
+        ⏱ {formatClock(left)}
+      </p>
+      <p className="text-sm text-slate-600">
+        {tr('Answered', 'ตอบแล้ว')} <strong className="tabular-nums">{summary.answered}</strong>/{summary.total}
+        {summary.flagged.length > 0 && (
+          <>
+            {' · '}🚩 <span className="tabular-nums">{summary.flagged.length}</span>
+          </>
+        )}
+      </p>
+      <button
+        type="button"
+        onClick={() => setReviewing(true)}
+        className="ml-auto rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600"
+      >
+        {tr('Review & submit', 'ทบทวนและส่ง')}
+      </button>
+    </div>
+  )
+
+  if (reviewing) {
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
+        <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+          <h1 className="text-xl font-bold text-slate-900">{tr('Review before submitting', 'ทบทวนก่อนส่ง')}</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {tr(
+              `${summary.answered} answered, ${summary.unanswered.length} unanswered, ${summary.flagged.length} flagged. Tap a number to go back to it.`,
+              `ตอบแล้ว ${summary.answered} ข้อ ยังไม่ตอบ ${summary.unanswered.length} ข้อ ติดธง ${summary.flagged.length} ข้อ กดที่เลขข้อเพื่อกลับไปแก้`,
+            )}
+          </p>
+          <QuestionPalette session={session} current={-1} onSelect={goTo} />
+          {summary.unanswered.length > 0 && (
+            <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-700 ring-2 ring-red-200">
+              {tr(
+                `${summary.unanswered.length} question(s) have no answer and will count as wrong.`,
+                `ยังมี ${summary.unanswered.length} ข้อที่ไม่ได้ตอบ จะนับเป็นผิด`,
+              )}
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => goTo(summary.unanswered[0] ?? summary.flagged[0] ?? index)}
+              className="rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-slate-700 ring-2 ring-sky-300 hover:bg-sky-50"
+            >
+              {summary.unanswered.length > 0
+                ? tr('Go to the first unanswered', 'ไปข้อแรกที่ยังไม่ตอบ')
+                : summary.flagged.length > 0
+                  ? tr('Go to the first flagged', 'ไปข้อแรกที่ติดธง')
+                  : tr('Back to the exam', 'กลับไปทำต่อ')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(tr('Submit the exam? You cannot change answers afterwards.', 'ส่งข้อสอบเลยไหม? ส่งแล้วแก้คำตอบไม่ได้'))) finish(false)
+              }}
+              className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600"
+            >
+              {tr('Submit exam', 'ส่งข้อสอบ')}
+            </button>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {header}
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-lg font-bold text-slate-900">
+          {tr('Question', 'ข้อ')} <span className="tabular-nums">{index + 1}</span> / <span className="tabular-nums">{questions.length}</span>
+        </h1>
+        <button
+          type="button"
+          onClick={toggleFlag}
+          aria-pressed={isFlagged}
+          className={`rounded-full px-3 py-1.5 text-xs font-bold ring-2 transition-colors ${
+            isFlagged ? 'bg-amber-100 text-amber-900 ring-amber-300' : 'bg-white text-slate-500 ring-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          🚩 {isFlagged ? tr('Flagged for review', 'ติดธงไว้แล้ว') : tr('Flag for review', 'ติดธงไว้ทบทวน')}
+        </button>
+      </div>
+
+      <QuestionCard
+        number={index + 1}
+        question={current}
+        picked={picked}
+        reveal={false}
+        showDiscussion={false}
+        warnings={false}
+        report={false}
+        eliminated={session.eliminated[index] ?? []}
+        onEliminate={eliminate}
+        onPick={pick}
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => goTo(index - 1)}
+          disabled={index === 0}
+          className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-2 ring-slate-200 hover:bg-sky-50 disabled:opacity-40"
+        >
+          ← {tr('Previous', 'ก่อนหน้า')}
+        </button>
+        {index + 1 < questions.length ? (
+          <button
+            type="button"
+            onClick={() => goTo(index + 1)}
+            className="rounded-lg bg-sky-500 px-5 py-2 text-sm font-bold text-white hover:bg-sky-600"
+          >
+            {tr('Next', 'ถัดไป')} →
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setReviewing(true)}
+            className="rounded-lg bg-orange-500 px-5 py-2 text-sm font-bold text-white hover:bg-orange-600"
+          >
+            {tr('Review & submit', 'ทบทวนและส่ง')}
+          </button>
+        )}
+      </div>
+
+      <details className="rounded-xl bg-white p-4 shadow-md ring-1 ring-slate-200">
+        <summary className="cursor-pointer text-sm font-bold text-slate-700">{tr('All questions', 'ข้อทั้งหมด')}</summary>
+        <QuestionPalette session={session} current={index} onSelect={goTo} />
+      </details>
+    </div>
+  )
+}
+
+/** Grid of question numbers: answered, flagged and current at a glance. */
+function QuestionPalette({ session, current, onSelect }: { session: MockSession; current: number; onSelect: (index: number) => void }) {
+  const { tr } = useLang()
+  return (
+    <div className="mt-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5">
+        {session.ids.map((id, i) => {
+          const answered = (session.answers[i] ?? []).length > 0
+          const flagged = session.flagged.includes(i)
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelect(i)}
+              aria-current={i === current ? 'step' : undefined}
+              aria-label={`${tr('Question', 'ข้อ')} ${i + 1}${answered ? '' : tr(', unanswered', ' ยังไม่ตอบ')}${flagged ? tr(', flagged', ' ติดธง') : ''}`}
+              className={`relative h-10 rounded-lg text-sm font-bold tabular-nums ring-2 transition-colors ${
+                answered ? 'bg-sky-500 text-white ring-sky-500' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50'
+              } ${i === current ? 'outline outline-2 outline-offset-2 outline-orange-500' : ''}`}
+            >
+              {i + 1}
+              {flagged && <span className="absolute -right-1 -top-1 text-xs" aria-hidden="true">🚩</span>}
+            </button>
+          )
+        })}
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        <span className="mr-3 inline-block h-3 w-3 rounded bg-sky-500 align-middle" /> {tr('Answered', 'ตอบแล้ว')}
+        <span className="mx-3 inline-block h-3 w-3 rounded ring-2 ring-slate-300 align-middle" /> {tr('Not answered', 'ยังไม่ตอบ')}
+        <span className="ml-3">🚩 {tr('Flagged', 'ติดธง')}</span>
+      </p>
+    </div>
+  )
+}
+
+type ResultFilter = 'all' | 'wrong' | 'flagged'
+
+function MockResultView({ session, questions, onNew }: { session: MockSession; questions: readonly ExamQuestion[]; onNew: () => void }) {
+  const course = useCourse()
+  const coursePath = useCoursePath()
+  const { tr } = useLang()
+  const result = gradeMock(session, questions, course.mockExam)
+  const shown = useCountUp(result.score, 1100)
+  const [filter, setFilter] = useState<ResultFilter>('all')
+
+  useEffect(() => {
+    if (result.passed) playSound('pass')
+  }, [result.passed])
+
+  const visible = questions
+    .map((question, i) => ({ question, i }))
+    .filter(({ i }) => (filter === 'wrong' ? result.wrong.includes(i) : filter === 'flagged' ? session.flagged.includes(i) : true))
+
+  const filters: { id: ResultFilter; label: string; count: number }[] = [
+    { id: 'all', label: tr('All', 'ทั้งหมด'), count: questions.length },
+    { id: 'wrong', label: tr('Wrong or blank', 'ผิดหรือไม่ได้ตอบ'), count: result.wrong.length },
+    { id: 'flagged', label: tr('Flagged', 'ติดธง'), count: session.flagged.length },
+  ]
+
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="relative overflow-hidden rounded-xl bg-white p-8 text-center shadow-md ring-1 ring-slate-200">
+        {result.passed && <Confetti />}
+        <p className="text-sm font-medium text-slate-500">
+          {tr('Mock exam', 'สอบจำลอง')} · {course.code}
+        </p>
+        <div className="mt-2 flex items-center justify-center gap-4">
+          <p className={`text-6xl font-black tabular-nums ${result.passed ? 'text-green-600' : 'text-orange-600'}`} aria-label={`${result.score} / 1000`}>
+            {shown}
+            <span className="text-2xl text-slate-400">/1000</span>
+          </p>
+          <span
+            className={`pass-badge rounded-xl px-3 py-1.5 text-lg font-black uppercase tracking-wide text-white ${
+              result.passed ? 'bg-green-500 shadow-[0_4px_0_#15803d]' : 'bg-slate-500 shadow-[0_4px_0_#334155]'
+            }`}
+          >
+            {result.passed ? tr('Pass', 'ผ่าน') : tr('Fail', 'ไม่ผ่าน')}
+          </span>
+        </div>
+        <p className="mt-1 text-slate-600">
+          {tr('Correct', 'ตอบถูก')} <strong className="tabular-nums">{result.correct}</strong> {tr('out of', 'จาก')}{' '}
+          <span className="tabular-nums">{result.total}</span> · {tr('pass mark', 'เกณฑ์ผ่าน')} {course.mockExam.passScore} ·{' '}
+          {tr('time used', 'ใช้เวลา')} <span className="tabular-nums">{formatClock(result.usedMs)}</span>
+        </p>
+        {session.timedOut === true && (
+          <p className="mt-1 text-sm font-semibold text-red-600">{tr('Time ran out: the exam was submitted automatically.', 'หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ')}</p>
+        )}
+        <p className="mx-auto mt-3 max-w-xl text-xs text-slate-500">
+          {tr(
+            'Estimated score: the real exam uses scaled scoring and includes 15 unscored questions, so treat this as a guide, not a prediction.',
+            'คะแนนนี้เป็นค่าประมาณ ข้อสอบจริงคิดคะแนนแบบ scaled และมี 15 ข้อที่ไม่นับคะแนน ใช้เป็นแนวทาง ไม่ใช่การทำนายผล',
+          )}
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              onNew()
+              window.scrollTo({ top: 0 })
+            }}
+            className="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-6 py-3 text-base text-white hover:bg-orange-600"
+          >
+            <IconBolt className="h-5 w-5" />
+            {tr('New mock exam', 'สอบจำลองชุดใหม่')}
+          </button>
+          {result.wrong.length > 0 && (
+            <Link
+              to={`${coursePath(EXAM_PREPPER_PATH)}${studySearch({ ...DEFAULT_STUDY_SETTINGS, filter: 'wrong' })}`}
+              className="rounded-2xl bg-white px-6 py-3 text-base font-extrabold text-slate-700 ring-2 ring-sky-300 hover:bg-sky-50"
+            >
+              {tr('Study the wrong answers', 'ทบทวนข้อที่ผิด')}
+            </Link>
+          )}
+        </div>
+      </section>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Show questions', 'แสดงข้อ')}>
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-bold ring-2 ${
+              filter === f.id ? 'bg-sky-500 text-white ring-sky-500' : 'bg-white text-slate-700 ring-slate-200 hover:bg-sky-50'
+            }`}
+          >
+            {f.label} <span className="tabular-nums opacity-80">{f.count}</span>
+          </button>
+        ))}
+      </div>
+
+      {visible.map(({ question, i }) => (
+        <div key={question.id} className="flex flex-col gap-1">
+          {(session.answers[i] ?? []).length === 0 && (
+            <p className="text-xs font-bold text-red-600">
+              {tr('Not answered', 'ไม่ได้ตอบ')} · {tr('correct', 'ข้อถูก')} {question.correct.map((c) => LETTERS[c]).join(', ')}
+            </p>
+          )}
+          <QuestionCard number={i + 1} question={question} picked={session.answers[i] ?? []} reveal showDiscussion highlight />
+        </div>
+      ))}
+    </div>
+  )
+}

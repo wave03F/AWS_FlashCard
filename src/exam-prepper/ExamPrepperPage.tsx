@@ -6,7 +6,7 @@ import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
-import { buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
+import { MOCK_SEARCH, buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
 import { playSound, prefersReducedMotion, useCountUp, useFocusAidsSetting, useHighlightSetting } from './feedback'
 import { BrakeNotice, ConditionChecklist, FocusAidsToggle } from './FocusAids'
@@ -16,6 +16,7 @@ import { ComboBadge, GoalReached, HighlightToggle, SoundToggle } from './GameBit
 import { recordPracticeInBrowser } from './practiceStore'
 import { EXAM_QUESTIONS } from './questions'
 import { QuestionCard } from './QuestionCard'
+import { MockExam } from './MockExam'
 import { StudyMode } from './StudyMode'
 import { recordAnswerInBrowser, useStudyList } from './studyStore'
 import type { ExamQuestion } from './types'
@@ -31,6 +32,7 @@ export function ExamPrepperPage() {
   if (view === 'exam' && bank.length > 0) return <ExamSession key={key} bank={bank} settings={settings} />
   if (view === 'all' && bank.length > 0) return <AllQuestions bank={bank} print={print} />
   if (view === 'study' && bank.length > 0) return <StudyMode bank={bank} settings={study} />
+  if (view === 'mock' && bank.length > 0) return <MockExam bank={bank} />
   return <Intro bank={bank} />
 }
 
@@ -62,6 +64,9 @@ function StudyLinks({ tone }: { tone: 'light' | 'dark' }) {
 
   return (
     <>
+      <Link to={`${coursePath(EXAM_PREPPER_PATH)}${MOCK_SEARCH}`} className={pill}>
+        ⏱ {tr(`Mock exam · ${course.mockExam.questions} Q / ${course.mockExam.minutes} min`, `สอบจำลอง · ${course.mockExam.questions} ข้อ / ${course.mockExam.minutes} นาที`)}
+      </Link>
       <Link to={to('all')} className={pill}>
         {tr('Study mode', 'โหมดทบทวน')}
       </Link>
