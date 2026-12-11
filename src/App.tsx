@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SkyBackground } from './components/layout/SkyBackground'
 import { CourseLayout } from './courses/CourseLayout'
 import { ExamPrepperPage } from './exam-prepper/ExamPrepperPage'
-import { AIF_COURSE, CLF_COURSE } from './courses/courses'
+import { AIF_COURSE, CLF_COURSE, ONLINE_LEADERBOARD_ENABLED } from './courses/courses'
 import { CafPage } from './pages/CafPage'
 import { CustomMatchPage } from './pages/CustomMatchPage'
 import { FlashCardPage } from './pages/FlashCardPage'
@@ -65,7 +65,7 @@ function AppRoutes() {
         <Route path="quiz" element={<QuizPage />} />
         <Route path="match" element={<MatchGamePage />} />
         <Route path="custom-match" element={<CustomMatchPage />} />
-        <Route path="leaderboard" element={<LeaderboardPage />} />
+        {ONLINE_LEADERBOARD_ENABLED && <Route path="leaderboard" element={<LeaderboardPage />} />}
         <Route path="exam-prepper" element={<ExamPrepperPage />} />
         <Route path="*" element={<Navigate to={CLF_COURSE.basePath} replace />} />
       </Route>

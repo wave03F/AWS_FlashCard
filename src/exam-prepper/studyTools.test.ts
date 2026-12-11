@@ -2,6 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { CLUES, cluesInText, highlightSegments } from './keywords'
 import { readStudyList, recordAnswer, studyListKey, writeStudyList } from './studyStore'
 import { PRACTICE_KEY, addPractice, practiceStats, readPractice } from './practiceStore'
+import { reportIssueUrl } from './report'
+
+describe('report a problem link', () => {
+  it('pre-fills a GitHub issue with the question id, answer and page', () => {
+    const url = new URL(
+      reportIssueUrl(
+        { id: 'clf-042', question: 'Which service stores objects?\nSecond line', choices: ['S3', 'EC2', 'RDS'], correct: [0, 2] },
+        'CLF-C02',
+        'https://example.com/clf/exam-prepper?view=study',
+      ),
+    )
+    expect(url.origin + url.pathname).toBe('https://github.com/wave03F/AWS_FlashCard/issues/new')
+    expect(url.searchParams.get('title')).toBe('[Exam Prepper] clf-042: ')
+    const body = url.searchParams.get('body') ?? ''
+    expect(body).toContain('clf-042 (CLF-C02)')
+    expect(body).toContain('**Current answer:** A, C')
+    expect(body).toContain('Which service stores objects?')
+    expect(body).not.toContain('Second line')
+    expect(body).toContain('https://example.com/clf/exam-prepper?view=study')
+  })
+})
 
 describe('daily practice', () => {
   it('counts a streak that ends today or yesterday', () => {

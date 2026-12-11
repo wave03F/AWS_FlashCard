@@ -70,6 +70,12 @@ export interface CourseConfig {
   topics: readonly Topic[]
 }
 
+/**
+ * The online leaderboard needs the Lambda API, which is not deployed yet. It stays
+ * hidden (menu, page, footer note) until the build sets VITE_ONLINE_LEADERBOARD=on.
+ */
+export const ONLINE_LEADERBOARD_ENABLED: boolean = import.meta.env.VITE_ONLINE_LEADERBOARD === 'on'
+
 export const CLF_COURSE: CourseConfig = {
   id: 'clf',
   code: 'CLF-C02',
@@ -89,7 +95,7 @@ export const CLF_COURSE: CourseConfig = {
     { to: '/learn', label: 'Learn', labelTh: 'เรียนรู้' },
     { to: '/flashcards', label: 'Flash Cards', labelTh: 'Flash Cards' },
     { to: '/match', label: 'Match Game', labelTh: 'เกมจับคู่' },
-    { to: '/leaderboard', label: 'Leaderboard', labelTh: 'อันดับออนไลน์' },
+    ...(ONLINE_LEADERBOARD_ENABLED ? [{ to: '/leaderboard', label: 'Leaderboard', labelTh: 'อันดับออนไลน์' }] : []),
   ],
   moreLinks: [
     { to: '/quiz', label: 'Quiz', labelTh: 'ควิซ' },
@@ -100,7 +106,7 @@ export const CLF_COURSE: CourseConfig = {
     { to: '/responsibility', label: 'Shared Responsibility', labelTh: 'Shared Responsibility' },
     { to: '/custom-match', label: 'Custom Match', labelTh: 'จับคู่กำหนดเอง' },
   ],
-  hasOnlineLeaderboard: true,
+  hasOnlineLeaderboard: ONLINE_LEADERBOARD_ENABLED,
   quiz: { questions: quizQuestions, domains: QUIZ_DOMAINS },
   matchDecks,
   matchGroupById,

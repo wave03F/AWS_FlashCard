@@ -1,6 +1,8 @@
 import { IconCheck, IconCross, IconStar } from '../components/ui/Icons'
 import { useLang } from '../i18n/LanguageContext'
+import { useCourse } from '../courses/CourseContext'
 import { HighlightedText } from './HighlightedText'
+import { reportIssueUrl } from './report'
 import type { ExamQuestion } from './types'
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
@@ -18,6 +20,8 @@ export interface QuestionCardProps {
   bookmark?: { on: boolean; toggle: () => void }
   /** Bounce right picks and shake wrong picks when the answer is revealed. */
   animateFeedback?: boolean
+  /** Show "Report a problem" once the answer is revealed (default true). */
+  report?: boolean
   /** Omit to make the card read-only. */
   onPick?: (choice: number) => void
 }
@@ -57,6 +61,7 @@ export function QuestionCard({
   highlight = false,
   bookmark,
   animateFeedback = false,
+  report = true,
   onPick,
 }: QuestionCardProps) {
   const { tr } = useLang()
@@ -127,6 +132,32 @@ export function QuestionCard({
           <p className="whitespace-pre-line text-sm leading-relaxed text-amber-900">{explanation}</p>
         </section>
       )}
+      {reveal && report && (
+        <div className="mt-2 flex justify-end">
+          <ReportLink question={question} />
+        </div>
+      )}
     </article>
+  )
+}
+
+/** Opens a pre-filled GitHub issue so testers can flag a wrong answer or explanation. */
+export function ReportLink({ question }: { question: ExamQuestion }) {
+  const course = useCourse()
+  const { tr } = useLang()
+  const href = reportIssueUrl(question, course.code, typeof window === 'undefined' ? '' : window.location.href)
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 underline-offset-2 hover:text-red-600 hover:underline print:hidden"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
+        <path d="M5 21V4h9l.5 2H20v9h-6l-.5-2H7v8z" />
+      </svg>
+      {tr('Report a problem with this question', 'แจ้งเฉลยหรือคำอธิบายผิด')}
+      <span className="sr-only">{tr('(opens GitHub in a new tab)', '(เปิด GitHub ในแท็บใหม่)')}</span>
+    </a>
   )
 }
