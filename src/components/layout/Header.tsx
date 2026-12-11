@@ -4,6 +4,7 @@ import { useCourse, useCoursePath } from '../../courses/CourseContext'
 import { COURSE_LOGOS } from '../../courses/courseLogos'
 import { useLang } from '../../i18n/LanguageContext'
 import { ExamPrepperHeaderButton } from '../../exam-prepper/ExamPrepperButton'
+import { PracticeBadge } from '../../exam-prepper/GameBits'
 import { LanguageToggle } from '../ui/LanguageToggle'
 
 interface HeaderProps {
@@ -99,7 +100,8 @@ export function Header({ masteredCount, totalCount }: HeaderProps) {
           </span>
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <PracticeBadge />
           <p className="rounded-full bg-sunny-300 px-3 py-1 text-sm font-bold text-slate-900 shadow-[inset_0_-3px_0_rgba(0,0,0,0.12)]">
             {tr('Mastered', 'จำได้แล้ว')}{' '}
             <strong className="tabular-nums">

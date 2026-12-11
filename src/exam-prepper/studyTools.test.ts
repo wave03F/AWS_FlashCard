@@ -1,6 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { CLUES, cluesInText, highlightSegments } from './keywords'
 import { readStudyList, recordAnswer, studyListKey, writeStudyList } from './studyStore'
+import { PRACTICE_KEY, addPractice, practiceStats, readPractice } from './practiceStore'
+
+describe('daily practice', () => {
+  it('counts a streak that ends today or yesterday', () => {
+    const days = { '2026-03-01': 4, '2026-03-02': 12, '2026-03-03': 1 }
+    expect(practiceStats(days, '2026-03-03')).toEqual({ today: 1, goal: 10, goalMet: false, streak: 3 })
+    // Nothing yet today: yesterday's streak is still alive.
+    expect(practiceStats(days, '2026-03-04').streak).toBe(3)
+    // A missed day breaks it.
+    expect(practiceStats(days, '2026-03-05').streak).toBe(0)
+    expect(practiceStats({ '2026-03-02': 12 }, '2026-03-02').goalMet).toBe(true)
+  })
+
+  it('handles month boundaries and adds answers', () => {
+    let days = addPractice({}, '2026-02-28')
+    days = addPractice(days, '2026-03-01')
+    days = addPractice(days, '2026-03-01')
+    expect(days).toEqual({ '2026-02-28': 1, '2026-03-01': 2 })
+    expect(practiceStats(days, '2026-03-01').streak).toBe(2)
+  })
+
+  it('ignores malformed storage', () => {
+    const storage = memoryStorage({ [PRACTICE_KEY]: '{"2026-01-01":3,"bad":5,"2026-01-02":-1,"2026-01-03":"x"}' })
+    expect(readPractice(storage)).toEqual({ '2026-01-01': 3 })
+    expect(readPractice(memoryStorage({ [PRACTICE_KEY]: '[1,2]' }))).toEqual({})
+  })
+})
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))

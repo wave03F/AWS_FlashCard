@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { Confetti } from '../components/ui/Confetti'
 import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
 import { buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
+import { playSound, useCountUp } from './feedback'
+import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
+import { recordPracticeInBrowser } from './practiceStore'
 import { EXAM_QUESTIONS } from './questions'
 import { QuestionCard } from './QuestionCard'
 import { StudyMode } from './StudyMode'
@@ -135,6 +140,9 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const [answers, setAnswers] = useState<number[][]>([])
   const [finished, setFinished] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [combo, setCombo] = useState(0)
+  const [goalJustMet, setGoalJustMet] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   /** Deals a fresh exam with the same settings and starts from question 1. */
   const retry = () => {
@@ -144,6 +152,9 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     setSubmitted(false)
     setAnswers([])
     setFinished(false)
+    setCombo(0)
+    setGoalJustMet(false)
+    setAttempt((value) => value + 1)
     window.scrollTo({ top: 0 })
   }
 
@@ -160,8 +171,16 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const submit = () => {
     if (picked.length === 0 || current === undefined) return
     setAnswers((list) => [...list, picked])
+    const correct = isAnswerCorrect(current, picked)
     // Wrong answers go to the study list; a right answer takes the question off it.
-    recordAnswerInBrowser(course.id, current.id, isAnswerCorrect(current, picked))
+    recordAnswerInBrowser(course.id, current.id, correct)
+    const goalMet = recordPracticeInBrowser()
+    if (goalMet) setGoalJustMet(true)
+    // Combo and sounds give the result away, so only use them when answers are shown.
+    if (settings.showAnswer) {
+      setCombo((value) => (correct ? value + 1 : 0))
+      playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
+    }
     // Without instant feedback there is nothing to read, so go straight on.
     if (settings.showAnswer || settings.showDiscussion) setSubmitted(true)
     else advance()
@@ -200,17 +219,9 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     )
     return (
       <div className="flex flex-col gap-5">
-        <section className="rounded-xl bg-white p-8 text-center shadow-md ring-1 ring-slate-200">
-          <p className="text-sm font-medium text-slate-500">Exam Prepper</p>
-          <p className={`mt-2 text-5xl font-bold tabular-nums ${percent >= 70 ? 'text-green-600' : 'text-orange-600'}`}>
-            {percent}%
-          </p>
-          <p className="mt-1 text-slate-600">
-            {tr('Correct', 'ตอบถูก')} <strong className="tabular-nums">{score}</strong> {tr('out of', 'จาก')}{' '}
-            <span className="tabular-nums">{questions.length}</span>
-          </p>
-          <div className="mt-6">{actions}</div>
-        </section>
+        <ResultHero key={attempt} percent={percent} score={score} total={questions.length}>
+          {actions}
+        </ResultHero>
         {questions.map((question, i) => (
           <QuestionCard
             key={question.id}
@@ -236,6 +247,15 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         <p className="text-sm text-slate-500">
           {tr('Question', 'ข้อ')} <strong className="tabular-nums text-slate-700">{index + 1}</strong> / {questions.length}
         </p>
+        <span className="ml-auto">
+          <SoundToggle />
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-sky-400 to-green-400 transition-[width] duration-500"
+          style={{ width: `${((index + (submitted ? 1 : 0)) / questions.length) * 100}%` }}
+        />
       </div>
 
       <QuestionCard
@@ -246,10 +266,11 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         showDiscussion={submitted && settings.showDiscussion}
         highlight={submitted}
         bookmark={bookmarkFor(current.id)}
+        animateFeedback
         onPick={submitted ? undefined : togglePick}
       />
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         {!submitted ? (
           <button
             type="button"
@@ -268,8 +289,54 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
             {index + 1 >= questions.length ? tr('See score', 'ดูคะแนน') : tr('Next question', 'ข้อถัดไป')}
           </button>
         )}
+        {submitted && settings.showAnswer && <ComboBadge combo={combo} />}
+        {submitted && goalJustMet && <GoalReached />}
       </div>
     </div>
+  )
+}
+
+const PASS_PERCENT = 70
+
+/** Score card: counts up, and celebrates with confetti and a sound at 70% or more. */
+function ResultHero({ percent, score, total, children }: { percent: number; score: number; total: number; children: ReactNode }) {
+  const { tr } = useLang()
+  const passed = percent >= PASS_PERCENT
+  const shown = useCountUp(percent)
+
+  useEffect(() => {
+    if (passed) playSound('pass')
+  }, [passed])
+
+  const message = passed
+    ? percent === 100
+      ? tr('Perfect score! You nailed every question.', 'เต็ม 100! ตอบถูกทุกข้อ')
+      : tr('You passed! Keep the streak going.', 'ผ่านแล้ว! ฝึกต่อให้ต่อเนื่องนะ')
+    : percent >= 50
+      ? tr(`Almost there. ${PASS_PERCENT}% passes. Review the wrong answers and try again.`, `อีกนิดเดียว ผ่านที่ ${PASS_PERCENT}% ทบทวนข้อที่ผิดแล้วลองใหม่`)
+      : tr('Every attempt teaches you something. Study the explanations below, then go again.', 'ทุกครั้งที่ทำคือการเรียนรู้ อ่านคำอธิบายด้านล่างแล้วลองอีกครั้ง')
+
+  return (
+    <section className="relative overflow-hidden rounded-xl bg-white p-8 text-center shadow-md ring-1 ring-slate-200">
+      {passed && <Confetti />}
+      <p className="text-sm font-medium text-slate-500">Exam Prepper</p>
+      <div className="mt-2 flex items-center justify-center gap-4">
+        <p className={`text-6xl font-black tabular-nums ${passed ? 'text-green-600' : 'text-orange-600'}`} aria-label={`${percent}%`}>
+          {shown}%
+        </p>
+        {passed && (
+          <span className="pass-badge rounded-xl bg-green-500 px-3 py-1.5 text-lg font-black uppercase tracking-wide text-white shadow-[0_4px_0_#15803d]">
+            {tr('Passed', 'ผ่าน')}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-slate-600">
+        {tr('Correct', 'ตอบถูก')} <strong className="tabular-nums">{score}</strong> {tr('out of', 'จาก')}{' '}
+        <span className="tabular-nums">{total}</span>
+      </p>
+      <p className={`mt-2 font-bold ${passed ? 'text-green-700' : 'text-slate-700'}`}>{message}</p>
+      <div className="mt-6">{children}</div>
+    </section>
   )
 }
 

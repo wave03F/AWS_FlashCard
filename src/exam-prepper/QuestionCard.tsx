@@ -16,6 +16,8 @@ export interface QuestionCardProps {
   highlight?: boolean
   /** Shows a star button when given. */
   bookmark?: { on: boolean; toggle: () => void }
+  /** Bounce right picks and shake wrong picks when the answer is revealed. */
+  animateFeedback?: boolean
   /** Omit to make the card read-only. */
   onPick?: (choice: number) => void
 }
@@ -54,6 +56,7 @@ export function QuestionCard({
   showDiscussion,
   highlight = false,
   bookmark,
+  animateFeedback = false,
   onPick,
 }: QuestionCardProps) {
   const { tr } = useLang()
@@ -86,6 +89,7 @@ export function QuestionCard({
           let tone = isPicked ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-white'
           if (reveal && isRight) tone = 'border-green-400 bg-green-50'
           else if (reveal && isPicked) tone = 'border-red-400 bg-red-50'
+          if (animateFeedback && reveal && isPicked) tone += isRight ? ' answer-pop' : ' answer-shake'
 
           const content = (
             <>

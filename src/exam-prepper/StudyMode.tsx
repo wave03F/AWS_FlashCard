@@ -8,6 +8,9 @@ import type { StudyFilter, StudySettings } from './examSettings'
 import { cluesInText } from './keywords'
 import { LETTERS, QuestionCard, useExplanation } from './QuestionCard'
 import { recordAnswerInBrowser, useStudyList } from './studyStore'
+import { playSound } from './feedback'
+import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
+import { recordPracticeInBrowser } from './practiceStore'
 import type { ExamQuestion } from './types'
 
 /**
@@ -53,12 +56,15 @@ export function StudyMode({ bank, settings }: { bank: readonly ExamQuestion[]; s
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {tr('Study mode', 'โหมดทบทวน')} <span className="text-base font-semibold text-slate-500">{course.code}</span>
         </h1>
-        <p className="text-xs text-slate-500">
-          {tr(
-            'Keys: ← → move · Space reveal · 1-8 pick · B bookmark',
-            'ปุ่มลัด: ← → เปลี่ยนข้อ · Space เฉลย · 1-8 เลือกตัวเลือก · B บุ๊กมาร์ก',
-          )}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs text-slate-500">
+            {tr(
+              'Keys: ← → move · Space reveal · 1-8 pick · B bookmark',
+              'ปุ่มลัด: ← → เปลี่ยนข้อ · Space เฉลย · 1-8 เลือกตัวเลือก · B บุ๊กมาร์ก',
+            )}
+          </p>
+          <SoundToggle />
+        </div>
       </div>
 
       <section className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-md ring-1 ring-slate-200">
@@ -137,6 +143,8 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
+  const [combo, setCombo] = useState(0)
+  const [goalJustMet, setGoalJustMet] = useState(false)
 
   const current = questions[Math.min(index, questions.length - 1)]
   const reveal = settings.reveal === 'instant' || checked
@@ -146,6 +154,7 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
     setIndex((value) => Math.min(Math.max(value + delta, 0), questions.length - 1))
     setPicked([])
     setChecked(false)
+    setGoalJustMet(false)
   }
 
   const pick = (choice: number) => {
@@ -156,7 +165,12 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
   const check = () => {
     if (reveal || current === undefined || picked.length === 0) return
     setChecked(true)
-    recordAnswerInBrowser(course.id, current.id, isAnswerCorrect(current, picked))
+    const correct = isAnswerCorrect(current, picked)
+    recordAnswerInBrowser(course.id, current.id, correct)
+    const goalMet = recordPracticeInBrowser()
+    if (goalMet) setGoalJustMet(true)
+    setCombo((value) => (correct ? value + 1 : 0))
+    playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
   }
 
   useEffect(() => {
@@ -236,8 +250,15 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
             showDiscussion={false}
             highlight
             bookmark={{ on: bookmarkIds.includes(current.id), toggle: () => toggleBookmark(current.id) }}
+            animateFeedback={checked}
             onPick={reveal ? undefined : pick}
           />
+          {checked && (combo >= 2 || goalJustMet) && (
+            <div className="flex flex-wrap gap-2">
+              <ComboBadge combo={combo} />
+              {goalJustMet && <GoalReached />}
+            </div>
+          )}
           {!reveal && (
             <button
               type="button"
