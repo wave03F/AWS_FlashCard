@@ -39,6 +39,7 @@ describe('exam prepper settings', () => {
       view: 'exam',
       settings,
       study: DEFAULT_STUDY_SETTINGS,
+      stage: '',
       print: false,
     })
     expect(parseExamSearch(examSearch('all', settings, true))).toMatchObject({ view: 'all', print: true })
@@ -46,8 +47,11 @@ describe('exam prepper settings', () => {
       view: 'intro',
       settings: DEFAULT_EXAM_SETTINGS,
       study: DEFAULT_STUDY_SETTINGS,
+      stage: '',
       print: false,
     })
+    expect(parseExamSearch('?view=boss&stage=s3<x>')).toMatchObject({ view: 'boss', stage: 's3x' })
+    expect(parseExamSearch('?view=journey').view).toBe('journey')
     expect(parseExamSearch('?view=exam&count=-3').settings.count).toBe(DEFAULT_EXAM_SETTINGS.count)
   })
 

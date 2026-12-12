@@ -24,14 +24,21 @@ export const DEFAULT_EXAM_SETTINGS: ExamSettings = {
 }
 
 /** What the Exam Prepper page shows; it is driven by the URL so it can be bookmarked. */
-export type ExamView = 'intro' | 'exam' | 'all' | 'study' | 'mock'
+export type ExamView = 'intro' | 'exam' | 'all' | 'study' | 'mock' | 'journey' | 'boss'
 
 /** Query string of the timed mock exam. */
 export const MOCK_SEARCH = '?view=mock'
+/** Query string of the Cloud Journey page (level, missions, map, badges). */
+export const JOURNEY_SEARCH = '?view=journey'
+
+/** Query string of a stage's boss challenge. */
+export function bossSearch(stageId: string): string {
+  return `?${new URLSearchParams({ view: 'boss', stage: stageId }).toString()}`
+}
 
 /** Which questions study mode walks through. */
-export type StudyFilter = 'all' | 'wrong' | 'bookmarks' | 'review'
-export const STUDY_FILTERS: readonly StudyFilter[] = ['all', 'wrong', 'bookmarks', 'review']
+export type StudyFilter = 'all' | 'wrong' | 'misconceptions' | 'bookmarks' | 'review'
+export const STUDY_FILTERS: readonly StudyFilter[] = ['all', 'wrong', 'misconceptions', 'bookmarks', 'review']
 
 /** Study mode: show the answer at once, or let the learner answer first. */
 export type RevealMode = 'instant' | 'try'
@@ -63,13 +70,15 @@ export function isMarkedReview(question: ExamQuestion): boolean {
 export function filterStudyQuestions(
   bank: readonly ExamQuestion[],
   settings: Pick<StudySettings, 'filter' | 'query'>,
-  lists: { wrong: readonly string[]; bookmarks: readonly string[] },
+  lists: { wrong: readonly string[]; bookmarks: readonly string[]; misconceptions?: readonly string[] },
 ): ExamQuestion[] {
   const wrong = new Set(lists.wrong)
   const bookmarks = new Set(lists.bookmarks)
+  const misconceptions = new Set(lists.misconceptions ?? [])
   const query = settings.query.trim().toLowerCase()
   return chronologicalOrder(bank).filter((question) => {
     if (settings.filter === 'wrong' && !wrong.has(question.id)) return false
+    if (settings.filter === 'misconceptions' && !misconceptions.has(question.id)) return false
     if (settings.filter === 'bookmarks' && !bookmarks.has(question.id)) return false
     if (settings.filter === 'review' && !isMarkedReview(question)) return false
     if (query === '') return true
@@ -78,7 +87,7 @@ export function filterStudyQuestions(
 }
 
 /** Builds the query string the dialog navigates to. */
-export function examSearch(view: Exclude<ExamView, 'intro' | 'study' | 'mock'>, settings: ExamSettings, print = false): string {
+export function examSearch(view: 'exam' | 'all', settings: ExamSettings, print = false): string {
   const params = new URLSearchParams({ view })
   if (view === 'exam') {
     params.set('count', String(settings.count))
@@ -97,10 +106,13 @@ export function parseExamSearch(search: string): {
   settings: ExamSettings
   study: StudySettings
   print: boolean
+  /** Stage id of a boss challenge ("" when absent). */
+  stage: string
 } {
   const params = new URLSearchParams(search)
   const raw = params.get('view')
-  const view: ExamView = raw === 'exam' || raw === 'all' || raw === 'study' || raw === 'mock' ? raw : 'intro'
+  const VIEWS: readonly ExamView[] = ['exam', 'all', 'study', 'mock', 'journey', 'boss']
+  const view: ExamView = VIEWS.find((v) => v === raw) ?? 'intro'
   const rawFilter = params.get('filter')
   const study: StudySettings = {
     filter: STUDY_FILTERS.find((filter) => filter === rawFilter) ?? DEFAULT_STUDY_SETTINGS.filter,
@@ -115,6 +127,7 @@ export function parseExamSearch(search: string): {
   return {
     view,
     study,
+    stage: (params.get('stage') ?? '').replace(/[^a-z0-9-]/gi, '').slice(0, 32),
     print: params.get('print') === '1',
     settings: {
       count: Number.isFinite(count) && count > 0 ? count : DEFAULT_EXAM_SETTINGS.count,

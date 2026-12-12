@@ -4,9 +4,9 @@ import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import { useLang } from '../i18n/LanguageContext'
-import { DEFAULT_EXAM_SETTINGS, DEFAULT_STUDY_SETTINGS, MOCK_SEARCH, examSearch, lastUpdated, studySearch } from './examSettings'
+import { DEFAULT_EXAM_SETTINGS, DEFAULT_STUDY_SETTINGS, JOURNEY_SEARCH, MOCK_SEARCH, examSearch, lastUpdated, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
-import { EXAM_QUESTIONS } from './questions'
+import { useExamBank } from './questions'
 
 /** Route segment of the Exam Prepper page inside each course. */
 export const EXAM_PREPPER_PATH = '/exam-prepper'
@@ -69,14 +69,16 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  const bank = EXAM_QUESTIONS[course.id]
+  const { bank, status } = useExamBank(course.id)
+  const loading = status === 'loading'
   const total = bank.length
   const updated = lastUpdated(bank)
   const [settings, setSettings] = useState<ExamSettings>(DEFAULT_EXAM_SETTINGS)
-  // Start at the default size, but never above what the bank holds.
-  const [countText, setCountText] = useState(() =>
-    String(total > 0 ? Math.min(DEFAULT_EXAM_SETTINGS.count, total) : DEFAULT_EXAM_SETTINGS.count),
-  )
+  // The default size, but never above what the bank holds (banks smaller than 5 are possible).
+  const [countText, setCountText] = useState(String(DEFAULT_EXAM_SETTINGS.count))
+  useEffect(() => {
+    if (total > 0) setCountText((text) => String(Math.min(Number.parseInt(text, 10) || DEFAULT_EXAM_SETTINGS.count, total)))
+  }, [total])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -165,7 +167,7 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
         <dl className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-sky-50 px-4 py-3 ring-2 ring-sky-100">
             <dt className="text-xs font-bold text-sky-700">{tr('Total questions available', 'จำนวนข้อทั้งหมด')}</dt>
-            <dd className="mt-0.5 text-3xl font-black tabular-nums text-slate-900">{total}</dd>
+            <dd className="mt-0.5 text-3xl font-black tabular-nums text-slate-900">{loading ? '…' : total}</dd>
           </div>
           <div className="rounded-2xl bg-amber-50 px-4 py-3 ring-2 ring-amber-100">
             <dt className="text-xs font-bold text-amber-700">{tr('Last updated', 'อัปเดตล่าสุด')}</dt>
@@ -213,7 +215,17 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
           ))}
         </div>
 
-        {total === 0 && (
+        {loading && (
+          <p role="status" className="rounded-2xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-2 ring-sky-100">
+            {tr('Loading the question bank…', 'กำลังโหลดคลังข้อสอบ…')}
+          </p>
+        )}
+        {status === 'error' && (
+          <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-2 ring-red-200">
+            {tr('Could not load the questions. Check your connection and reload the page.', 'โหลดข้อสอบไม่สำเร็จ ตรวจการเชื่อมต่อแล้วโหลดหน้าใหม่')}
+          </p>
+        )}
+        {status === 'ready' && total === 0 && (
           <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 ring-2 ring-amber-200">
             {tr('No questions in this bank yet. Check back soon.', 'ยังไม่มีข้อสอบในคลังนี้ แวะกลับมาเร็ว ๆ นี้')}
           </p>
@@ -243,6 +255,15 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
                 `· ${course.mockExam.questions} ข้อ · ${course.mockExam.minutes} นาที`,
               )}
             </span>
+          </button>
+          <button
+            type="button"
+            disabled={total === 0}
+            onClick={() => go(JOURNEY_SEARCH)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-base font-extrabold text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          >
+            🗺️ Cloud Journey
+            <span className="text-xs font-bold opacity-90">{tr('· stages, missions, badges', '· ด่าน ภารกิจ เหรียญรางวัล')}</span>
           </button>
           <button
             type="button"

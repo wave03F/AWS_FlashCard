@@ -13,6 +13,9 @@ import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
 import { recordPracticeInBrowser } from './practiceStore'
 import { toggleEliminated } from './focusAidsLogic'
 import type { ExamQuestion } from './types'
+import type { Confidence } from './journey/journeyLogic'
+import { recordJourneyAnswer, useJourney } from './journey/journeyStore'
+import { ConfidencePicker } from './journey/JourneyUI'
 
 /**
  * Study mode: walk through questions with clue phrases highlighted and the
@@ -26,6 +29,7 @@ export function StudyMode({ bank, settings }: { bank: readonly ExamQuestion[]; s
   const wrong = useStudyList(course.id, 'wrong')
   const bookmarks = useStudyList(course.id, 'bookmarks')
   const [queryText, setQueryText] = useState(settings.query)
+  const journey = useJourney()
 
   const update = (next: Partial<StudySettings>) =>
     navigate(`${coursePath(EXAM_PREPPER_PATH)}${studySearch({ ...settings, ...next })}`, { replace: true })
@@ -43,12 +47,14 @@ export function StudyMode({ bank, settings }: { bank: readonly ExamQuestion[]; s
     wrong: bank.filter((q) => wrong.ids.includes(q.id)).length,
     bookmarks: bank.filter((q) => bookmarks.ids.includes(q.id)).length,
     review: bank.filter(isMarkedReview).length,
+    misconceptions: bank.filter((q) => journey.misconceptions.includes(q.id)).length,
   }
   const filterLabels: Record<StudyFilter, string> = {
     all: tr('All', 'ทั้งหมด'),
     wrong: tr('Answered wrong', 'ข้อที่ตอบผิด'),
     bookmarks: tr('Bookmarked', 'บุ๊กมาร์ก'),
     review: tr('Marked Review', 'ข้อที่ควรเช็ก'),
+    misconceptions: tr('Misconceptions', 'ความเข้าใจผิด'),
   }
 
   return (
@@ -120,6 +126,7 @@ export function StudyMode({ bank, settings }: { bank: readonly ExamQuestion[]; s
         settings={settings}
         wrongIds={wrong.ids}
         bookmarkIds={bookmarks.ids}
+        misconceptionIds={journey.misconceptions}
         toggleBookmark={bookmarks.toggle}
         clearWrong={wrong.clear}
       />
@@ -132,15 +139,19 @@ interface StudyDeckProps {
   settings: StudySettings
   wrongIds: readonly string[]
   bookmarkIds: readonly string[]
+  misconceptionIds: readonly string[]
   toggleBookmark: (id: string) => void
   clearWrong: () => void
 }
 
-function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clearWrong }: StudyDeckProps) {
+function StudyDeck({ bank, settings, wrongIds, bookmarkIds, misconceptionIds, toggleBookmark, clearWrong }: StudyDeckProps) {
   const course = useCourse()
   const { tr } = useLang()
   // Freeze the set when the deck opens, so answering a "wrong" question right does not reshuffle it.
-  const [questions] = useState(() => filterStudyQuestions(bank, settings, { wrong: wrongIds, bookmarks: bookmarkIds }))
+  const [questions] = useState(() =>
+    filterStudyQuestions(bank, settings, { wrong: wrongIds, bookmarks: bookmarkIds, misconceptions: misconceptionIds }),
+  )
+  const [confidence, setConfidence] = useState<Confidence | undefined>(undefined)
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -158,6 +169,7 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
     setChecked(false)
     setGoalJustMet(false)
     setEliminated([])
+    setConfidence(undefined)
   }
 
   const eliminate = (choice: number) => {
@@ -179,7 +191,15 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
     recordAnswerInBrowser(course.id, current.id, correct)
     const goalMet = recordPracticeInBrowser()
     if (goalMet) setGoalJustMet(true)
-    setCombo((value) => (correct ? value + 1 : 0))
+    const nextCombo = correct ? combo + 1 : 0
+    recordJourneyAnswer({
+      questionId: current.id,
+      correct,
+      mode: 'study',
+      combo: nextCombo,
+      ...(confidence === undefined ? {} : { confidence }),
+    })
+    setCombo(nextCombo)
     playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
   }
 
@@ -211,6 +231,10 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
       ),
       bookmarks: tr('No bookmarks yet. Tap the star on a question to save it.', 'ยังไม่มีบุ๊กมาร์ก กดดาวที่ข้อไหนก็ได้เพื่อเก็บไว้'),
       review: tr('No question here is marked Review.', 'ไม่มีข้อที่ติด Review'),
+      misconceptions: tr(
+        'No misconceptions yet. When you pick "Sure" and get it wrong, the question lands here.',
+        'ยังไม่มีข้อที่เข้าใจผิด ถ้าเลือก "มั่นใจ" แล้วตอบผิด ข้อนั้นจะมาอยู่ที่นี่',
+      ),
     }
     return (
       <section className="rounded-xl bg-white p-8 text-center text-slate-600 shadow-md ring-1 ring-slate-200">
@@ -271,6 +295,7 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, toggleBookmark, clea
               {goalJustMet && <GoalReached />}
             </div>
           )}
+          {!reveal && <ConfidencePicker value={confidence} onChange={setConfidence} />}
           {!reveal && (
             <button
               type="button"

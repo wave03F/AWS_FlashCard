@@ -108,6 +108,31 @@ export interface MockResult {
   usedMs: number
 }
 
+export interface DomainResult {
+  id: string
+  correct: number
+  total: number
+  percent: number
+}
+
+/** Score per exam domain, in the given domain order. Domains without questions are left out. */
+export function domainBreakdown(
+  session: MockSession,
+  questions: readonly ExamQuestion[],
+  domainIds: readonly string[],
+): DomainResult[] {
+  return domainIds.flatMap((id) => {
+    let total = 0
+    let correct = 0
+    questions.forEach((question, index) => {
+      if (question.domain !== id) return
+      total += 1
+      if (isAnswerCorrect(question, session.answers[index] ?? [])) correct += 1
+    })
+    return total === 0 ? [] : [{ id, correct, total, percent: Math.round((correct / total) * 100) }]
+  })
+}
+
 export function gradeMock(
   session: MockSession,
   questions: readonly ExamQuestion[],

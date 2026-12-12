@@ -2,6 +2,49 @@ import { describe, expect, it } from 'vitest'
 import { parseExamText } from '../parseExamText'
 import { AIF_EXAM_PARSE } from './aif'
 import { CLF_EXAM_PARSE } from './clf'
+import { loadExamBank } from './index'
+import { DEA_EXAM_PARSE } from './dea'
+import { DVA_EXAM_PARSE } from './dva'
+import { SAA_EXAM_PARSE } from './saa'
+import { SOA_EXAM_PARSE } from './soa'
+import { COURSE_IDS, DEA_COURSE, DVA_COURSE, EXAM_ONLY_COURSES, SAA_COURSE, SOA_COURSE } from '../../courses/courses'
+import { COURSE_LOGOS } from '../../courses/courseLogos'
+
+describe.each([
+  { course: SAA_COURSE, parse: SAA_EXAM_PARSE },
+  { course: DVA_COURSE, parse: DVA_EXAM_PARSE },
+  { course: SOA_COURSE, parse: SOA_EXAM_PARSE },
+  { course: DEA_COURSE, parse: DEA_EXAM_PARSE },
+])('$course.code exam-only course', ({ course, parse }) => {
+  it('question files parse without errors and only use known domains', () => {
+    expect(parse.errors).toEqual([])
+    const known = new Set(course.examDomains?.map((d) => d.id))
+    expect(parse.questions.filter((q) => q.domain !== undefined && !known.has(q.domain)).map((q) => q.id)).toEqual([])
+  })
+
+  it('uses the associate format and domain weights that add up to 100', () => {
+    expect(course.mockExam).toEqual({ questions: 65, minutes: 130, extraMinutes: 30, passScore: 720 })
+    expect(course.examDomains?.reduce((sum, d) => sum + d.weight, 0)).toBe(100)
+    expect(new Set(course.examDomains?.map((d) => d.id)).size).toBe(course.examDomains?.length)
+  })
+})
+
+describe('course list', () => {
+  it('has a logo for every course and unique base paths', () => {
+    for (const id of COURSE_IDS) expect(COURSE_LOGOS[id], id).toBeTruthy()
+    expect(EXAM_ONLY_COURSES.map((c) => c.basePath)).toEqual(['/saa', '/dva', '/soa', '/dea'])
+  })
+})
+
+describe('loadExamBank', () => {
+  it('loads each course bank on demand and caches it', async () => {
+    const clf = await loadExamBank('clf')
+    expect(clf).toHaveLength(719)
+    expect(await loadExamBank('clf')).toBe(clf)
+    expect(await loadExamBank('aif')).toHaveLength(450)
+    for (const id of ['saa', 'dva', 'soa', 'dea'] as const) expect(await loadExamBank(id)).toEqual([])
+  })
+})
 import type { ExamQuestion } from '../types'
 
 /** Ids of questions whose Keywords are missing or not copied from the question text. */
@@ -99,6 +142,12 @@ describe('parseExamText', () => {
         addedAt: '2026-01-02',
       },
     ])
+  })
+
+  it('reads an optional Domain line', () => {
+    const { questions, errors } = parseExamText('Question 3\nQ?\nA. a\nB. b\nAnswer: A\nDomain: Resilient', 'x')
+    expect(errors).toEqual([])
+    expect(questions[0].domain).toBe('resilient')
   })
 
   it('reports missing answers and out-of-range letters', () => {

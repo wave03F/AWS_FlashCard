@@ -22,7 +22,17 @@ import type {
 } from '../types'
 import { AIF_CATEGORIES, AIF_QUIZ_DOMAINS, CATEGORIES, QUIZ_DOMAINS } from '../types'
 
-export type CourseId = 'clf' | 'aif'
+export const COURSE_IDS = ['clf', 'aif', 'saa', 'dva', 'soa', 'dea'] as const
+export type CourseId = (typeof COURSE_IDS)[number]
+
+/** One content domain of the exam guide; questions refer to it with `Domain: <id>`. */
+export interface ExamDomain {
+  id: string
+  en: string
+  th: string
+  /** Share of scored content, in percent. */
+  weight: number
+}
 
 export interface CourseLink {
   /** Path relative to the course base, e.g. "/learn". "" is the course home. */
@@ -70,6 +80,13 @@ export interface CourseConfig {
   topics: readonly Topic[]
   /** Real exam format used by the Exam Prepper mock exam. */
   mockExam: MockExamFormat
+  /**
+   * Exam-prep-only course: no services, flash cards, games or quiz yet. The course
+   * home goes straight to Exam Prepper and the header hides the service counter.
+   */
+  examOnly?: boolean
+  /** Exam domains for the per-domain breakdown of the mock exam result. */
+  examDomains?: readonly ExamDomain[]
 }
 
 /** Length, time limit and passing score of the real exam (from the AWS exam guide). */
@@ -163,4 +180,91 @@ export const AIF_COURSE: CourseConfig = {
   mockExam: FOUNDATIONAL_EXAM,
 }
 
-export const COURSES: readonly CourseConfig[] = [CLF_COURSE, AIF_COURSE]
+/** Associate exams (from the AWS exam guides): 65 questions (50 scored), 130 minutes, 720 to pass. */
+const ASSOCIATE_EXAM: MockExamFormat = { questions: 65, minutes: 130, extraMinutes: 30, passScore: 720 }
+
+/** An exam-prep-only course: Exam Prepper and the mock exam, no services, games or quiz. */
+function examOnlyCourse(
+  course: Pick<CourseConfig, 'id' | 'code' | 'name' | 'mockExam'> & { examDomains: readonly ExamDomain[] },
+): CourseConfig {
+  return {
+    ...course,
+    basePath: `/${course.id}`,
+    storageKey: `aws-flashcards-${course.id}-progress`,
+    services: [],
+    serviceIds: new Set(),
+    trackedIds: new Set(),
+    categories: [],
+    categoryCounts: countByCategory([]),
+    examKeywordsFor: () => [],
+    matchModes: [],
+    mainLinks: [],
+    moreLinks: [],
+    hasOnlineLeaderboard: false,
+    quiz: { questions: [], domains: [] },
+    matchDecks: [],
+    matchGroupById: new Map(),
+    matchPresets: [],
+    topics: [],
+    examOnly: true,
+  }
+}
+
+export const SAA_COURSE = examOnlyCourse({
+  id: 'saa',
+  code: 'SAA-C03',
+  name: 'AWS Certified Solutions Architect - Associate',
+  mockExam: ASSOCIATE_EXAM,
+  examDomains: [
+    { id: 'secure', en: 'Design Secure Architectures', th: 'ออกแบบสถาปัตยกรรมที่ปลอดภัย', weight: 30 },
+    { id: 'resilient', en: 'Design Resilient Architectures', th: 'ออกแบบสถาปัตยกรรมที่ทนทาน', weight: 26 },
+    { id: 'performance', en: 'Design High-Performing Architectures', th: 'ออกแบบสถาปัตยกรรมประสิทธิภาพสูง', weight: 24 },
+    { id: 'cost', en: 'Design Cost-Optimized Architectures', th: 'ออกแบบสถาปัตยกรรมที่คุ้มค่า', weight: 20 },
+  ],
+})
+
+export const DVA_COURSE = examOnlyCourse({
+  id: 'dva',
+  code: 'DVA-C02',
+  name: 'AWS Certified Developer - Associate',
+  mockExam: ASSOCIATE_EXAM,
+  examDomains: [
+    { id: 'development', en: 'Development with AWS Services', th: 'พัฒนาแอปด้วยบริการ AWS', weight: 32 },
+    { id: 'security', en: 'Security', th: 'ความปลอดภัย', weight: 26 },
+    { id: 'deployment', en: 'Deployment', th: 'การ deploy', weight: 24 },
+    { id: 'troubleshooting', en: 'Troubleshooting and Optimization', th: 'แก้ปัญหาและปรับประสิทธิภาพ', weight: 18 },
+  ],
+})
+
+/** SOA-C03 was renamed from SysOps Administrator to CloudOps Engineer; the exam code stayed SOA. */
+export const SOA_COURSE = examOnlyCourse({
+  id: 'soa',
+  code: 'SOA-C03',
+  name: 'AWS Certified CloudOps Engineer - Associate',
+  mockExam: ASSOCIATE_EXAM,
+  examDomains: [
+    { id: 'monitoring', en: 'Monitoring, Logging, Analysis, Remediation, and Performance Optimization', th: 'มอนิเตอร์ log วิเคราะห์ แก้ไข และปรับประสิทธิภาพ', weight: 22 },
+    { id: 'reliability', en: 'Reliability and Business Continuity', th: 'ความเสถียรและความต่อเนื่องทางธุรกิจ', weight: 22 },
+    { id: 'deployment', en: 'Deployment, Provisioning, and Automation', th: 'การ deploy, provisioning และ automation', weight: 22 },
+    { id: 'security', en: 'Security and Compliance', th: 'ความปลอดภัยและ compliance', weight: 16 },
+    { id: 'networking', en: 'Networking and Content Delivery', th: 'เครือข่ายและการส่งคอนเทนต์', weight: 18 },
+  ],
+})
+
+export const DEA_COURSE = examOnlyCourse({
+  id: 'dea',
+  code: 'DEA-C01',
+  name: 'AWS Certified Data Engineer - Associate',
+  mockExam: ASSOCIATE_EXAM,
+  examDomains: [
+    { id: 'ingestion', en: 'Data Ingestion and Transformation', th: 'นำเข้าและแปลงข้อมูล', weight: 34 },
+    { id: 'store', en: 'Data Store Management', th: 'จัดการที่เก็บข้อมูล', weight: 26 },
+    { id: 'operations', en: 'Data Operations and Support', th: 'ดูแลและสนับสนุนงานข้อมูล', weight: 22 },
+    { id: 'security', en: 'Data Security and Governance', th: 'ความปลอดภัยและธรรมาภิบาลข้อมูล', weight: 18 },
+  ],
+})
+
+/** Exam-prep-only courses, in portal order. */
+export const EXAM_ONLY_COURSES: readonly CourseConfig[] = [SAA_COURSE, DVA_COURSE, SOA_COURSE, DEA_COURSE]
+
+export const COURSES: readonly CourseConfig[] = [CLF_COURSE, AIF_COURSE, ...EXAM_ONLY_COURSES]

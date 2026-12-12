@@ -177,4 +177,6 @@ npm run typecheck && npm test && npm run build
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by the authors. Ask before reusing the code or content.
+[MIT](LICENSE) © 2026 Pongpaii (original idea and project) and Phollphat Wangsawat (further development).
+
+The license covers the code and the original study content. It does **not** cover the exam-style question banks in `src/exam-prepper/questions/`, which are for personal study only, or AWS names, logos and certification badges, which are trademarks of Amazon. This project is not affiliated with or endorsed by AWS.

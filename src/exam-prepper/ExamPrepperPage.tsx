@@ -6,7 +6,7 @@ import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
-import { MOCK_SEARCH, buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
+import { JOURNEY_SEARCH, MOCK_SEARCH, buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
 import { playSound, prefersReducedMotion, useCountUp, useFocusAidsSetting, useHighlightSetting } from './feedback'
 import { BrakeNotice, ConditionChecklist, FocusAidsToggle } from './FocusAids'
@@ -14,9 +14,14 @@ import { brakeReasons, checklistItems, toggleEliminated } from './focusAidsLogic
 import type { BrakeReason } from './focusAidsLogic'
 import { ComboBadge, GoalReached, HighlightToggle, SoundToggle } from './GameBits'
 import { recordPracticeInBrowser } from './practiceStore'
-import { EXAM_QUESTIONS } from './questions'
+import { useExamBank } from './questions'
 import { QuestionCard } from './QuestionCard'
-import { MockExam } from './MockExam'
+import { BossExam, MockExam } from './MockExam'
+import type { Confidence } from './journey/journeyLogic'
+import { JourneyPage } from './journey/JourneyPage'
+import { recordJourneyAnswer } from './journey/journeyStore'
+import { ConfidencePicker } from './journey/JourneyUI'
+import { bossKey, buildStages } from './journey/stages'
 import { StudyMode } from './StudyMode'
 import { recordAnswerInBrowser, useStudyList } from './studyStore'
 import type { ExamQuestion } from './types'
@@ -25,15 +30,37 @@ import type { ExamQuestion } from './types'
 export function ExamPrepperPage() {
   const course = useCourse()
   const { search, key } = useLocation()
-  const { view, settings, study, print } = useMemo(() => parseExamSearch(search), [search])
-  const bank = EXAM_QUESTIONS[course.id]
+  const { view, settings, study, print, stage: stageId } = useMemo(() => parseExamSearch(search), [search])
+  const { bank, status } = useExamBank(course.id)
+  const stages = useMemo(() => (stageId === '' ? [] : buildStages(bank, course)), [bank, course, stageId])
+  if (status === 'loading') return <BankMessage loading />
+  if (status === 'error') return <BankMessage />
+  const stage = stages.find((s) => s.id === stageId)
 
+  if (view === 'journey' && bank.length > 0) return <JourneyPage bank={bank} />
+  if (view === 'boss' && bank.length > 0) {
+    if (stage === undefined) return <JourneyPage bank={bank} />
+    const keyOfBoss = bossKey(course.id, stage.id)
+    return <BossExam key={keyOfBoss} bank={stage.questions} stage={stage} bossKey={keyOfBoss} />
+  }
   // `key` changes on every navigation, so generating the same setup again starts a fresh exam.
-  if (view === 'exam' && bank.length > 0) return <ExamSession key={key} bank={bank} settings={settings} />
+  if (view === 'exam' && bank.length > 0) return <ExamSession key={key} bank={stage?.questions ?? bank} settings={settings} />
   if (view === 'all' && bank.length > 0) return <AllQuestions bank={bank} print={print} />
   if (view === 'study' && bank.length > 0) return <StudyMode bank={bank} settings={study} />
   if (view === 'mock' && bank.length > 0) return <MockExam bank={bank} />
   return <Intro bank={bank} />
+}
+
+/** Shown while the course's question bank loads, or when loading failed. */
+function BankMessage({ loading = false }: { loading?: boolean }) {
+  const { tr } = useLang()
+  return (
+    <section role={loading ? 'status' : 'alert'} className="rounded-xl bg-white p-8 text-center text-slate-600 shadow-md ring-1 ring-slate-200">
+      {loading
+        ? tr('Loading the question bank…', 'กำลังโหลดคลังข้อสอบ…')
+        : tr('Could not load the questions. Check your connection and reload the page.', 'โหลดข้อสอบไม่สำเร็จ ตรวจการเชื่อมต่อแล้วโหลดหน้าใหม่')}
+    </section>
+  )
 }
 
 /** Bookmark props for a question card, backed by the course's bookmark list. */
@@ -48,7 +75,7 @@ function StudyLinks({ tone }: { tone: 'light' | 'dark' }) {
   const course = useCourse()
   const coursePath = useCoursePath()
   const { tr } = useLang()
-  const bank = EXAM_QUESTIONS[course.id]
+  const { bank } = useExamBank(course.id)
   const wrong = useStudyList(course.id, 'wrong')
   const bookmarks = useStudyList(course.id, 'bookmarks')
   const inBank = (ids: readonly string[]) => bank.filter((q) => ids.includes(q.id)).length
@@ -64,6 +91,9 @@ function StudyLinks({ tone }: { tone: 'light' | 'dark' }) {
 
   return (
     <>
+      <Link to={`${coursePath(EXAM_PREPPER_PATH)}${JOURNEY_SEARCH}`} className={pill}>
+        🗺️ Cloud Journey
+      </Link>
       <Link to={`${coursePath(EXAM_PREPPER_PATH)}${MOCK_SEARCH}`} className={pill}>
         ⏱ {tr(`Mock exam · ${course.mockExam.questions} Q / ${course.mockExam.minutes} min`, `สอบจำลอง · ${course.mockExam.questions} ข้อ / ${course.mockExam.minutes} นาที`)}
       </Link>
@@ -157,6 +187,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const [combo, setCombo] = useState(0)
   const [goalJustMet, setGoalJustMet] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [confidence, setConfidence] = useState<Confidence | undefined>(undefined)
 
   /** Deals a fresh exam with the same settings and starts from question 1. */
   const retry = () => {
@@ -182,6 +213,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     setEliminated([])
     setChecked([])
     setBrake([])
+    setConfidence(undefined)
     shownAt.current = Date.now()
   }
 
@@ -228,9 +260,17 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     recordAnswerInBrowser(course.id, current.id, correct)
     const goalMet = recordPracticeInBrowser()
     if (goalMet) setGoalJustMet(true)
+    const nextCombo = correct ? combo + 1 : 0
+    recordJourneyAnswer({
+      questionId: current.id,
+      correct,
+      mode: 'exam',
+      ...(confidence === undefined ? {} : { confidence }),
+      ...(settings.showAnswer ? { combo: nextCombo } : {}),
+    })
     // Combo and sounds give the result away, so only use them when answers are shown.
     if (settings.showAnswer) {
-      setCombo((value) => (correct ? value + 1 : 0))
+      setCombo(nextCombo)
       playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
     }
     // Without instant feedback there is nothing to read, so go straight on.
@@ -330,6 +370,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
       />
 
       {focusAids && !submitted && <ConditionChecklist items={checklist} checked={checked} onToggle={toggleChecked} />}
+      {!submitted && <ConfidencePicker value={confidence} onChange={setConfidence} />}
       {brake.length > 0 && !submitted && (
         <BrakeNotice
           reasons={brake}

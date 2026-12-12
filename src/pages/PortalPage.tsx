@@ -4,7 +4,7 @@ import { HeroScene } from '../components/hero/HeroScene'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import type { CourseConfig, CourseId } from '../courses/courses'
-import { AIF_COURSE, CLF_COURSE } from '../courses/courses'
+import { AIF_COURSE, CLF_COURSE, DEA_COURSE, DVA_COURSE, SAA_COURSE, SOA_COURSE } from '../courses/courses'
 import { loadLastCourse } from '../courses/lastCourse'
 import { useLang } from '../i18n/LanguageContext'
 import { loadProgress } from '../utils/storage'
@@ -62,6 +62,36 @@ const CARDS: readonly CourseCardCopy[] = [
       th: 'เรียนรู้ · Flash Cards · เกมจับคู่ · ควิซ · ML · GenAI · Customization · Responsible AI · Security · จับคู่กำหนดเอง',
     },
   },
+  ...(
+    [
+      {
+        course: SAA_COURSE,
+        en: 'Design secure, resilient, high-performing and cost-optimized architectures on AWS',
+        th: 'ออกแบบสถาปัตยกรรมบน AWS ให้ปลอดภัย ทนทาน ประสิทธิภาพสูง และคุ้มค่า',
+      },
+      {
+        course: DVA_COURSE,
+        en: 'Build, secure, deploy and debug applications with AWS services such as Lambda, API Gateway and DynamoDB',
+        th: 'สร้าง ป้องกัน deploy และแก้บั๊กแอปด้วยบริการ AWS เช่น Lambda, API Gateway และ DynamoDB',
+      },
+      {
+        course: SOA_COURSE,
+        en: 'Run workloads on AWS: monitoring, reliability, automation, security and networking (formerly SysOps Administrator)',
+        th: 'ดูแลระบบบน AWS: มอนิเตอร์ ความเสถียร automation ความปลอดภัย และเครือข่าย (เดิมชื่อ SysOps Administrator)',
+      },
+      {
+        course: DEA_COURSE,
+        en: 'Ingest, transform, store, operate and govern data pipelines on AWS',
+        th: 'นำเข้า แปลง จัดเก็บ ดูแล และกำกับดูแล data pipeline บน AWS',
+      },
+    ] as const
+  ).map(({ course, en, th }) => ({
+    course,
+    button: 'bg-blue-600 hover:bg-blue-700',
+    blurb: { en: `${en}. Exam prep only for now.`, th: `${th} ตอนนี้มีเฉพาะส่วนเตรียมสอบ` },
+    domains: (course.examDomains ?? []).map((domain) => `${domain.en} ${domain.weight}%`),
+    modes: { en: 'Exam Prepper · Mock exam · Study mode', th: 'Exam Prepper · สอบจำลอง · โหมดทบทวน' },
+  })),
 ]
 
 /** Reads the stored progress of one course without mounting its provider. */
@@ -143,7 +173,7 @@ export function PortalPage() {
         <div
           id="courses"
           ref={coursesRef}
-          className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-8 px-4 py-10 sm:py-16"
+          className="mx-auto flex min-h-screen max-w-7xl flex-col justify-center gap-8 px-4 py-10 sm:py-16"
         >
           <header className="text-center">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
@@ -157,28 +187,40 @@ export function PortalPage() {
             </p>
           </header>
 
-          <section aria-label={tr('Choose a course', 'เลือกคอร์ส')} className="grid gap-5 md:grid-cols-2">
-            {CARDS.map(({ course, button, blurb, domains, modes }) => {
+          {[
+            // Every card has the same width (4 per row on large screens); a short row is centered.
+            { id: 'foundational', label: tr('Foundational', 'ระดับ Foundational'), cards: CARDS.filter((c) => !c.course.examOnly), compact: true },
+            { id: 'associate', label: tr('Associate', 'ระดับ Associate'), cards: CARDS.filter((c) => c.course.examOnly), compact: true },
+          ].map((group) => (
+          <section key={group.id} aria-labelledby={`level-${group.id}`} className="flex w-full flex-col gap-4">
+            <h3 id={`level-${group.id}`} className="self-start rounded-full bg-white/80 px-4 py-1.5 text-sm font-black uppercase tracking-wide text-slate-700 shadow-sm">
+              {group.label}
+            </h3>
+          <div className="flex flex-wrap justify-center gap-5">
+            {group.cards.map(({ course, button, blurb, domains, modes }) => {
               const total = course.serviceIds.size
               const done = mastered.get(course.id) ?? 0
               const percent = total === 0 ? 0 : Math.round((done / total) * 100)
+              const compact = group.compact
 
               return (
                 <article
                   key={course.id}
-                  className="flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-lg ring-4 ring-white transition-transform hover:-translate-y-1"
+                  className={`flex w-full flex-col rounded-3xl bg-white shadow-lg ring-4 ring-white transition-transform hover:-translate-y-1 sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] ${
+                    compact ? 'gap-3 p-5' : 'gap-4 p-6'
+                  }`}
                 >
                   <div className="flex items-start gap-3">
                     <img
                       src={COURSE_LOGOS[course.id]}
                       alt={`${tr('Badge:', 'ตรา')} ${course.name}`}
-                      width={96}
-                      height={96}
-                      className="h-24 w-24 shrink-0 drop-shadow-[0_4px_0_rgba(22,80,140,0.25)]"
+                      width={compact ? 64 : 96}
+                      height={compact ? 64 : 96}
+                      className={`${compact ? 'h-16 w-16' : 'h-24 w-24'} shrink-0 drop-shadow-[0_4px_0_rgba(22,80,140,0.25)]`}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold tracking-wide text-slate-500">{course.code}</p>
-                      <h3 className="text-xl font-bold leading-tight text-slate-900">{course.name}</h3>
+                      <h4 className={`font-bold leading-tight text-slate-900 ${compact ? 'text-base' : 'text-xl'}`}>{course.name}</h4>
                     </div>
                     {lastCourse === course.id && (
                       <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
@@ -189,6 +231,20 @@ export function PortalPage() {
 
                   <p className="text-sm text-slate-600">{lang === 'th' ? blurb.th : blurb.en}</p>
 
+                  {course.examOnly ? (
+                    <dl className="grid grid-cols-3 gap-2 text-center">
+                      {[
+                        { label: tr('Questions', 'จำนวนข้อ'), value: String(course.mockExam.questions) },
+                        { label: tr('Minutes', 'นาที'), value: String(course.mockExam.minutes) },
+                        { label: tr('Pass mark', 'คะแนนผ่าน'), value: String(course.mockExam.passScore) },
+                      ].map((item) => (
+                        <div key={item.label} className="rounded-lg bg-blue-50 px-2 py-2 ring-1 ring-blue-100">
+                          <dt className="text-[11px] text-blue-700">{item.label}</dt>
+                          <dd className="text-lg font-bold tabular-nums text-blue-900">{item.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
                   <dl className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-lg bg-slate-50 px-2 py-2 ring-1 ring-slate-200">
                       <dt className="text-[11px] text-slate-500">{tr('Services', 'บริการ')}</dt>
@@ -205,11 +261,12 @@ export function PortalPage() {
                       <dd className="text-lg font-bold tabular-nums text-indigo-800">{percent}%</dd>
                     </div>
                   </dl>
+                  )}
 
                   <div>
-                    <h4 className="text-xs font-bold text-slate-700">
+                    <h5 className="text-xs font-bold text-slate-700">
                       {tr('Exam domains', 'Domain ในข้อสอบ')}
-                    </h4>
+                    </h5>
                     <ul className="mt-1 flex flex-col gap-0.5 text-xs text-slate-500">
                       {domains.map((domain) => (
                         <li key={domain}>• {domain}</li>
@@ -225,7 +282,7 @@ export function PortalPage() {
                   </p>
 
                   <Link
-                    to={course.basePath}
+                    to={course.examOnly ? `${course.basePath}/exam-prepper` : course.basePath}
                     aria-label={`${tr('Start studying', 'เริ่มติว')} ${course.name} (${course.code})`}
                     className={`mt-auto rounded-full px-4 py-3 text-center text-base font-extrabold text-white ${button}`}
                   >
@@ -234,7 +291,9 @@ export function PortalPage() {
                 </article>
               )
             })}
+          </div>
           </section>
+          ))}
 
           <p className="mx-auto rounded-full bg-white/70 px-4 py-2 text-center text-xs font-medium text-slate-600">
             {tr(

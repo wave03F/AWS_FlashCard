@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SkyBackground } from './components/layout/SkyBackground'
 import { CourseLayout } from './courses/CourseLayout'
 import { ExamPrepperPage } from './exam-prepper/ExamPrepperPage'
-import { AIF_COURSE, CLF_COURSE, ONLINE_LEADERBOARD_ENABLED } from './courses/courses'
+import { AIF_COURSE, CLF_COURSE, EXAM_ONLY_COURSES, ONLINE_LEADERBOARD_ENABLED } from './courses/courses'
 import { CafPage } from './pages/CafPage'
 import { CustomMatchPage } from './pages/CustomMatchPage'
 import { FlashCardPage } from './pages/FlashCardPage'
@@ -83,6 +83,15 @@ function AppRoutes() {
         ))}
         <Route path="*" element={<Navigate to={AIF_COURSE.basePath} replace />} />
       </Route>
+
+      {/* Exam-prep-only courses: every path lands on Exam Prepper. */}
+      {EXAM_ONLY_COURSES.map((course) => (
+        <Route key={course.id} path={course.basePath} element={<CourseLayout course={course} />}>
+          <Route path="exam-prepper" element={<ExamPrepperPage />} />
+          <Route index element={<Navigate to={`${course.basePath}/exam-prepper`} replace />} />
+          <Route path="*" element={<Navigate to={`${course.basePath}/exam-prepper`} replace />} />
+        </Route>
+      ))}
 
       {LEGACY_CLF_PATHS.map((path) => (
         <Route key={path} path={path} element={<LegacyClfRedirect />} />

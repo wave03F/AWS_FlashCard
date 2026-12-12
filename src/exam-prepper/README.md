@@ -87,6 +87,18 @@ time with the answer and explanation beside it (below on small screens).
 - **Keys:** ← → move, Space/Enter check, 1-8 pick an option, B bookmark.
 - URL: `filter=wrong|bookmarks|review`, `reveal=try`, `q=<text>`.
 
+## Question banks per course
+
+`questions/index.ts` loads each course's bank on first use (`useExamBank`,
+`loadExamBank`), so every bank is its own chunk and the main bundle does not grow
+with each course. To add a course bank: create `questions/<course>.ts` exporting
+`<COURSE>_EXAM_QUESTIONS`, then add a loader line in `LOADERS`.
+
+The associate courses SAA-C03, DVA-C02, SOA-C03 and DEA-C01 (`questions/saa.ts`,
+`dva.ts`, `soa.ts`, `dea.ts`) are set up but empty. Their questions can carry
+`Domain: <id>` with an id from `course.examDomains` in `src/courses/courses.ts`;
+the mock exam result then shows a score per domain, like the real score report.
+
 ## Mock exam
 
 `?view=mock` (`MockExam.tsx`, logic in `mockExamLogic.ts`). The real exam format
@@ -100,6 +112,24 @@ questions, 90 minutes (+30 with the ESL option), 700/1000 to pass.
   (`cloud-junior-mock-<course>`), so a refresh resumes. Time up submits automatically.
 - The result shows an estimated 100-1000 score, pass/fail and every question with its
   explanation. Answers are recorded to the wrong-answer list and the daily streak.
+
+## Cloud Journey
+
+`?view=journey` (`journey/`). Rewards on top of practice, kept in one localStorage
+document (`cloud-junior-journey`) for all courses. No server.
+
+- `journeyLogic.ts` (pure, tested): XP and levels (`50·(L−1)·L` XP for level L), daily
+  missions seeded by date, 16 badges with the date earned, confidence per question and the
+  "wrong but sure" misconception list, boss results. XP is never taken away, and a question
+  gives first-correct XP once and comeback XP once, so repeating questions does not farm XP.
+- `journeyStore.ts`: `recordJourneyAnswer` / `recordJourneyExamResult` and `useJourney`.
+  Exam, study, mock and boss all call it after `recordPracticeInBrowser`.
+- `stages.ts`: one stage per exam domain when questions carry `Domain:`, otherwise blocks
+  of 40. Stars: 20 answered, then 70% right, then 85% right with nothing open and the boss
+  beaten. `?view=exam&stage=<id>` practises a stage.
+- Boss (`?view=boss&stage=<id>`): `BossExam` reuses the mock exam flow through
+  `MockConfigContext`. 10 questions, 15 minutes, 820/1000 (80%) to win.
+- Study mode has a `misconceptions` filter for the "wrong but sure" list.
 
 ## Dialog options
 

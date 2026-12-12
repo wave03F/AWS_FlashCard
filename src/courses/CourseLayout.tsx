@@ -6,6 +6,7 @@ import { OnlineProvider } from '../hooks/OnlineProvider'
 import { useLang } from '../i18n/LanguageContext'
 import { ProgressProvider } from '../hooks/ProgressProvider'
 import { useProgress } from '../hooks/useProgress'
+import { JourneyToasts } from '../exam-prepper/journey/JourneyUI'
 import { CourseContext } from './CourseContext'
 import type { CourseConfig } from './courses'
 import { saveLastCourse } from './lastCourse'
@@ -38,6 +39,7 @@ function CourseShell({ course }: CourseLayoutProps) {
   return (
     <div className="relative min-h-screen">
       <Header masteredCount={summary.masteredCount} totalCount={summary.totalServices} />
+      <JourneyToasts />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         <Outlet />

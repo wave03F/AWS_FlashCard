@@ -4,7 +4,7 @@ import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
-import { EXAM_QUESTIONS } from './questions'
+import { useExamBank } from './questions'
 
 function NewBadge() {
   return (
@@ -48,7 +48,7 @@ export function ExamPrepperBanner() {
   const course = useCourse()
   const { tr } = useLang()
   const [open, setOpen] = useState(false)
-  const count = EXAM_QUESTIONS[course.id].length
+  const count = useExamBank(course.id).bank.length
 
   return (
     <>

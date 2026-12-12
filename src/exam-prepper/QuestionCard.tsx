@@ -78,16 +78,20 @@ export function QuestionCard({
   onPick,
 }: QuestionCardProps) {
   const { tr } = useLang()
+  const course = useCourse()
   const explanation = useExplanation(question)
   const correct = new Set(question.correct)
   const isMulti = question.correct.length > 1
+  const domain = course.examDomains?.find((d) => d.id === question.domain)
+  // The real exam does not show the domain, so only name it once the answer is shown.
+  const domainLabel = reveal && question.domain !== undefined ? (domain === undefined ? question.domain : tr(domain.en, domain.th)) : undefined
 
   return (
     <article className="break-inside-avoid rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200 print:shadow-none">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
           {tr('Question', 'ข้อ')} {number}
-          {question.domain !== undefined && ` · ${question.domain}`}
+          {domainLabel !== undefined && ` · ${domainLabel}`}
         </p>
         {bookmark !== undefined && <BookmarkButton on={bookmark.on} toggle={bookmark.toggle} />}
       </div>

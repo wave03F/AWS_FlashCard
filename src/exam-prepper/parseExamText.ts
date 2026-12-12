@@ -11,6 +11,7 @@ import type { ExamQuestion } from './types'
  *   Note: optional explanation     (shown as the discussion)
  *   Note-TH: optional Thai explanation (shown instead when the site is in Thai)
  *   Keywords: phrase one; phrase two  (optional, copied from the question text, highlighted in study mode)
+ *   Domain: secure                 (optional exam domain id, see CourseConfig.examDomains)
  *   Date: 2026-11-23               (optional, YYYY-MM-DD)
  *
  * Questions are separated by one or more blank lines.
@@ -28,6 +29,7 @@ const ANSWER = /^Answer:\s*(.+)$/i
 const NOTE = /^(?:Note|Explanation):\s*(.+)$/i
 const NOTE_TH = /^Note-TH:\s*(.+)$/i
 const KEYWORDS = /^Keywords:\s*(.+)$/i
+const DOMAIN = /^Domain:\s*([a-z0-9-]+)\s*$/i
 const DATE = /^Date:\s*(\d{4}-\d{2}-\d{2})\s*$/i
 
 export function parseExamText(text: string, idPrefix: string): ParseResult {
@@ -51,6 +53,7 @@ export function parseExamText(text: string, idPrefix: string): ParseResult {
     let note: string | undefined
     let noteTh: string | undefined
     let keywords: string[] | undefined
+    let domain: string | undefined
     let date: string | undefined
 
     for (const line of lines.slice(1)) {
@@ -59,8 +62,10 @@ export function parseExamText(text: string, idPrefix: string): ParseResult {
       const noteMatch = NOTE.exec(line)
       const noteThMatch = NOTE_TH.exec(line)
       const keywordsMatch = KEYWORDS.exec(line)
+      const domainMatch = DOMAIN.exec(line)
       const dateMatch = DATE.exec(line)
       if (answerMatch !== null) answer = answerMatch[1]
+      else if (domainMatch !== null) domain = domainMatch[1].toLowerCase()
       else if (noteMatch !== null) note = noteMatch[1]
       else if (noteThMatch !== null) noteTh = noteThMatch[1]
       else if (keywordsMatch !== null)
@@ -94,6 +99,7 @@ export function parseExamText(text: string, idPrefix: string): ParseResult {
       ...(note === undefined ? {} : { explanation: note }),
       ...(noteTh === undefined ? {} : { explanationTh: noteTh }),
       ...(keywords === undefined || keywords.length === 0 ? {} : { keywords }),
+      ...(domain === undefined ? {} : { domain }),
       ...(date === undefined ? {} : { addedAt: date }),
     })
   }

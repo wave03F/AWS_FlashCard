@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Confetti } from '../components/ui/Confetti'
 import { IconBolt } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
+import type { MockExamFormat } from '../courses/courses'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH } from './ExamPrepperDialog'
-import { DEFAULT_STUDY_SETTINGS, isAnswerCorrect, studySearch } from './examSettings'
+import { DEFAULT_STUDY_SETTINGS, isAnswerCorrect, JOURNEY_SEARCH, studySearch } from './examSettings'
+import { recordJourneyAnswer, recordJourneyExamResult } from './journey/journeyStore'
+import { bossFormat } from './journey/stages'
+import type { Stage } from './journey/stages'
 import { playSound, useCountUp } from './feedback'
 import { toggleEliminated } from './focusAidsLogic'
 import {
   createMockSession,
+  domainBreakdown,
   examMinutes,
   formatClock,
   gradeMock,
@@ -24,10 +29,54 @@ import { LETTERS, QuestionCard } from './QuestionCard'
 import { recordAnswerInBrowser } from './studyStore'
 import type { ExamQuestion } from './types'
 
+/** What differs between the full mock exam and a stage's boss challenge. */
+interface MockConfig {
+  kind: 'mock' | 'boss'
+  format: MockExamFormat
+  storageKey: string
+  title: { en: string; th: string }
+  /** "<course>:<stage>" for a boss. */
+  bossKey?: string
+}
+
+const MockConfigContext = createContext<MockConfig | null>(null)
+
+function useMockConfig(): MockConfig {
+  const course = useCourse()
+  return (
+    useContext(MockConfigContext) ?? {
+      kind: 'mock',
+      format: course.mockExam,
+      storageKey: mockStorageKey(course.id),
+      title: { en: 'Mock exam', th: 'สอบจำลองเหมือนจริง' },
+    }
+  )
+}
+
+/** A stage's boss: the mock exam flow on that stage's questions, short and timed. */
+export function BossExam({ bank, stage, bossKey }: { bank: readonly ExamQuestion[]; stage: Stage; bossKey: string }) {
+  const config: MockConfig = {
+    kind: 'boss',
+    format: bossFormat(stage),
+    storageKey: `cloud-junior-boss-${bossKey.replace(/[^a-z0-9-]/gi, '-')}`,
+    title: { en: `Boss · ${stage.en}`, th: `บอส · ${stage.th}` },
+    bossKey,
+  }
+  return (
+    <MockConfigContext.Provider value={config}>
+      <MockExamInner bank={bank} />
+    </MockConfigContext.Provider>
+  )
+}
+
 /** Mock exam in the real format: start screen, timed exam, review, result. */
 export function MockExam({ bank }: { bank: readonly ExamQuestion[] }) {
-  const course = useCourse()
-  const key = mockStorageKey(course.id)
+  return <MockExamInner bank={bank} />
+}
+
+function MockExamInner({ bank }: { bank: readonly ExamQuestion[] }) {
+  const config = useMockConfig()
+  const key = config.storageKey
   const [session, setSession] = useState<MockSession | null>(() => {
     try {
       return readMockSession(window.localStorage.getItem(key), bank)
@@ -53,7 +102,7 @@ export function MockExam({ bank }: { bank: readonly ExamQuestion[] }) {
   }, [bank, session?.ids])
 
   if (session === null) {
-    return <MockStart bankSize={bank.length} onStart={(extra) => setSession(createMockSession(bank, course.mockExam, extra, Date.now()))} />
+    return <MockStart bankSize={bank.length} onStart={(extra) => setSession(createMockSession(bank, config.format, extra, Date.now()))} />
   }
   if (session.finishedAt !== undefined) {
     return <MockResultView session={session} questions={questions} onNew={() => setSession(null)} />
@@ -64,7 +113,8 @@ export function MockExam({ bank }: { bank: readonly ExamQuestion[] }) {
 function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTime: boolean) => void }) {
   const course = useCourse()
   const { tr } = useLang()
-  const format = course.mockExam
+  const config = useMockConfig()
+  const format = config.format
   const [extra, setExtra] = useState(false)
   const count = Math.min(format.questions, bankSize)
 
@@ -82,7 +132,12 @@ function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTim
         <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-white/85">
           <IconBolt className="h-5 w-5" /> {course.code}
         </p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">{tr('Mock exam', 'สอบจำลองเหมือนจริง')}</h1>
+        <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">{tr(config.title.en, config.title.th)}</h1>
+        {config.kind === 'boss' && (
+          <p className="mt-1 text-sm font-semibold text-white/90">
+            {tr('Random questions from this stage. Score 80% or more to beat the boss.', 'สุ่มข้อจากด่านนี้ ได้ 80% ขึ้นไปถือว่าชนะบอส')}
+          </p>
+        )}
         <dl className="mt-5 grid max-w-xl grid-cols-3 gap-3">
           {[
             { label: tr('Questions', 'จำนวนข้อ'), value: String(count) },
@@ -103,6 +158,7 @@ function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTim
             <li key={rule}>{rule}</li>
           ))}
         </ul>
+        {format.extraMinutes > 0 && (
         <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-sky-50 p-4 ring-2 ring-sky-100">
           <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} className="mt-1 h-4 w-4 accent-sky-600" />
           <span>
@@ -117,7 +173,8 @@ function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTim
             </span>
           </span>
         </label>
-        {count < format.questions && (
+        )}
+        {config.kind === 'mock' && count < format.questions && (
           <p className="text-sm text-amber-700">
             {tr(`The bank has only ${bankSize} questions, so this exam uses all of them.`, `คลังมีแค่ ${bankSize} ข้อ ชุดนี้จึงใช้ทั้งหมด`)}
           </p>
@@ -128,7 +185,7 @@ function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTim
           className="inline-flex items-center justify-center gap-2 self-start rounded-2xl bg-orange-500 px-6 py-3 text-lg text-white hover:bg-orange-600"
         >
           <IconBolt className="h-5 w-5" />
-          {tr('Start the mock exam', 'เริ่มสอบ')}
+          {config.kind === 'boss' ? tr('Fight the boss', 'เริ่มท้าบอส') : tr('Start the mock exam', 'เริ่มสอบ')}
         </button>
       </section>
     </div>
@@ -143,6 +200,7 @@ interface RunnerProps {
 
 function MockRunner({ session, questions, setSession }: RunnerProps) {
   const course = useCourse()
+  const config = useMockConfig()
   const { tr } = useLang()
   const [index, setIndex] = useState(() => Math.max(0, session.answers.findIndex((a) => a.length === 0)))
   const [reviewing, setReviewing] = useState(false)
@@ -164,10 +222,23 @@ function MockRunner({ session, questions, setSession }: RunnerProps) {
     if (finishedRef.current) return
     finishedRef.current = true
     // Record each question once, at the end, so the study lists and streak match the real attempt.
+    let correct = 0
     questions.forEach((question, i) => {
       const picked = session.answers[i] ?? []
-      recordAnswerInBrowser(course.id, question.id, isAnswerCorrect(question, picked))
-      if (picked.length > 0) recordPracticeInBrowser()
+      const right = isAnswerCorrect(question, picked)
+      if (right) correct += 1
+      recordAnswerInBrowser(course.id, question.id, right)
+      if (picked.length > 0) {
+        recordPracticeInBrowser()
+        recordJourneyAnswer({ questionId: question.id, correct: right, mode: config.kind })
+      }
+    })
+    const result = gradeMock(session, questions, config.format)
+    recordJourneyExamResult({
+      kind: config.kind,
+      percent: questions.length === 0 ? 0 : Math.round((correct / questions.length) * 100),
+      passed: result.passed,
+      ...(config.bossKey === undefined ? {} : { bossKey: config.bossKey }),
     })
     update((s) => ({ ...s, finishedAt: Math.min(Date.now(), s.deadline), ...(timedOut ? { timedOut: true } : {}) }))
     window.scrollTo({ top: 0 })
@@ -394,13 +465,59 @@ function QuestionPalette({ session, current, onSelect }: { session: MockSession;
   )
 }
 
+/** Per-domain bars, like the section table on the real score report. Hidden when questions carry no domain. */
+function DomainBreakdown({ session, questions }: { session: MockSession; questions: readonly ExamQuestion[] }) {
+  const course = useCourse()
+  const { tr } = useLang()
+  const domains = course.examDomains ?? []
+  const { format } = useMockConfig()
+  const rows = domainBreakdown(session, questions, domains.map((d) => d.id))
+  if (rows.length === 0) return null
+  const threshold = Math.round((format.passScore - 100) / 9)
+  return (
+    <section className="rounded-xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{tr('Score by domain', 'คะแนนแยกตาม domain')}</h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {rows.map((row) => {
+          const domain = domains.find((d) => d.id === row.id)
+          const strong = row.percent >= threshold
+          return (
+            <li key={row.id}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                <span className="font-semibold text-slate-800">
+                  {domain === undefined ? row.id : tr(domain.en, domain.th)}
+                  {domain !== undefined && <span className="ml-1 text-xs font-normal text-slate-400">({domain.weight}%)</span>}
+                </span>
+                <span className={`font-bold tabular-nums ${strong ? 'text-green-700' : 'text-orange-700'}`}>
+                  {row.correct}/{row.total} · {row.percent}%
+                </span>
+              </div>
+              <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div className={`h-full rounded-full ${strong ? 'bg-green-500' : 'bg-orange-400'}`} style={{ width: `${row.percent}%` }} />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-slate-500">
+        {tr(
+          `Green: at or above ${threshold}%, about the pass level. Orange: review this domain first.`,
+          `สีเขียว: ตั้งแต่ ${threshold}% ขึ้นไป ใกล้เกณฑ์ผ่าน สีส้ม: ควรทวน domain นี้ก่อน`,
+        )}
+      </p>
+    </section>
+  )
+}
+
 type ResultFilter = 'all' | 'wrong' | 'flagged'
 
 function MockResultView({ session, questions, onNew }: { session: MockSession; questions: readonly ExamQuestion[]; onNew: () => void }) {
   const course = useCourse()
   const coursePath = useCoursePath()
   const { tr } = useLang()
-  const result = gradeMock(session, questions, course.mockExam)
+  const config = useMockConfig()
+  const isBoss = config.kind === 'boss'
+  const result = gradeMock(session, questions, config.format)
   const shown = useCountUp(result.score, 1100)
   const [filter, setFilter] = useState<ResultFilter>('all')
 
@@ -423,8 +540,13 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
       <section className="relative overflow-hidden rounded-xl bg-white p-8 text-center shadow-md ring-1 ring-slate-200">
         {result.passed && <Confetti />}
         <p className="text-sm font-medium text-slate-500">
-          {tr('Mock exam', 'สอบจำลอง')} · {course.code}
+          {tr(config.title.en, config.title.th)} · {course.code}
         </p>
+        {isBoss && (
+          <p className={`mt-1 text-xl font-black ${result.passed ? 'text-green-700' : 'text-slate-600'}`}>
+            {result.passed ? tr('🏆 Boss defeated!', '🏆 ชนะบอสแล้ว!') : tr('The boss won this time. Review and try again.', 'รอบนี้บอสชนะ ทบทวนแล้วลองใหม่')}
+          </p>
+        )}
         <div className="mt-2 flex items-center justify-center gap-4">
           <p className={`text-6xl font-black tabular-nums ${result.passed ? 'text-green-600' : 'text-orange-600'}`} aria-label={`${result.score} / 1000`}>
             {shown}
@@ -440,7 +562,7 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
         </div>
         <p className="mt-1 text-slate-600">
           {tr('Correct', 'ตอบถูก')} <strong className="tabular-nums">{result.correct}</strong> {tr('out of', 'จาก')}{' '}
-          <span className="tabular-nums">{result.total}</span> · {tr('pass mark', 'เกณฑ์ผ่าน')} {course.mockExam.passScore} ·{' '}
+          <span className="tabular-nums">{result.total}</span> · {tr('pass mark', 'เกณฑ์ผ่าน')} {config.format.passScore} ·{' '}
           {tr('time used', 'ใช้เวลา')} <span className="tabular-nums">{formatClock(result.usedMs)}</span>
         </p>
         {session.timedOut === true && (
@@ -462,8 +584,16 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
             className="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-6 py-3 text-base text-white hover:bg-orange-600"
           >
             <IconBolt className="h-5 w-5" />
-            {tr('New mock exam', 'สอบจำลองชุดใหม่')}
+            {isBoss ? tr('Fight again', 'ท้าบอสอีกครั้ง') : tr('New mock exam', 'สอบจำลองชุดใหม่')}
           </button>
+          {isBoss && (
+            <Link
+              to={`${coursePath(EXAM_PREPPER_PATH)}${JOURNEY_SEARCH}`}
+              className="rounded-2xl bg-white px-6 py-3 text-base font-extrabold text-slate-700 ring-2 ring-sky-300 hover:bg-sky-50"
+            >
+              {tr('Back to Cloud Journey', 'กลับไปแผนที่ Cloud Journey')}
+            </Link>
+          )}
           {result.wrong.length > 0 && (
             <Link
               to={`${coursePath(EXAM_PREPPER_PATH)}${studySearch({ ...DEFAULT_STUDY_SETTINGS, filter: 'wrong' })}`}
@@ -474,6 +604,8 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
           )}
         </div>
       </section>
+
+      <DomainBreakdown session={session} questions={questions} />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Show questions', 'แสดงข้อ')}>
         {filters.map((f) => (

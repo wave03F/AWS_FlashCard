@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createMockSession,
+  domainBreakdown,
   examMinutes,
   formatClock,
   gradeMock,
@@ -54,6 +55,17 @@ describe('mock exam', () => {
     expect(result.wrong).toHaveLength(21)
     expect(summarize(session)).toMatchObject({ answered: 60, total: 65 })
     expect(summarize(session).unanswered).toEqual([60, 61, 62, 63, 64])
+  })
+
+  it('scores each exam domain separately', () => {
+    const tagged = bank.slice(0, 4).map((q, i) => ({ ...q, domain: i < 3 ? 'secure' : 'cost' }))
+    const session = createMockSession(tagged, FORMAT, false, 0, () => 0.5)
+    const questions = session.ids.map((id) => tagged.find((q) => q.id === id) as ExamQuestion)
+    session.answers = questions.map((q) => (q.domain === 'secure' && q.id !== 'x-001' ? q.correct : []))
+    expect(domainBreakdown(session, questions, ['secure', 'resilient', 'cost'])).toEqual([
+      { id: 'secure', correct: 2, total: 3, percent: 67 },
+      { id: 'cost', correct: 0, total: 1, percent: 0 },
+    ])
   })
 
   it('restores a saved session and rejects broken or outdated ones', () => {

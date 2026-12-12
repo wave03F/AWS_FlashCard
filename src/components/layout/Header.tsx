@@ -5,6 +5,9 @@ import { COURSE_LOGOS } from '../../courses/courseLogos'
 import { useLang } from '../../i18n/LanguageContext'
 import { ExamPrepperHeaderButton } from '../../exam-prepper/ExamPrepperButton'
 import { PracticeBadge } from '../../exam-prepper/GameBits'
+import { EXAM_PREPPER_PATH } from '../../exam-prepper/ExamPrepperDialog'
+import { JOURNEY_SEARCH } from '../../exam-prepper/examSettings'
+import { LevelChip } from '../../exam-prepper/journey/JourneyUI'
 import { LanguageToggle } from '../ui/LanguageToggle'
 
 interface HeaderProps {
@@ -46,7 +49,11 @@ export function Header({ masteredCount, totalCount }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 print:hidden border-b-4 border-sky-300 bg-white/90 shadow-md backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <NavLink to={coursePath()} className="flex items-center gap-3" aria-label={tr('Back to course home', 'กลับไปหน้าแรกของคอร์ส')}>
+        <NavLink
+          to={course.examOnly ? coursePath('/exam-prepper') : coursePath()}
+          className="flex items-center gap-3"
+          aria-label={tr('Back to course home', 'กลับไปหน้าแรกของคอร์ส')}
+        >
           <img
             src={COURSE_LOGOS[course.id]}
             alt=""
@@ -101,14 +108,23 @@ export function Header({ masteredCount, totalCount }: HeaderProps) {
         </nav>
 
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <Link
+            to={`${coursePath(EXAM_PREPPER_PATH)}${JOURNEY_SEARCH}`}
+            className="rounded-full bg-white px-2.5 py-1 shadow-sm ring-1 ring-violet-200 hover:bg-violet-50"
+            aria-label="Cloud Journey"
+          >
+            <LevelChip />
+          </Link>
           <PracticeBadge />
-          <p className="rounded-full bg-sunny-300 px-3 py-1 text-sm font-bold text-slate-900 shadow-[inset_0_-3px_0_rgba(0,0,0,0.12)]">
-            {tr('Mastered', 'จำได้แล้ว')}{' '}
-            <strong className="tabular-nums">
-              {masteredCount}/{totalCount}
-            </strong>{' '}
-            {tr('services', 'บริการ')}
-          </p>
+          {totalCount > 0 && (
+            <p className="rounded-full bg-sunny-300 px-3 py-1 text-sm font-bold text-slate-900 shadow-[inset_0_-3px_0_rgba(0,0,0,0.12)]">
+              {tr('Mastered', 'จำได้แล้ว')}{' '}
+              <strong className="tabular-nums">
+                {masteredCount}/{totalCount}
+              </strong>{' '}
+              {tr('services', 'บริการ')}
+            </p>
+          )}
           <LanguageToggle />
           <Link
             to="/#courses"
