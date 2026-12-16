@@ -43,9 +43,21 @@ export interface BossResult {
   passed: boolean
 }
 
+/** What happened on one day, kept for the weekly summary. */
+export interface DayStats {
+  xp: number
+  answered: number
+  correct: number
+}
+
+/** Days of history kept in storage. */
+export const HISTORY_DAYS = 28
+
 export interface JourneyData {
   version: 1
   xp: number
+  /** ISO date -> that day's XP and answers (last HISTORY_DAYS days). */
+  days: Record<string, DayStats>
   questions: Record<string, QuestionRecord>
   /** Question ids that already gave first-correct XP. */
   awarded: string[]
@@ -65,6 +77,7 @@ export function emptyJourney(): JourneyData {
   return {
     version: 1,
     xp: 0,
+    days: {},
     questions: {},
     awarded: [],
     fixed: [],
@@ -254,6 +267,11 @@ function finish(before: JourneyData, data: JourneyData, events: JourneyEvent[], 
 
   const gained = data.xp - before.xp
   if (gained > 0) events.unshift({ type: 'xp', amount: gained })
+  if (gained > 0) {
+    const day = data.days[clock.today] ?? { xp: 0, answered: 0, correct: 0 }
+    data.days = { ...data.days, [clock.today]: { ...day, xp: day.xp + gained } }
+  }
+  data.days = trimDays(data.days)
   const level = levelForXp(data.xp)
   if (level > levelForXp(before.xp)) events.push({ type: 'level', level })
 
@@ -268,7 +286,51 @@ function finish(before: JourneyData, data: JourneyData, events: JourneyEvent[], 
 }
 
 function clone(data: JourneyData): JourneyData {
-  return { ...data, stats: { ...data.stats }, questions: { ...data.questions }, bosses: { ...data.bosses }, badges: { ...data.badges } }
+  return { ...data, stats: { ...data.stats }, questions: { ...data.questions }, bosses: { ...data.bosses }, badges: { ...data.badges }, days: { ...data.days } }
+}
+
+/** Keeps the newest HISTORY_DAYS days. */
+function trimDays(days: Record<string, DayStats>): Record<string, DayStats> {
+  const keys = Object.keys(days).sort()
+  if (keys.length <= HISTORY_DAYS) return days
+  return Object.fromEntries(keys.slice(-HISTORY_DAYS).map((key) => [key, days[key]]))
+}
+
+/** ISO date `back` days before `date` (UTC math on the calendar date, no time zones involved). */
+export function shiftDate(date: string, back: number): string {
+  const [year, month, day] = date.split('-').map(Number)
+  const shifted = new Date(Date.UTC(year, month - 1, day - back))
+  return shifted.toISOString().slice(0, 10)
+}
+
+export interface WeekSummary {
+  /** Oldest first, ending today. */
+  days: { date: string; xp: number; answered: number }[]
+  xp: number
+  answered: number
+  correct: number
+  /** Percent right this week, 0 when nothing was answered. */
+  accuracy: number
+  activeDays: number
+}
+
+/** The last 7 days, today included. */
+export function weekSummary(data: JourneyData, today: string): WeekSummary {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = shiftDate(today, 6 - i)
+    const day = data.days[date]
+    return { date, xp: day?.xp ?? 0, answered: day?.answered ?? 0, correct: day?.correct ?? 0 }
+  })
+  const answered = days.reduce((sum, day) => sum + day.answered, 0)
+  const correct = days.reduce((sum, day) => sum + day.correct, 0)
+  return {
+    days: days.map(({ date, xp, answered: n }) => ({ date, xp, answered: n })),
+    xp: days.reduce((sum, day) => sum + day.xp, 0),
+    answered,
+    correct,
+    accuracy: answered === 0 ? 0 : Math.round((correct / answered) * 100),
+    activeDays: days.filter((day) => day.answered > 0).length,
+  }
 }
 
 /** Records one answer: XP (first right answer, comeback, combo), confidence, missions and badges. */
@@ -287,6 +349,8 @@ export function applyAnswer(before: JourneyData, input: AnswerInput, clock: Cloc
   }
   data.stats.answered += 1
   if (correct) data.stats.correct += 1
+  const today = data.days[clock.today] ?? { xp: 0, answered: 0, correct: 0 }
+  data.days[clock.today] = { ...today, answered: today.answered + 1, correct: today.correct + (correct ? 1 : 0) }
 
   let comeback = false
   if (correct && previous?.last === 0 && !data.fixed.includes(id)) {
@@ -391,6 +455,12 @@ export function parseJourney(raw: string | null): JourneyData {
       const r = result as Partial<BossResult> | null
       if (r !== null && typeof r === 'object' && isCount(r.best)) bosses[key] = { best: Math.min(r.best, 100), passed: r.passed === true }
     }
+    const days: Record<string, DayStats> = {}
+    for (const [date, day] of Object.entries(value.days ?? {})) {
+      const d = day as Partial<DayStats> | null
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || d === null || typeof d !== 'object') continue
+      if (isCount(d.xp) && isCount(d.answered) && isCount(d.correct)) days[date] = { xp: Math.floor(d.xp), answered: Math.floor(d.answered), correct: Math.floor(d.correct) }
+    }
     let missions: MissionState | null = null
     const m = value.missions as Partial<MissionState> | null | undefined
     if (m !== null && m !== undefined && typeof m.date === 'string' && Array.isArray(m.ids)) {
@@ -405,6 +475,7 @@ export function parseJourney(raw: string | null): JourneyData {
     return {
       version: 1,
       xp: isCount(value.xp) ? Math.floor(value.xp) : 0,
+      days: trimDays(days),
       questions,
       awarded: stringList(value.awarded),
       fixed: stringList(value.fixed),

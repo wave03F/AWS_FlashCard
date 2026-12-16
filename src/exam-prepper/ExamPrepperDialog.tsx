@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IconBolt } from '../components/ui/Icons'
+import { IconBolt, IconMap, IconStopwatch } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import { useLang } from '../i18n/LanguageContext'
@@ -248,7 +248,7 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
             onClick={() => go(MOCK_SEARCH)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-base font-extrabold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
-            ⏱ {tr('Mock exam', 'สอบจำลองเหมือนจริง')}
+            <IconStopwatch /> {tr('Mock exam', 'สอบจำลองเหมือนจริง')}
             <span className="text-xs font-bold opacity-90">
               {tr(
                 `· ${course.mockExam.questions} questions · ${course.mockExam.minutes} min`,
@@ -262,7 +262,7 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
             onClick={() => go(JOURNEY_SEARCH)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-base font-extrabold text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
-            🗺️ Cloud Journey
+            <IconMap /> Cloud Journey
             <span className="text-xs font-bold opacity-90">{tr('· stages, missions, badges', '· ด่าน ภารกิจ เหรียญรางวัล')}</span>
           </button>
           <button

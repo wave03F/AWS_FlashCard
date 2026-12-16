@@ -309,11 +309,83 @@ h3 {
   }
 }
 
+/* Full-screen boss scenes (intro, victory, KO) and the mascot. */
+.scene {
+  animation: scene-fade 0.25s ease-out both;
+}
+.scene-lines {
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0 6px, transparent 6px 46px);
+  animation: scene-lines 0.6s linear infinite;
+}
+.scene-title {
+  animation: scene-title 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+.scene-sub {
+  animation: scene-sub 0.5s ease-out 0.55s both;
+}
+.mascot-bounce {
+  animation: mascot-bounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mascot-sad {
+  animation: answer-shake 0.5s;
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scene-lines {
+  to {
+    background-position: 92px 0;
+  }
+}
+@keyframes scene-title {
+  from {
+    transform: translateX(-120%) skewX(-12deg) scale(1.4);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) skewX(-12deg) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes scene-sub {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes mascot-bounce {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-14px) scale(1.08);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .answer-pop,
   .answer-shake,
   .combo-pop,
-  .pass-badge {
+  .pass-badge,
+  .scene,
+  .scene-lines,
+  .scene-title,
+  .scene-sub,
+  .mascot-bounce,
+  .mascot-sad {
     animation: none;
   }
 }
@@ -325,3 +397,88 @@ html {
 html::-webkit-scrollbar {
   display: none;
 }
+
+/* Cloud Journey: level-up flash, big combo text and unlockable colour themes. */
+.level-scene {
+  background: radial-gradient(circle at center, rgba(124, 58, 237, 0.88), rgba(192, 38, 211, 0.82) 55%, rgba(236, 72, 153, 0.7));
+  animation: level-scene 3s ease-out both;
+}
+.level-rays {
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0deg 8deg, transparent 8deg 24deg);
+  animation: level-spin 10s linear infinite;
+  mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+}
+.combo-burst {
+  animation: combo-burst 1.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.3));
+}
+@keyframes level-scene {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes level-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes combo-burst {
+  0% {
+    transform: scale(2.4) rotate(-10deg);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+  26%,
+  34%,
+  42% {
+    transform: scale(1.04) rotate(-4deg) translateX(-6px);
+  }
+  30%,
+  38%,
+  46% {
+    transform: scale(1.04) rotate(-4deg) translateX(6px);
+  }
+  80% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9) rotate(-4deg) translateY(-20px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-scene,
+  .level-rays,
+  .combo-burst {
+    animation: none;
+  }
+}
+
+[data-journey-theme='ocean'] .prepper-glow {
+  background-image: linear-gradient(110deg, #0284c7, #2563eb, #06b6d4, #0284c7);
+}
+[data-journey-theme='sunset'] .prepper-glow {
+  background-image: linear-gradient(110deg, #f97316, #ef4444, #ec4899, #f97316);
+}
+[data-journey-theme='forest'] .prepper-glow {
+  background-image: linear-gradient(110deg, #15803d, #0d9488, #65a30d, #15803d);
+}
+[data-journey-theme='galaxy'] .prepper-glow {
+  background-image: linear-gradient(110deg, #1e1b4b, #4c1d95, #be185d, #1e1b4b);
+}
+[data-journey-theme='gold'] .prepper-glow {
+  background-image: linear-gradient(110deg, #d97706, #eab308, #f97316, #d97706);
+}
+

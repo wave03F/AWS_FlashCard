@@ -131,6 +131,24 @@ document (`cloud-junior-journey`) for all courses. No server.
   `MockConfigContext`. 10 questions, 15 minutes, 820/1000 (80%) to win.
 - Study mode has a `misconceptions` filter for the "wrong but sure" list.
 
+### Game extras
+
+All local, no audio or image files.
+
+- `music.ts`: lo-fi loop made with Web Audio (`useMusic(active, fast)`), off by default,
+  keys `cloud-junior-music` and `cloud-junior-music-volume`. Faster tempo in the last
+  quarter of a timed exam (at most 5 minutes) and the last 15 s of Rush.
+- `mascot/`: `Mascot` (SVG, 5 moods), `mascotLines.ts` (pure, tested: which line for which
+  event) and `Scenes.tsx` (`BossScene` intro / victory / K.O., `LevelUpScene`, `ComboBurst`).
+  The mascot only shows where the answer is already revealed. Scenes skip with a click
+  or Esc; the level-up scene is skipped for `prefers-reduced-motion`.
+- `RushMode.tsx` + `rushLogic.ts` (`?view=rush`): 60 s, single-answer questions, best per course
+  in `cloud-junior-rush`.
+- `journey/JourneyExtras.tsx`: weekly summary (`weekSummary`, `days` history kept 28 days in
+  the journey document), card album (`cardsLogic.ts`, key `cloud-junior-cards`, one card per
+  day from the AWS service list), themes and frames (`cosmetics.ts`, key `cloud-junior-cosmetics`;
+  themes by level, frames by badge; the theme is set as `data-journey-theme` on `<html>`).
+
 ## Dialog options
 
 | Option | Effect |

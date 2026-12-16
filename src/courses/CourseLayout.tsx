@@ -6,6 +6,7 @@ import { OnlineProvider } from '../hooks/OnlineProvider'
 import { useLang } from '../i18n/LanguageContext'
 import { ProgressProvider } from '../hooks/ProgressProvider'
 import { useProgress } from '../hooks/useProgress'
+import { useApplyTheme } from '../exam-prepper/journey/cosmeticsStore'
 import { JourneyToasts } from '../exam-prepper/journey/JourneyUI'
 import { CourseContext } from './CourseContext'
 import type { CourseConfig } from './courses'
@@ -35,6 +36,7 @@ export function CourseLayout({ course }: CourseLayoutProps) {
 function CourseShell({ course }: CourseLayoutProps) {
   const { summary } = useProgress()
   const { tr } = useLang()
+  useApplyTheme()
 
   return (
     <div className="relative min-h-screen">

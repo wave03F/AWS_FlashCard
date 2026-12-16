@@ -2,21 +2,26 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Confetti } from '../components/ui/Confetti'
-import { IconBolt } from '../components/ui/Icons'
+import { IconBolt, IconMap, IconStopwatch } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
-import { JOURNEY_SEARCH, MOCK_SEARCH, buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
+import { JOURNEY_SEARCH, MOCK_SEARCH, RUSH_SEARCH, buildExam, chronologicalOrder, isAnswerCorrect, parseExamSearch, studySearch } from './examSettings'
 import type { ExamSettings } from './examSettings'
 import { playSound, prefersReducedMotion, useCountUp, useFocusAidsSetting, useHighlightSetting } from './feedback'
 import { BrakeNotice, ConditionChecklist, FocusAidsToggle } from './FocusAids'
 import { brakeReasons, checklistItems, toggleEliminated } from './focusAidsLogic'
 import type { BrakeReason } from './focusAidsLogic'
-import { ComboBadge, GoalReached, HighlightToggle, SoundToggle } from './GameBits'
+import { ComboBadge, GoalReached, HighlightToggle, MusicToggle, SoundToggle } from './GameBits'
+import { MascotSay } from './mascot/Mascot'
+import { eventAfterAnswer, eventForScore } from './mascot/mascotLines'
+import { ComboBurst } from './mascot/Scenes'
+import { useMusic } from './music'
 import { recordPracticeInBrowser } from './practiceStore'
 import { useExamBank } from './questions'
 import { QuestionCard } from './QuestionCard'
 import { BossExam, MockExam } from './MockExam'
+import { RushMode } from './RushMode'
 import type { Confidence } from './journey/journeyLogic'
 import { JourneyPage } from './journey/JourneyPage'
 import { recordJourneyAnswer } from './journey/journeyStore'
@@ -38,6 +43,7 @@ export function ExamPrepperPage() {
   const stage = stages.find((s) => s.id === stageId)
 
   if (view === 'journey' && bank.length > 0) return <JourneyPage bank={bank} />
+  if (view === 'rush' && bank.length > 0) return <RushMode key={key} bank={bank} />
   if (view === 'boss' && bank.length > 0) {
     if (stage === undefined) return <JourneyPage bank={bank} />
     const keyOfBoss = bossKey(course.id, stage.id)
@@ -92,10 +98,16 @@ function StudyLinks({ tone }: { tone: 'light' | 'dark' }) {
   return (
     <>
       <Link to={`${coursePath(EXAM_PREPPER_PATH)}${JOURNEY_SEARCH}`} className={pill}>
-        🗺️ Cloud Journey
+        <IconMap /> Cloud Journey
+      </Link>
+      <Link to={`${coursePath(EXAM_PREPPER_PATH)}${RUSH_SEARCH}`} className={pill}>
+        <span className="inline-flex items-center gap-1.5">
+          <IconBolt className="h-4 w-4" />
+          Rush 60s
+        </span>
       </Link>
       <Link to={`${coursePath(EXAM_PREPPER_PATH)}${MOCK_SEARCH}`} className={pill}>
-        ⏱ {tr(`Mock exam · ${course.mockExam.questions} Q / ${course.mockExam.minutes} min`, `สอบจำลอง · ${course.mockExam.questions} ข้อ / ${course.mockExam.minutes} นาที`)}
+        <IconStopwatch /> {tr(`Mock exam · ${course.mockExam.questions} Q / ${course.mockExam.minutes} min`, `สอบจำลอง · ${course.mockExam.questions} ข้อ / ${course.mockExam.minutes} นาที`)}
       </Link>
       <Link to={to('all')} className={pill}>
         {tr('Study mode', 'โหมดทบทวน')}
@@ -188,6 +200,8 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const [goalJustMet, setGoalJustMet] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [confidence, setConfidence] = useState<Confidence | undefined>(undefined)
+  const [wrongRun, setWrongRun] = useState(0)
+  const [lastCorrect, setLastCorrect] = useState(true)
 
   /** Deals a fresh exam with the same settings and starts from question 1. */
   const retry = () => {
@@ -198,6 +212,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
     setAnswers([])
     setFinished(false)
     setCombo(0)
+    setWrongRun(0)
     setGoalJustMet(false)
     setAttempt((value) => value + 1)
     resetQuestionAids()
@@ -207,6 +222,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
   const current = questions[index]
   const isMulti = current !== undefined && current.correct.length > 1
   const checklist = current === undefined ? [] : checklistItems(current, tr)
+  useMusic(!finished && current !== undefined)
 
   /** Clears cross-outs, ticks and the brake, and restarts the reading timer for a new question. */
   function resetQuestionAids() {
@@ -269,6 +285,8 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
       ...(settings.showAnswer ? { combo: nextCombo } : {}),
     })
     // Combo and sounds give the result away, so only use them when answers are shown.
+    setLastCorrect(correct)
+    setWrongRun((value) => (correct ? 0 : value + 1))
     if (settings.showAnswer) {
       setCombo(nextCombo)
       playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
@@ -344,6 +362,7 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
           <HighlightToggle />
           <FocusAidsToggle />
           <SoundToggle />
+          <MusicToggle />
         </span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
@@ -406,6 +425,13 @@ function ExamSession({ bank, settings }: { bank: readonly ExamQuestion[]; settin
         {submitted && settings.showAnswer && <ComboBadge combo={combo} />}
         {submitted && goalJustMet && <GoalReached />}
       </div>
+      {/* The mascot reacts to the result, so only show it when the answer is shown anyway. */}
+      {submitted && settings.showAnswer && (
+        <>
+          <MascotSay event={eventAfterAnswer(lastCorrect, combo, wrongRun)} tick={index} />
+          <ComboBurst combo={combo} />
+        </>
+      )}
     </div>
   )
 }
@@ -449,6 +475,7 @@ function ResultHero({ percent, score, total, children }: { percent: number; scor
         <span className="tabular-nums">{total}</span>
       </p>
       <p className={`mt-2 font-bold ${passed ? 'text-green-700' : 'text-slate-700'}`}>{message}</p>
+      <MascotSay event={eventForScore(percent)} tick={percent} className="mt-3 justify-center" />
       <div className="mt-6">{children}</div>
     </section>
   )

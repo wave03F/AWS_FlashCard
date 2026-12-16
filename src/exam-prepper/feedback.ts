@@ -86,7 +86,7 @@ export const useFocusAidsSetting = createFlag(FOCUS_AIDS_KEY)
 
 // --- Sounds ---
 
-export type SoundName = 'correct' | 'wrong' | 'pass' | 'goal'
+export type SoundName = 'correct' | 'wrong' | 'pass' | 'goal' | 'levelup' | 'badge' | 'bossIntro' | 'victory' | 'ko'
 
 let audio: AudioContext | null = null
 
@@ -96,6 +96,13 @@ const SOUNDS: Record<SoundName, { wave: OscillatorType; notes: [number, number, 
   wrong: { wave: 'triangle', volume: 0.16, notes: [[220, 0, 0.16], [185, 0.12, 0.22]] },
   pass: { wave: 'sine', volume: 0.18, notes: [[523, 0, 0.16], [659, 0.12, 0.16], [784, 0.24, 0.16], [1047, 0.36, 0.4]] },
   goal: { wave: 'sine', volume: 0.16, notes: [[784, 0, 0.12], [988, 0.1, 0.12], [1319, 0.2, 0.3]] },
+  // Rising arpeggio with a held top note.
+  levelup: { wave: 'triangle', volume: 0.2, notes: [[392, 0, 0.12], [494, 0.1, 0.12], [587, 0.2, 0.12], [784, 0.3, 0.12], [988, 0.4, 0.5]] },
+  badge: { wave: 'sine', volume: 0.16, notes: [[1175, 0, 0.1], [1568, 0.08, 0.1], [2093, 0.16, 0.35]] },
+  // Low hits that build, then a sharp stab.
+  bossIntro: { wave: 'sawtooth', volume: 0.1, notes: [[110, 0, 0.18], [110, 0.22, 0.18], [147, 0.44, 0.18], [196, 0.66, 0.5]] },
+  victory: { wave: 'square', volume: 0.08, notes: [[523, 0, 0.12], [523, 0.14, 0.12], [523, 0.28, 0.12], [659, 0.42, 0.2], [784, 0.62, 0.2], [1047, 0.82, 0.6]] },
+  ko: { wave: 'triangle', volume: 0.16, notes: [[330, 0, 0.2], [294, 0.2, 0.2], [262, 0.4, 0.2], [196, 0.6, 0.6]] },
 }
 
 /** Plays a short sound if sound is turned on. Never throws. */

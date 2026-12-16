@@ -1,4 +1,4 @@
-import { IconCheck, IconCross, IconStar } from '../components/ui/Icons'
+import { IconCheck, IconCross, IconStar, IconWarning } from '../components/ui/Icons'
 import { useLang } from '../i18n/LanguageContext'
 import { useCourse } from '../courses/CourseContext'
 import { HighlightedText } from './HighlightedText'
@@ -193,7 +193,7 @@ function QuestionWarningsBanner({ question, picked }: { question: ExamQuestion; 
     <div className="mt-2 flex flex-wrap gap-2" role="note">
       {negative && (
         <p className="rounded-lg bg-red-50 px-3 py-1.5 text-sm font-bold text-red-700 ring-2 ring-red-200">
-          ⚠️ {tr('This question asks what is NOT true', 'ข้อนี้ถามสิ่งที่ "ไม่ใช่" (NOT)')}
+          <IconWarning className="mr-1 h-[1.25em] w-[1.25em]" /> {tr('This question asks what is NOT true', 'ข้อนี้ถามสิ่งที่ "ไม่ใช่" (NOT)')}
         </p>
       )}
       {pickCount > 1 && (

@@ -1,3 +1,4 @@
+import { IconStop } from '../components/ui/Icons'
 import { useLang } from '../i18n/LanguageContext'
 import { useFocusAidsSetting } from './feedback'
 import type { BrakeReason } from './focusAidsLogic'
@@ -89,7 +90,7 @@ export function BrakeNotice({
   const { tr } = useLang()
   return (
     <section role="alertdialog" aria-live="assertive" className="rounded-xl bg-amber-50 p-4 ring-2 ring-amber-300">
-      <p className="font-bold text-amber-900">✋ {tr('Quick check before you submit', 'เช็กอีกนิดก่อนส่ง')}</p>
+      <p className="font-bold text-amber-900"><IconStop className="mr-1 h-5 w-5" /> {tr('Quick check before you submit', 'เช็กอีกนิดก่อนส่ง')}</p>
       <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">
         {reasons.includes('fast') && (
           <li>{tr('You answered very fast. Did you read every condition?', 'ตอบเร็วมาก อ่านเงื่อนไขครบทุกข้อหรือยัง?')}</li>

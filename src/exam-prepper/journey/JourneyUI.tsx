@@ -17,11 +17,14 @@ import {
   IconTarget,
   IconTrophy,
 } from '../../components/ui/Icons'
+import { serviceById } from '../../data/awsServices'
 import { useLang } from '../../i18n/LanguageContext'
-import { playSound } from '../feedback'
+import { playSound, prefersReducedMotion } from '../feedback'
+import { LevelUpScene } from '../mascot/Scenes'
+import { grantDailyCard } from './cardsStore'
 import { BADGES, MISSIONS, levelProgress, rankForLevel } from './journeyLogic'
 import type { BadgeId, Confidence, JourneyEvent } from './journeyLogic'
-import { onJourneyEvents, useJourney } from './journeyStore'
+import { journeyToday, onJourneyEvents, useJourney } from './journeyStore'
 
 // --- Confidence picker ---
 
@@ -140,6 +143,7 @@ interface Toast {
 export function JourneyToasts() {
   const { tr } = useLang()
   const [toasts, setToasts] = useState<Toast[]>([])
+  const [scene, setScene] = useState<{ level: number; rank: string } | null>(null)
   const next = useRef(1)
   const xpTimer = useRef<number | null>(null)
   const pendingXp = useRef(0)
@@ -161,9 +165,13 @@ export function JourneyToasts() {
           pendingXp.current += event.amount
           if (xpTimer.current === null) xpTimer.current = window.setTimeout(flushXp, 600)
         } else if (event.type === 'level') {
-          playSound('goal')
+          const rank = rankForLevel(event.level)
+          // The full-screen scene plays its own sound; people who prefer less motion get the sound and the toast only.
+          if (prefersReducedMotion()) playSound('levelup')
+          else setScene({ level: event.level, rank: tr(rank.en, rank.th) })
           push({ tone: 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white', text: tr(`Level up! Level ${event.level}`, `เลเวลอัป! เลเวล ${event.level}`), big: true }, 4200)
         } else if (event.type === 'badge') {
+          playSound('badge')
           const badge = badgeById(event.id)
           push({ tone: 'bg-white text-slate-900 ring-2 ring-amber-300', text: tr(`New badge: ${badge.en}`, `ได้ badge ใหม่: ${badge.th}`), badge: event.id }, 4200)
         } else if (event.type === 'mission') {
@@ -171,6 +179,11 @@ export function JourneyToasts() {
         } else if (event.type === 'missions-complete') {
           playSound('goal')
           push({ tone: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white', text: tr(`All daily missions done! +${event.bonus} XP`, `ทำภารกิจวันนี้ครบ! +${event.bonus} XP`), big: true }, 4200)
+          const card = grantDailyCard(journeyToday())
+          const service = card === null ? undefined : serviceById.get(card)
+          if (service !== undefined) {
+            push({ tone: 'bg-white text-slate-900 ring-2 ring-sky-300', text: tr(`New card: ${service.name}`, `ได้การ์ดใหม่: ${service.name}`), big: true }, 4800)
+          }
         }
       }
     })
@@ -182,6 +195,7 @@ export function JourneyToasts() {
 
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 print:hidden">
+      {scene !== null && <LevelUpScene level={scene.level} rank={scene.rank} onDone={() => setScene(null)} />}
       {toasts.map((toast) => (
         <p
           key={toast.key}

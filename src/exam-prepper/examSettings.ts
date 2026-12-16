@@ -24,7 +24,10 @@ export const DEFAULT_EXAM_SETTINGS: ExamSettings = {
 }
 
 /** What the Exam Prepper page shows; it is driven by the URL so it can be bookmarked. */
-export type ExamView = 'intro' | 'exam' | 'all' | 'study' | 'mock' | 'journey' | 'boss'
+export type ExamView = 'intro' | 'exam' | 'all' | 'study' | 'mock' | 'journey' | 'boss' | 'rush'
+
+/** Query string of Rush mode (60 seconds, as many answers as possible). */
+export const RUSH_SEARCH = '?view=rush'
 
 /** Query string of the timed mock exam. */
 export const MOCK_SEARCH = '?view=mock'
@@ -111,7 +114,7 @@ export function parseExamSearch(search: string): {
 } {
   const params = new URLSearchParams(search)
   const raw = params.get('view')
-  const VIEWS: readonly ExamView[] = ['exam', 'all', 'study', 'mock', 'journey', 'boss']
+  const VIEWS: readonly ExamView[] = ['exam', 'all', 'study', 'mock', 'journey', 'boss', 'rush']
   const view: ExamView = VIEWS.find((v) => v === raw) ?? 'intro'
   const rawFilter = params.get('filter')
   const study: StudySettings = {

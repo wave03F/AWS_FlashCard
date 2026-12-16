@@ -9,7 +9,11 @@ import { cluesInText } from './keywords'
 import { LETTERS, QuestionCard, useExplanation } from './QuestionCard'
 import { recordAnswerInBrowser, useStudyList } from './studyStore'
 import { playSound } from './feedback'
-import { ComboBadge, GoalReached, SoundToggle } from './GameBits'
+import { ComboBadge, GoalReached, MusicToggle, SoundToggle } from './GameBits'
+import { MascotSay } from './mascot/Mascot'
+import { eventAfterAnswer } from './mascot/mascotLines'
+import { ComboBurst } from './mascot/Scenes'
+import { useMusic } from './music'
 import { recordPracticeInBrowser } from './practiceStore'
 import { toggleEliminated } from './focusAidsLogic'
 import type { ExamQuestion } from './types'
@@ -71,6 +75,7 @@ export function StudyMode({ bank, settings }: { bank: readonly ExamQuestion[]; s
             )}
           </p>
           <SoundToggle />
+          <MusicToggle />
         </div>
       </div>
 
@@ -152,6 +157,9 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, misconceptionIds, to
     filterStudyQuestions(bank, settings, { wrong: wrongIds, bookmarks: bookmarkIds, misconceptions: misconceptionIds }),
   )
   const [confidence, setConfidence] = useState<Confidence | undefined>(undefined)
+  const [wrongRun, setWrongRun] = useState(0)
+  const [lastCorrect, setLastCorrect] = useState(true)
+  useMusic(true)
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -200,6 +208,8 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, misconceptionIds, to
       ...(confidence === undefined ? {} : { confidence }),
     })
     setCombo(nextCombo)
+    setLastCorrect(correct)
+    setWrongRun((value) => (correct ? 0 : value + 1))
     playSound(goalMet ? 'goal' : correct ? 'correct' : 'wrong')
   }
 
@@ -289,6 +299,12 @@ function StudyDeck({ bank, settings, wrongIds, bookmarkIds, misconceptionIds, to
             onEliminate={reveal ? undefined : eliminate}
             onPick={reveal ? undefined : pick}
           />
+          {checked && (
+            <>
+              <MascotSay event={eventAfterAnswer(lastCorrect, combo, wrongRun)} tick={index} />
+              <ComboBurst combo={combo} />
+            </>
+          )}
           {checked && (combo >= 2 || goalJustMet) && (
             <div className="flex flex-wrap gap-2">
               <ComboBadge combo={combo} />

@@ -301,3 +301,67 @@ export function StarRow({ count, total = count, className }: IconProps & { count
     </span>
   )
 }
+
+/** Flag for review: a red flag on a pole. */
+export function IconFlag(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 21V3" />
+      <path d="M6 4h12l-2.5 4 2.5 4H6z" fill="#ff6b6b" />
+    </Svg>
+  )
+}
+
+/** Locked: a yellow padlock. */
+export function IconLock(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8 11V8a4 4 0 018 0v3" />
+      <rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffd43b" />
+      <circle cx="12" cy="16" r="1.4" fill={INK} stroke="none" />
+    </Svg>
+  )
+}
+
+/** Cloud Journey: a folded map. */
+export function IconMap(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#a5d8ff" />
+      <path d="M9 4v14M15 6v14" />
+    </Svg>
+  )
+}
+
+/** Boss challenge: a sword. */
+export function IconSword(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 4l-.8 5.4-8.8 8.8-4.6-4.6 8.8-8.8z" fill="#dee2e6" />
+      <path d="M4.5 14.5l5 5" />
+      <path d="M3.5 20.5l2.5-2.5" strokeWidth={2.4} />
+    </Svg>
+  )
+}
+
+/** Careful: a yellow warning triangle. */
+export function IconWarning(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3L22 20H2z" fill="#ffd43b" />
+      <path d="M12 9.5v5" />
+      <circle cx="12" cy="17.3" r="1" fill={INK} stroke="none" />
+    </Svg>
+  )
+}
+
+/** Stop and check: a red stop sign. */
+export function IconStop(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z" fill="#ff6b6b" />
+      <path d="M12 8v5" stroke="#fff" strokeWidth={2} />
+      <circle cx="12" cy="16" r="1.1" fill="#fff" stroke="none" />
+    </Svg>
+  )
+}

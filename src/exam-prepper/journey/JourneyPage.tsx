@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { IconStar } from '../../components/ui/Icons'
+import { IconLock, IconStar, IconSword } from '../../components/ui/Icons'
 import { useCourse, useCoursePath } from '../../courses/CourseContext'
 import { useLang } from '../../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH } from '../ExamPrepperDialog'
@@ -8,6 +8,10 @@ import { DEFAULT_EXAM_SETTINGS, DEFAULT_STUDY_SETTINGS, bossSearch, examSearch, 
 import type { ExamQuestion } from '../types'
 import { BADGES, MISSIONS, XP, levelProgress, missionDone, missionsFor, rankForLevel } from './journeyLogic'
 import { journeyToday, useJourney } from './journeyStore'
+import { Mascot } from '../mascot/Mascot'
+import { frameRing } from './cosmetics'
+import { useCosmetics } from './cosmeticsStore'
+import { CardAlbum, CosmeticsPanel, RushCard, WeeklySummary } from './JourneyExtras'
 import { BadgeMedal } from './JourneyUI'
 import { STAGE_MIN_ANSWERED, bossKey, buildStages, stageProgress } from './stages'
 
@@ -19,6 +23,7 @@ export function JourneyPage({ bank }: { bank: readonly ExamQuestion[] }) {
   const journey = useJourney()
   const stages = useMemo(() => buildStages(bank, course), [bank, course])
   const base = coursePath(EXAM_PREPPER_PATH)
+  const { frame } = useCosmetics()
 
   const { level, into, span, fraction } = levelProgress(journey.xp)
   const rank = rankForLevel(level)
@@ -30,7 +35,10 @@ export function JourneyPage({ bank }: { bank: readonly ExamQuestion[] }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Profile */}
-      <section className="prepper-glow rounded-2xl p-6 text-white shadow-lg sm:p-8">
+      <section className="prepper-glow relative rounded-2xl p-6 text-white shadow-lg sm:p-8">
+        <div className={`absolute right-5 top-5 hidden rounded-full bg-white p-1.5 sm:block ${frameRing(frame)}`}>
+          <Mascot mood={journey.stats.answered === 0 ? 'idle' : 'happy'} className="h-16 w-20" />
+        </div>
         <p className="text-sm font-bold uppercase tracking-wide text-white/85">Cloud Journey · {course.code}</p>
         <div className="mt-2 flex flex-wrap items-end gap-x-6 gap-y-2">
           <h1 className="text-4xl font-black tracking-tight">
@@ -132,6 +140,11 @@ export function JourneyPage({ bank }: { bank: readonly ExamQuestion[] }) {
         </section>
       </div>
 
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <WeeklySummary stages={stages} journey={journey} />
+        <RushCard />
+      </div>
+
       {/* Stage map */}
       <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{tr('Journey map', 'แผนที่ด่าน')}</h2>
@@ -191,12 +204,18 @@ export function JourneyPage({ bank }: { bank: readonly ExamQuestion[] }) {
                     {progress.bossUnlocked ? (
                       <Link
                         to={`${base}${bossSearch(stage.id)}`}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-bold text-white ${progress.bossPassed ? 'bg-green-600 hover:bg-green-700' : 'bg-purple-600 hover:bg-purple-700'}`}
+                        className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white ${progress.bossPassed ? 'bg-green-600 hover:bg-green-700' : 'bg-purple-600 hover:bg-purple-700'}`}
                       >
-                        {progress.bossPassed ? tr(`Boss beaten · best ${progress.bossBest}%`, `ชนะบอสแล้ว · ดีสุด ${progress.bossBest}%`) : tr('⚔ Boss challenge', '⚔ ท้าบอส')}
+                        {progress.bossPassed ? tr(`Boss beaten · best ${progress.bossBest}%`, `ชนะบอสแล้ว · ดีสุด ${progress.bossBest}%`) : (
+                              <>
+                                <IconSword className="h-4 w-4" /> {tr('Boss challenge', 'ท้าบอส')}
+                              </>
+                            )}
                       </Link>
                     ) : (
-                      <span className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-500">🔒 {tr('Boss', 'บอส')}</span>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-500">
+                        <IconLock className="h-4 w-4" /> {tr('Boss', 'บอส')}
+                      </span>
                     )}
                   </div>
                 </li>
@@ -224,6 +243,9 @@ export function JourneyPage({ bank }: { bank: readonly ExamQuestion[] }) {
           })}
         </ul>
       </section>
+
+      <CardAlbum />
+      <CosmeticsPanel journey={journey} />
 
       <p className="text-center text-xs text-slate-500">
         {tr('Your journey is saved in this browser only, shared by all courses.', 'ความคืบหน้านี้เก็บไว้ในเบราว์เซอร์นี้เท่านั้น ใช้ร่วมกันทุกคอร์ส')}

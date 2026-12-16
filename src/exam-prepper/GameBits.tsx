@@ -1,6 +1,7 @@
 import { IconFire } from '../components/ui/Icons'
 import { useLang } from '../i18n/LanguageContext'
 import { useHighlightSetting, useSoundSetting } from './feedback'
+import { useMusicSetting } from './music'
 import { usePracticeStats } from './practiceStore'
 
 /** "🔥 3 in a row!" after two or more right answers in a row. Re-pops on every step. */
@@ -55,6 +56,42 @@ export function SoundToggle() {
       </svg>
       {label}
     </button>
+  )
+}
+
+/** Button (and a volume slider while on) for the lo-fi background music. */
+export function MusicToggle() {
+  const { tr } = useLang()
+  const { on, volume, setOn, setVolume } = useMusicSetting()
+  const label = on ? tr('Music on', 'เปิดเพลง') : tr('Music off', 'ปิดเพลง')
+  return (
+    <span className="inline-flex items-center gap-2 print:hidden">
+      <button
+        type="button"
+        onClick={() => setOn(!on)}
+        aria-pressed={on}
+        title={tr('Calm lo-fi background music', 'เพลง lo-fi เบา ๆ เป็นพื้นหลัง')}
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ring-2 transition-colors ${
+          on ? 'bg-violet-50 text-violet-700 ring-violet-300' : 'bg-white text-slate-500 ring-slate-200 hover:bg-slate-50'
+        }`}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+          <path d="M9 3v11.3A3.5 3.5 0 107 17.5V8h8V3z" transform="translate(1 1) scale(0.9)" />
+        </svg>
+        {label}
+      </button>
+      {on && (
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={volume}
+          onChange={(event) => setVolume(Number(event.target.value))}
+          aria-label={tr('Music volume', 'ระดับเสียงเพลง')}
+          className="h-1.5 w-20 accent-violet-500"
+        />
+      )}
+    </span>
   )
 }
 

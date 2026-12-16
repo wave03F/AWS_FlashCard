@@ -1,13 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Confetti } from '../components/ui/Confetti'
-import { IconBolt } from '../components/ui/Icons'
+import { IconBolt, IconFlag, IconStopwatch, IconTrophy } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import type { MockExamFormat } from '../courses/courses'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH } from './ExamPrepperDialog'
 import { DEFAULT_STUDY_SETTINGS, isAnswerCorrect, JOURNEY_SEARCH, studySearch } from './examSettings'
+import { MusicToggle } from './GameBits'
 import { recordJourneyAnswer, recordJourneyExamResult } from './journey/journeyStore'
+import { MascotSay } from './mascot/Mascot'
+import { eventForScore } from './mascot/mascotLines'
+import { BossScene } from './mascot/Scenes'
+import { useMusic } from './music'
 import { bossFormat } from './journey/stages'
 import type { Stage } from './journey/stages'
 import { playSound, useCountUp } from './feedback'
@@ -76,6 +81,8 @@ export function MockExam({ bank }: { bank: readonly ExamQuestion[] }) {
 
 function MockExamInner({ bank }: { bank: readonly ExamQuestion[] }) {
   const config = useMockConfig()
+  const { tr } = useLang()
+  const [intro, setIntro] = useState(false)
   const key = config.storageKey
   const [session, setSession] = useState<MockSession | null>(() => {
     try {
@@ -102,12 +109,25 @@ function MockExamInner({ bank }: { bank: readonly ExamQuestion[] }) {
   }, [bank, session?.ids])
 
   if (session === null) {
-    return <MockStart bankSize={bank.length} onStart={(extra) => setSession(createMockSession(bank, config.format, extra, Date.now()))} />
+    return (
+      <MockStart
+        bankSize={bank.length}
+        onStart={(extra) => {
+          setSession(createMockSession(bank, config.format, extra, Date.now()))
+          if (config.kind === 'boss') setIntro(true)
+        }}
+      />
+    )
   }
   if (session.finishedAt !== undefined) {
     return <MockResultView session={session} questions={questions} onNew={() => setSession(null)} />
   }
-  return <MockRunner session={session} questions={questions} setSession={setSession} />
+  return (
+    <>
+      {intro && <BossScene kind="intro" name={tr(config.title.en, config.title.th)} onDone={() => setIntro(false)} />}
+      <MockRunner session={session} questions={questions} setSession={setSession} />
+    </>
+  )
 }
 
 function MockStart({ bankSize, onStart }: { bankSize: number; onStart: (extraTime: boolean) => void }) {
@@ -212,6 +232,8 @@ function MockRunner({ session, questions, setSession }: RunnerProps) {
   }, [])
 
   const left = remainingMs(session, now)
+  // The music speeds up for the last quarter of the time, at most the last 5 minutes.
+  useMusic(true, left <= Math.min(5 * 60_000, (session.deadline - session.startedAt) / 4))
   const summary = summarize(session)
   const current = questions[index]
 
@@ -294,16 +316,17 @@ function MockRunner({ session, questions, setSession }: RunnerProps) {
   const header = (
     <div className="sticky top-2 z-10 flex flex-wrap items-center gap-3 rounded-xl bg-white/95 p-3 shadow-md ring-1 ring-slate-200 backdrop-blur">
       <p className={`rounded-lg px-3 py-1.5 font-mono text-lg font-black tabular-nums ${clockTone}`} role="timer" aria-label={tr('Time left', 'เวลาที่เหลือ')}>
-        ⏱ {formatClock(left)}
+        <IconStopwatch className="h-5 w-5" /> {formatClock(left)}
       </p>
       <p className="text-sm text-slate-600">
         {tr('Answered', 'ตอบแล้ว')} <strong className="tabular-nums">{summary.answered}</strong>/{summary.total}
         {summary.flagged.length > 0 && (
           <>
-            {' · '}🚩 <span className="tabular-nums">{summary.flagged.length}</span>
+            {' · '}<IconFlag className="h-4 w-4" /> <span className="tabular-nums">{summary.flagged.length}</span>
           </>
         )}
       </p>
+      <MusicToggle />
       <button
         type="button"
         onClick={() => setReviewing(true)}
@@ -377,7 +400,7 @@ function MockRunner({ session, questions, setSession }: RunnerProps) {
             isFlagged ? 'bg-amber-100 text-amber-900 ring-amber-300' : 'bg-white text-slate-500 ring-slate-200 hover:bg-slate-50'
           }`}
         >
-          🚩 {isFlagged ? tr('Flagged for review', 'ติดธงไว้แล้ว') : tr('Flag for review', 'ติดธงไว้ทบทวน')}
+          <IconFlag className="h-4 w-4" /> {isFlagged ? tr('Flagged for review', 'ติดธงไว้แล้ว') : tr('Flag for review', 'ติดธงไว้ทบทวน')}
         </button>
       </div>
 
@@ -451,7 +474,7 @@ function QuestionPalette({ session, current, onSelect }: { session: MockSession;
               } ${i === current ? 'outline outline-2 outline-offset-2 outline-orange-500' : ''}`}
             >
               {i + 1}
-              {flagged && <span className="absolute -right-1 -top-1 text-xs" aria-hidden="true">🚩</span>}
+              {flagged && <span className="absolute -right-1 -top-1 text-xs" aria-hidden="true"><IconFlag className="h-3.5 w-3.5" /></span>}
             </button>
           )
         })}
@@ -459,7 +482,7 @@ function QuestionPalette({ session, current, onSelect }: { session: MockSession;
       <p className="mt-2 text-xs text-slate-500">
         <span className="mr-3 inline-block h-3 w-3 rounded bg-sky-500 align-middle" /> {tr('Answered', 'ตอบแล้ว')}
         <span className="mx-3 inline-block h-3 w-3 rounded ring-2 ring-slate-300 align-middle" /> {tr('Not answered', 'ยังไม่ตอบ')}
-        <span className="ml-3">🚩 {tr('Flagged', 'ติดธง')}</span>
+        <span className="ml-3"><IconFlag className="h-4 w-4" /> {tr('Flagged', 'ติดธง')}</span>
       </p>
     </div>
   )
@@ -522,8 +545,14 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
   const [filter, setFilter] = useState<ResultFilter>('all')
 
   useEffect(() => {
-    if (result.passed) playSound('pass')
-  }, [result.passed])
+    // A boss fight plays its own victory or K.O. sound in the scene.
+    if (result.passed && !isBoss) playSound('pass')
+  }, [result.passed, isBoss])
+
+  // The scene only plays for a fight that just ended, not when the finished result is reopened later.
+  const [scene, setScene] = useState(() => isBoss && session.finishedAt !== undefined && Date.now() - session.finishedAt < 20_000)
+  const percent = result.total === 0 ? 0 : Math.round((result.correct / result.total) * 100)
+  const mascotEvent = isBoss ? (result.passed ? 'bossWin' : 'bossLose') : eventForScore(percent)
 
   const visible = questions
     .map((question, i) => ({ question, i }))
@@ -537,6 +566,7 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
 
   return (
     <div className="flex flex-col gap-5">
+      {scene && <BossScene kind={result.passed ? 'victory' : 'ko'} onDone={() => setScene(false)} />}
       <section className="relative overflow-hidden rounded-xl bg-white p-8 text-center shadow-md ring-1 ring-slate-200">
         {result.passed && <Confetti />}
         <p className="text-sm font-medium text-slate-500">
@@ -544,7 +574,11 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
         </p>
         {isBoss && (
           <p className={`mt-1 text-xl font-black ${result.passed ? 'text-green-700' : 'text-slate-600'}`}>
-            {result.passed ? tr('🏆 Boss defeated!', '🏆 ชนะบอสแล้ว!') : tr('The boss won this time. Review and try again.', 'รอบนี้บอสชนะ ทบทวนแล้วลองใหม่')}
+            {result.passed ? (
+              <>
+                <IconTrophy className="h-7 w-7" /> {tr('Boss defeated!', 'ชนะบอสแล้ว!')}
+              </>
+            ) : tr('The boss won this time. Review and try again.', 'รอบนี้บอสชนะ ทบทวนแล้วลองใหม่')}
           </p>
         )}
         <div className="mt-2 flex items-center justify-center gap-4">
@@ -568,6 +602,7 @@ function MockResultView({ session, questions, onNew }: { session: MockSession; q
         {session.timedOut === true && (
           <p className="mt-1 text-sm font-semibold text-red-600">{tr('Time ran out: the exam was submitted automatically.', 'หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ')}</p>
         )}
+        <MascotSay event={mascotEvent} tick={percent} className="mt-3 justify-center" />
         <p className="mx-auto mt-3 max-w-xl text-xs text-slate-500">
           {tr(
             'Estimated score: the real exam uses scaled scoring and includes 15 unscored questions, so treat this as a guide, not a prediction.',
