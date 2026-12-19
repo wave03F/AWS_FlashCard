@@ -190,7 +190,8 @@ export function PortalPage() {
           {[
             // Every card has the same width (4 per row on large screens); a short row is centered.
             { id: 'foundational', label: tr('Foundational', 'ระดับ Foundational'), cards: CARDS.filter((c) => !c.course.examOnly), compact: true },
-            { id: 'associate', label: tr('Associate', 'ระดับ Associate'), cards: CARDS.filter((c) => c.course.examOnly), compact: true },
+            // Associate group switched off for now (empty question banks); uncomment to show it again.
+            // { id: 'associate', label: tr('Associate', 'ระดับ Associate'), cards: CARDS.filter((c) => c.course.examOnly), compact: true },
           ].map((group) => (
           <section key={group.id} aria-labelledby={`level-${group.id}`} className="flex w-full flex-col gap-4">
             <h3 id={`level-${group.id}`} className="self-start rounded-full bg-white/80 px-4 py-1.5 text-sm font-black uppercase tracking-wide text-slate-700 shadow-sm">

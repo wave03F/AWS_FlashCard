@@ -8,7 +8,8 @@ import { EXAM_PREPPER_PATH } from '../ExamPrepperDialog'
 import { DEFAULT_EXAM_SETTINGS, RUSH_SEARCH, examSearch } from '../examSettings'
 import { RUSH_KEY, parseRush } from '../rushLogic'
 import { ALBUM_SIZE, useAlbum } from './cardsStore'
-import { FRAMES, THEMES, frameUnlocked, themeUnlocked } from './cosmetics'
+import { Mascot } from '../mascot/Mascot'
+import { FRAMES, SKINS, THEMES, frameUnlocked, skinUnlocked, themeUnlocked } from './cosmetics'
 import { useCosmetics } from './cosmeticsStore'
 import { levelForXp, weekSummary } from './journeyLogic'
 import type { JourneyData } from './journeyLogic'
@@ -128,12 +129,51 @@ export function WeeklySummary({ stages, journey }: { stages: readonly Stage[]; j
 /** Pick a banner theme (unlocked by level) and an avatar frame (unlocked by badges). */
 export function CosmeticsPanel({ journey }: { journey: JourneyData }) {
   const { tr } = useLang()
-  const { theme, frame, choose } = useCosmetics()
+  const { theme, frame, skin, choose } = useCosmetics()
   const level = levelForXp(journey.xp)
   return (
     <section className="rounded-xl bg-white p-5 shadow-md ring-1 ring-slate-200">
       <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{tr('Look', 'หน้าตา')}</h2>
-      <p className="mt-3 text-xs font-bold text-slate-500">{tr('Banner theme (by level)', 'ธีมสีแบนเนอร์ (ปลดล็อกตามเลเวล)')}</p>
+      <p className="mt-3 text-xs font-bold text-slate-500">{tr('Cloud skin (by level or badge)', 'สกินก้อนเมฆ (ปลดล็อกตามเลเวลหรือ badge)')}</p>
+      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {SKINS.map((item) => {
+          const open = skinUnlocked(item.id, level, journey.badges)
+          const need = item.badge === null ? undefined : badgeById(item.badge)
+          const hint = open
+            ? tr(item.en, item.th)
+            : need !== undefined
+              ? tr(`Earn the badge: ${need.en}`, `ต้องได้ badge: ${need.th}`)
+              : tr(`Reach level ${item.minLevel}`, `ถึงเลเวล ${item.minLevel}`)
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                disabled={!open}
+                aria-pressed={skin === item.id}
+                onClick={() => choose({ skin: item.id })}
+                title={hint}
+                className={`flex w-full flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-bold ring-2 transition-colors ${
+                  skin === item.id ? 'bg-sky-50 text-sky-800 ring-sky-400' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
+                } disabled:cursor-not-allowed`}
+              >
+                <span className={open ? '' : 'opacity-40 grayscale'}>
+                  <Mascot mood="happy" skin={item.id} className="h-16 w-20" />
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  {open ? (
+                    tr(item.en, item.th)
+                  ) : (
+                    <>
+                      <IconLock className="h-3.5 w-3.5" /> {need !== undefined ? tr(need.en, need.th) : `Lv ${item.minLevel}`}
+                    </>
+                  )}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-4 text-xs font-bold text-slate-500">{tr('Banner theme (by level)', 'ธีมสีแบนเนอร์ (ปลดล็อกตามเลเวล)')}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {THEMES.map((item) => {
           const open = themeUnlocked(item.id, level)

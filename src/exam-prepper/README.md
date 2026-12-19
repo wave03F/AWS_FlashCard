@@ -146,8 +146,11 @@ All local, no audio or image files.
   in `cloud-junior-rush`.
 - `journey/JourneyExtras.tsx`: weekly summary (`weekSummary`, `days` history kept 28 days in
   the journey document), card album (`cardsLogic.ts`, key `cloud-junior-cards`, one card per
-  day from the AWS service list), themes and frames (`cosmetics.ts`, key `cloud-junior-cosmetics`;
-  themes by level, frames by badge; the theme is set as `data-journey-theme` on `<html>`).
+  day from the AWS service list), themes, frames and mascot skins (`cosmetics.ts`, key
+  `cloud-junior-cosmetics`; themes and some skins unlock by level, frames and other skins by
+  badge; the theme is set as `data-journey-theme` on `<html>`). Skin art lives in `mascot/Mascot.tsx`
+  as flat SVG shapes on the cloud's 96x80 canvas, so a new skin is one entry in `SKINS` (art) and one
+  in `cosmetics.ts` (unlock rule).
 
 ## Dialog options
 

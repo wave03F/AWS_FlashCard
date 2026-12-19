@@ -4,8 +4,8 @@ import { DEFAULT_MUSIC_VOLUME, parseVolume } from '../music'
 import { parseRush, rushDeck, withScore } from '../rushLogic'
 import type { ExamQuestion } from '../types'
 import { emptyAlbum, grantCard, parseAlbum, pickCard } from './cardsLogic'
-import { DEFAULT_COSMETICS, activeCosmetics, frameUnlocked, parseCosmetics, themeUnlocked } from './cosmetics'
-import { HISTORY_DAYS, applyAnswer, emptyJourney, parseJourney, shiftDate, weekSummary } from './journeyLogic'
+import { DEFAULT_COSMETICS, SKINS, activeCosmetics, frameUnlocked, parseCosmetics, skinUnlocked, themeUnlocked } from './cosmetics'
+import { BADGES, HISTORY_DAYS, applyAnswer, emptyJourney, parseJourney, shiftDate, weekSummary } from './journeyLogic'
 import type { Clock } from './journeyLogic'
 
 const clock = (today: string): Clock => ({ today, hour: 12, streak: 1 })
@@ -94,10 +94,33 @@ describe('cosmetics', () => {
     expect(parseCosmetics(null)).toEqual(DEFAULT_COSMETICS)
     expect(parseCosmetics('{broken')).toEqual(DEFAULT_COSMETICS)
     expect(parseCosmetics('{"theme":"nope","frame":7}')).toEqual(DEFAULT_COSMETICS)
-    const choice = parseCosmetics('{"theme":"galaxy","frame":"gold"}')
-    expect(choice).toEqual({ theme: 'galaxy', frame: 'gold' })
+    const choice = parseCosmetics('{"theme":"galaxy","frame":"gold","skin":"crown"}')
+    expect(choice).toEqual({ theme: 'galaxy', frame: 'gold', skin: 'crown' })
     expect(activeCosmetics(choice, 4, {})).toEqual(DEFAULT_COSMETICS)
     expect(activeCosmetics(choice, 11, { flawless: '2026-07-01' })).toEqual(choice)
+  })
+
+  it('unlocks mascot skins by level or badge, and ignores unknown skins', () => {
+    expect(skinUnlocked('classic', 1, {})).toBe(true)
+    expect(skinUnlocked('sunny', 1, {})).toBe(false)
+    expect(skinUnlocked('sunny', 2, {})).toBe(true)
+    expect(skinUnlocked('wizard', 9, {})).toBe(false)
+    expect(skinUnlocked('wizard', 10, {})).toBe(true)
+    // Badge skins ignore the level.
+    expect(skinUnlocked('ninja', 99, {})).toBe(false)
+    expect(skinUnlocked('ninja', 1, { 'boss-slayer': '2026-07-01' })).toBe(true)
+    expect(skinUnlocked('nope' as never, 99, {})).toBe(false)
+    expect(parseCosmetics('{"skin":"nope"}').skin).toBe('classic')
+    expect(activeCosmetics({ ...DEFAULT_COSMETICS, skin: 'night' }, 20, {}).skin).toBe('classic')
+  })
+
+  it('every skin has one unlock rule, and every badge it names exists', () => {
+    const badgeIds = BADGES.map((b) => b.id) as string[]
+    for (const skin of SKINS) {
+      expect(skin.minLevel !== null && skin.badge !== null, skin.id).toBe(false)
+      if (skin.badge !== null) expect(badgeIds, skin.id).toContain(skin.badge)
+    }
+    expect(new Set(SKINS.map((s) => s.id)).size).toBe(SKINS.length)
   })
 })
 

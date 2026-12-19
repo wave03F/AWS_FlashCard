@@ -7,7 +7,7 @@ import { DEA_EXAM_PARSE } from './dea'
 import { DVA_EXAM_PARSE } from './dva'
 import { SAA_EXAM_PARSE } from './saa'
 import { SOA_EXAM_PARSE } from './soa'
-import { COURSE_IDS, DEA_COURSE, DVA_COURSE, EXAM_ONLY_COURSES, SAA_COURSE, SOA_COURSE } from '../../courses/courses'
+import { COURSE_IDS, DEA_COURSE, DVA_COURSE, SAA_COURSE, SOA_COURSE } from '../../courses/courses'
 import { COURSE_LOGOS } from '../../courses/courseLogos'
 
 describe.each([
@@ -32,7 +32,7 @@ describe.each([
 describe('course list', () => {
   it('has a logo for every course and unique base paths', () => {
     for (const id of COURSE_IDS) expect(COURSE_LOGOS[id], id).toBeTruthy()
-    expect(EXAM_ONLY_COURSES.map((c) => c.basePath)).toEqual(['/saa', '/dva', '/soa', '/dea'])
+    expect([SAA_COURSE, DVA_COURSE, SOA_COURSE, DEA_COURSE].map((c) => c.basePath)).toEqual(['/saa', '/dva', '/soa', '/dea'])
   })
 })
 

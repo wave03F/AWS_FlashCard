@@ -264,7 +264,12 @@ export const DEA_COURSE = examOnlyCourse({
   ],
 })
 
-/** Exam-prep-only courses, in portal order. */
-export const EXAM_ONLY_COURSES: readonly CourseConfig[] = [SAA_COURSE, DVA_COURSE, SOA_COURSE, DEA_COURSE]
+/**
+ * Exam-prep-only courses, in portal order.
+ * The Associate courses are switched off for now (their question banks are empty). To bring them
+ * back, swap in the commented line below and uncomment the "associate" group in PortalPage.tsx.
+ */
+export const EXAM_ONLY_COURSES: readonly CourseConfig[] = []
+// export const EXAM_ONLY_COURSES: readonly CourseConfig[] = [SAA_COURSE, DVA_COURSE, SOA_COURSE, DEA_COURSE]
 
 export const COURSES: readonly CourseConfig[] = [CLF_COURSE, AIF_COURSE, ...EXAM_ONLY_COURSES]
