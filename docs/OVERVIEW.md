@@ -27,10 +27,30 @@
 | **Custom Match:** สร้างกระดานจับคู่จากหัวข้อที่เลือกเอง | ✓ | ✓ |
 | **Exam Prepper** | 719 ข้อ | 450 ข้อ |
 
-**คอร์สระดับ Associate (เตรียมสอบอย่างเดียว, `examOnly`):** SAA-C03 Solutions Architect, DVA-C02 Developer,
-SOA-C03 CloudOps Engineer (เดิมชื่อ SysOps Administrator) และ DEA-C01 Data Engineer
-มีแค่ Exam Prepper, mock exam 65 ข้อ / 130 นาที / ผ่านที่ 720 และคะแนนแยกตาม domain
-ยังไม่มีข้อสอบ (รอใส่ใน `questions/saa.ts`, `dva.ts`, `soa.ts`, `dea.ts`)
+**คอร์สระดับ Associate (ปิดไว้ก่อน):** SAA-C03, DVA-C02, SOA-C03 (CloudOps Engineer) และ DEA-C01
+มีโค้ดครบ (Exam Prepper อย่างเดียว, mock exam 65 ข้อ / 130 นาที / ผ่านที่ 720, คะแนนแยกตาม domain)
+แต่คลังข้อสอบยังว่าง จึงคอมเมนต์ปิดไว้ใน `EXAM_ONLY_COURSES` (`courses.ts`) และกลุ่ม Associate ใน `PortalPage.tsx`
+เปิดกลับได้โดยเอาคอมเมนต์ออกทั้งสองจุด
+
+**Architecture Sandbox (`/sandbox`):** ต่อ architecture ของ AWS เอง แล้วจำลอง traffic ให้เห็นว่าพังตรงไหน
+เข้าจากการ์ดท้ายหน้า Portal มี 6 ขั้นตามลำดับ: โจทย์ → ออกแบบ → ตรวจ → จำลอง → ชันสูตร → คะแนน
+(ตรวจแล้วเจอปัญหาก็ยังรันได้เสมอ)
+
+| ด่าน | โจทย์ | สอนเรื่อง |
+| :-: | --- | --- |
+| 1 | เว็บแรกของฉัน | เส้นทาง request (DNS → server → database) และไม่ต้องสร้างเกินจำเป็น |
+| 2 | โปรโมชันวันเงินเดือนออก | Load balancer + Auto Scaling, scale out กับ scale up |
+| 3 | ระบบจองคิวโรงพยาบาล | High availability: ห้ามมี single point of failure, Multi-AZ |
+| 4 | ร้านค้าออนไลน์ช่วง Flash Sale | รับ peak ภายในงบ |
+| 5 | แอปดูราคาทองคำ | Cache (ElastiCache) ช่วย database ที่เป็นคอขวด |
+| 6 | API แจ้งเตือนพัสดุ | Serverless: Lambda + DynamoDB |
+| 7 | เว็บรีวิวที่ดังข้ามคืน | CDN (CloudFront) เพราะ ALB ก็มีขีดจำกัด |
+| 8 | ระบบขายตั๋วคอนเสิร์ต (ด่านบอส) | รวมทุกอย่าง |
+
+ผ่านด่านเมื่อรับ peak ได้โดยไม่มีอะไรล่ม และไม่เกินงบ (ด่าน 3 กับ 8 ต้องไม่มี single point of failure ด้วย)
+ด่านที่ผ่านเก็บไว้ในเบราว์เซอร์ คะแนน Resilience / Cost / Simplicity แยกกัน ไม่มีคะแนนรวม
+ตัวเลข capacity และราคาเป็นค่าสมมติเพื่อการเรียน ห้ามนำไปใช้ตอบข้อสอบหรือประเมินระบบจริง
+รายละเอียดและสมมติฐานทั้งหมดอยู่ใน README หัวข้อ "Architecture Sandbox"
 
 ## 3. Exam Prepper (ฟีเจอร์หลัก)
 
@@ -129,13 +149,15 @@ SOA-C03 CloudOps Engineer (เดิมชื่อ SysOps Administrator) แล
 
 ## 5. เทคโนโลยี
 
-- **Frontend:** React 19, TypeScript 5.7, Vite 5.4, Tailwind CSS 3, React Router 6.30
+- **Frontend:** React 19, TypeScript 5.7, Vite 5.4, Tailwind CSS 3, React Router 7.18, React Flow 12 (เฉพาะหน้า Sandbox)
 - **ไม่มี backend ที่ใช้งานจริง:** โค้ด Leaderboard ออนไลน์ (Lambda + DynamoDB) อยู่ใน `backend/`
   แต่ยังไม่ deploy และซ่อนไว้ เปิดได้ด้วย `VITE_ONLINE_LEADERBOARD=on`
 - **ไม่มีไลบรารีเพิ่ม:** พลุวาดด้วย canvas และเสียงสังเคราะห์ด้วย Web Audio
 - **Hosting:** Vercel deploy อัตโนมัติทุกครั้งที่ push ขึ้น `main`
-- **เทสต์:** vitest 90 ตัว ตรวจคลังข้อสอบ (จำนวนข้อ, คำตอบ, คำอธิบาย 2 ภาษา, คีย์เวิร์ด),
-  การตั้งค่า, ไฮไลท์, การเก็บข้อมูล ฯลฯ รันด้วย `npm test`
+- **เทสต์:** vitest 213 ตัว ตรวจคลังข้อสอบ (จำนวนข้อ, คำตอบ, คำอธิบาย 2 ภาษา, คีย์เวิร์ด),
+  การตั้งค่า, ไฮไลท์, การเก็บข้อมูล, เกม Cloud Journey, engine ของ Sandbox และทั้ง 8 ด่าน ฯลฯ รันด้วย `npm test`
+- **โหลดเฉพาะหน้าที่เปิด:** ทุกหน้าแยกเป็นไฟล์ของตัวเอง คลังข้อสอบแยกตามคอร์ส
+  และเปิด `/sandbox` ตรง ๆ จะไม่โหลดข้อมูลคอร์สเลย
 
 ## 6. Security
 
@@ -166,6 +188,7 @@ MIT ร่วมกันระหว่าง Pongpaii (ต้นไอเด�
 | ลิขสิทธิ์ข้อสอบ: เว็บเปิดสาธารณะ ถ้าจะเผยแพร่วงกว้างควรจำกัดคนเข้า | สูง (ถ้าเปิดกว้าง) |
 | เฉลย AI เขียน: ควรให้คนที่สอบผ่านแล้วช่วยเช็กข้อที่ติด Review | กลาง |
 | ปุ่มแจ้งปัญหาต้องมีบัญชี GitHub (เปลี่ยนเป็น Google Form ได้) | กลาง |
-| ขนาด JS ประมาณ 600 KB (gzip): แยกโหลดคลังข้อสอบได้ | ต่ำ |
-| react-router v7, vitest/esbuild เวอร์ชันใหม่ (ปิดช่องโหว่ที่เหลือ) | ต่ำ |
+| vite 6+/vitest 5 (ปิดช่องโหว่ที่เหลือ ซึ่งอยู่ในเครื่องมือตอนพัฒนาเท่านั้น โค้ดที่ส่งถึงผู้ใช้ไม่มีช่องโหว่แล้ว) | ต่ำ |
+| คลังข้อสอบ Associate (เปิดคอร์ส SAA / DVA / SOA / DEA กลับ) | กลาง |
+| Lighthouse ของ Sandbox วัดก่อนเปลี่ยนดีไซน์และเพิ่ม 8 ด่าน ควรวัดใหม่ | ต่ำ |
 | ทดสอบพลุ เสียง และหน้าตาบนมือถือจริง | ควรลอง |

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { HeroScene } from '../components/hero/HeroScene'
+import { SandboxBricks } from '../components/sandbox/SandboxBricks'
 import { LanguageToggle } from '../components/ui/LanguageToggle'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import type { CourseConfig, CourseId } from '../courses/courses'
@@ -295,6 +296,48 @@ export function PortalPage() {
           </div>
           </section>
           ))}
+
+          {/* Architecture Sandbox entry: a big game-style card with a hand-drawn arrow pointing at it. */}
+          <section aria-labelledby="sandbox-cta" className="relative mx-auto mt-6 w-full max-w-3xl">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-12 left-2 flex items-start gap-1 sm:-left-6 sm:-top-14">
+              <span className="-rotate-6 rounded-full bg-sunny-400 px-3 py-1 text-sm font-black text-slate-900 shadow-[inset_0_-3px_0_rgba(0,0,0,0.16),0_2px_0_rgba(22,80,140,0.25)]">
+                {tr('Try it!', 'ลองเล่นเลย!')}
+              </span>
+              <svg viewBox="0 0 64 56" className="animate-bob h-12 w-14 text-slate-800" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 8 C 30 4, 50 16, 50 44" />
+                <path d="M40 36 L 50 46 L 58 34" />
+              </svg>
+            </div>
+
+            <Link
+              to="/sandbox"
+              className="prepper-glow group relative flex items-center gap-4 overflow-hidden rounded-3xl p-4 pr-5 text-left text-white shadow-lg sm:gap-5 sm:p-5"
+            >
+              <SandboxBricks className="pointer-events-none h-16 w-auto shrink-0 sm:h-20" />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span id="sandbox-cta" className="text-xl font-black tracking-tight sm:text-2xl">
+                    Architecture Sandbox
+                  </span>
+                  <span className="rounded-full bg-sunny-400 px-2 py-0.5 text-[11px] font-black uppercase tracking-wide text-slate-900">
+                    {tr('New', 'ใหม่')}
+                  </span>
+                </span>
+                <span id="sandbox-cta-desc" className="mt-1 block text-sm font-semibold text-white sm:text-base">
+                  {tr(
+                    'Build an AWS system yourself, then watch traffic find where it breaks.',
+                    'ต่อระบบ AWS เอง แล้วดูว่า traffic ทำให้มันพังตรงไหน',
+                  )}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-2xl font-black text-fuchsia-700 shadow-[0_3px_0_rgba(0,0,0,0.2)] transition-transform duration-200 group-hover:translate-x-1 sm:h-14 sm:w-14"
+              >
+                →
+              </span>
+            </Link>
+          </section>
 
           <p className="mx-auto rounded-full bg-white/70 px-4 py-2 text-center text-xs font-medium text-slate-600">
             {tr(

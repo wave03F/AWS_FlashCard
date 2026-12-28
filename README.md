@@ -29,6 +29,7 @@ Two courses, each with its own progress, picked from the landing page.
 
 Also:
 
+- **Architecture Sandbox** (`/sandbox`): build an AWS architecture, then watch simulated traffic find where it breaks. Eight levels, from a first small site to a concert ticket system, teach load balancing, auto scaling, high availability, caching, serverless and CDN. See [Architecture Sandbox](#architecture-sandbox) below.
 - **English and Thai.** English by default, toggle in the header; the choice is remembered.
 - **No account needed.** Progress is stored in the browser's `localStorage`, separately per course.
 
@@ -40,7 +41,7 @@ Also:
 
 | Area | Technology |
 | --- | --- |
-| UI | React 19, React Router 6 |
+| UI | React 19, React Router 7, React Flow 12 (`@xyflow/react`, sandbox only, loaded on demand) |
 | Language | TypeScript 5.7 (strict) |
 | Build | Vite 5 |
 | Styling | Tailwind CSS 3, Prompt font (Google Fonts) |
@@ -180,3 +181,163 @@ npm run typecheck && npm test && npm run build
 [MIT](LICENSE) © 2026 Pongpaii (original idea and project) and Phollphat Wangsawat (further development).
 
 The license covers the code and the original study content. It does **not** cover the exam-style question banks in `src/exam-prepper/questions/`, which are for personal study only, or AWS names, logos and certification badges, which are trademarks of Amazon. This project is not affiliated with or endorsed by AWS.
+
+## Architecture Sandbox
+
+`/sandbox` is a mode for beginners: the learner assembles an AWS architecture, then a simulator ramps
+traffic up and shows where the design breaks. Seeing it break is the lesson, so **nothing ever blocks
+the run**, not even warnings. Eight levels build the basics one idea at a time (see
+[Learning path](#learning-path)). It is linked from a card at the bottom of the course picker.
+
+The flow is one state machine (`src/lib/sandbox/machine.ts`):
+
+```
+BRIEF → BUILD → VALIDATE → SIMULATE → POSTMORTEM → SCORE
+          ↑        │ "fix first"                │
+          └────────┴──────── "try again" ───────┘   (the graph is kept)
+```
+
+| Step | What happens |
+| --- | --- |
+| BRIEF | Pick a level from the learning path. Each shows its story, normal and peak traffic, monthly budget, acceptable downtime, what it teaches, its goals and a hint you can open. One button: start designing. |
+| BUILD | Drag services from the palette onto the canvas and connect them, or use the list editor. The monthly cost counts to its new value (easeOutExpo, 500 ms) on every change and says in words whether it is within budget (it never blocks). |
+| VALIDATE | Anti-patterns as warnings: EC2 not behind an ALB, EC2 without ASG, single-AZ RDS, no path to a database. Two buttons: **fix first** and **run anyway**. |
+| SIMULATE | Six traffic steps up to the level's peak, 1.2 s per step (the Flash Sale level uses the brief's 50 → 400 → 800 → 1,600 → 2,400 → 4,000 req/s). Every node shows its state as a word, CPU % and latency; packets travel the connections on one canvas and pile up in front of a dead node, then vanish. "Skip animation" is always there. |
+| POSTMORTEM | The failing node and why, in plain Thai with the numbers; uptime; users lost; revenue lost; and a suggestion the engine computed by trying fixes (for example "ถ้าใส่ ALB + ASG(2–6) → uptime 100% · +$37/เดือน"). |
+| SCORE | First a checklist of the level's goals (passed or not, and what the level taught). Then Resilience, Cost and Simplicity as three separate bars, never one total: "ไม่มี architecture ที่ชนะทุกแกน". After a pass, a button goes to the next level. |
+
+### Learning path
+
+Defined in `src/lib/sandbox/scenarios.ts`. Levels can be played in any order; passed ones get a tick
+and are remembered in this browser (`cloud-junior-sandbox-progress`).
+
+| Level | Scenario | Teaches | Peak | Budget |
+| :-: | --- | --- | --: | --: |
+| 1 | เว็บแรกของฉัน (a first small site) | The request path DNS → server → database; do not overbuild | 200 req/s | $70 |
+| 2 | โปรโมชันวันเงินเดือนออก (payday sale) | Load balancer + Auto Scaling, scale out vs scale up | 2,000 | $120 |
+| 3 | ระบบจองคิวโรงพยาบาล (hospital booking) | High availability: no single point of failure, RDS Multi-AZ | 700 | $200 |
+| 4 | ร้านค้าออนไลน์ช่วง Flash Sale | Capacity for a peak within budget (the brief's scenario) | 4,000 | $180 |
+| 5 | แอปดูราคาทองคำ (gold price app) | Cache (ElastiCache) in front of a database bottleneck | 9,000 | $240 |
+| 6 | API แจ้งเตือนพัสดุ (parcel alerts API) | Serverless: Lambda + DynamoDB, cold start | 8,000 | $60 |
+| 7 | เว็บรีวิวที่ดังข้ามคืน (viral review site) | CDN (CloudFront); even an ALB has a limit | 55,000 | $200 |
+| 8 | ระบบขายตั๋วคอนเสิร์ต (concert tickets, final level) | Everything together, with no single point of failure | 60,000 | $300 |
+
+A level is passed when the run survives the peak (uptime 100%, no node dead) and the monthly cost is
+within budget; levels 3 and 8 also need no single point of failure (`src/lib/sandbox/goals.ts`). There is
+still no single right design: for example level 2 can be passed by scaling out behind an ALB or by one
+larger server, and the Resilience score shows the difference.
+
+### Files
+
+The spec asked for a Next.js layout; this project is Vite + React Router, so the same files live under `src/`:
+
+| Spec path | Here |
+| --- | --- |
+| `app/sandbox/page.tsx` | `src/pages/SandboxPage.tsx`, mounted by `src/bootstrap-sandbox.tsx` |
+| `components/sandbox/*` | `src/components/sandbox/*` (`SandboxShell`, `Palette`, `GraphCanvas`, `ListEditor`, `CostBar`, `ValidatePanel`, `Postmortem`, `ScoreCard`, plus `Brief` (level picker), `SimulateView`, `Disclaimer`, `SandboxBricks` (banner art)) |
+| `lib/sandbox/*` | `src/lib/sandbox/*` (`spec`, `simulate`, `validate`, `scenarios`, `useSandbox`, plus `graph`, `suggest`, `score`, `goals`, `progressStore`, `postmortem`, `packets`, `machine`) |
+| `__tests__/simulate.test.ts` | `src/__tests__/simulate.test.ts`, `sandbox.test.ts` and `scenarios.test.ts` |
+
+The engine (`simulate.ts`, `suggest.ts`, `validate.ts`, `score.ts`, `goals.ts`, `packets.ts`, `machine.ts`)
+is plain TypeScript with no React or DOM, so it is covered by unit tests: a node dying, ASG spreading the
+load, CloudFront and ElastiCache offload, uptime, the computed suggestion, validation, scores, the state
+machine and the packet rules (at most 120 on screen, piling up at a dead node). `scenarios.test.ts` runs
+every level through the engine: one design must pass all of its goals within budget, and the obvious
+too-simple design must fail (for example level 7 without CloudFront, where the ALB itself dies).
+
+### Accessibility and performance
+
+- **List editor = canvas.** Everything the canvas does (add, auto scaling, connect, disconnect, remove)
+  works from forms with the keyboard. The switch sits at the top of the BUILD step, and screens
+  narrower than 768 px start in the list editor.
+- **Reduced motion.** With `prefers-reduced-motion: reduce` the run is shown at once as a table of every
+  step; no canvas and no packets are drawn at all.
+- Node state is always written out ("ร้อน · CPU 94%", "ล่ม"), never colour alone. Key events are announced
+  through an `aria-live="polite"` region, for example "t3.small ล่มที่ 1,600 req/s". Nothing flashes:
+  the only looping motion is the banner's slow brick bob and sparkle (one cycle every few seconds, far
+  below 3 per second, and still with reduced motion). Every control has a visible `:focus-visible` outline.
+- **Loading.** Opening `/sandbox` directly loads only React and the sandbox, not the study site
+  (`src/main.tsx` picks the entry). React Flow is a separate chunk loaded when the canvas first appears,
+  and the packet layer is one `<canvas>` with one `requestAnimationFrame` loop that stops when you leave
+  the SIMULATE step.
+
+Lighthouse (production build, `vite preview`, Microsoft Edge headless, Lighthouse 12). Measured on the
+first version of the sandbox, before the light redesign and the learning path; run it again before
+relying on these numbers:
+
+| Page | Performance | Accessibility |
+| --- | :-: | :-: |
+| `/sandbox`, mobile preset | 98 | 100 |
+| `/sandbox`, desktop preset | 100 | 100 |
+
+### Assumptions
+
+The brief said to decide unclear points and list them here instead of asking.
+
+1. **Framework.** The brief names Next.js App Router. This site is a Vite + React Router SPA, so the
+   sandbox is a lazily loaded route at `/sandbox` instead of `app/sandbox/page.tsx`, and `next/dynamic` with
+   `ssr: false` becomes `React.lazy` (there is no server rendering here anyway). Files keep the brief's
+   names under `src/`.
+2. **Graph library.** React Flow is the current `@xyflow/react` 12 package (the old `reactflow` name is
+   deprecated).
+3. **Where traffic enters.** Traffic enters at every node that nothing points to and that points somewhere
+   (normally Route 53 or CloudFront). A design with no connections still receives traffic at each node,
+   split evenly. Traffic leaving a node is split evenly between its outgoing connections, and traffic
+   arriving from several nodes is added up.
+4. **Uptime.** The brief's formula `1 − stuck load / peak` is applied to **real requests per second**,
+   because rule 6 divides the load by the ASG max before the next node. Using the divided number would
+   report, for example, 95% uptime while every request is stuck in front of a dead database. Uptime is
+   measured at the peak step; a design that only fails part-way through still fails at the peak, because
+   traffic only goes up.
+5. **Bottleneck.** When several nodes die, the bottleneck is the one that loses the most requests at the
+   peak. `deadAt` records the first rate at which each node died, which is the number the post-mortem
+   quotes ("ล่มที่ 1,600 req/s").
+6. **Offload and ASG.** CDN and cache offload reduce real requests too (the absorbed share is served,
+   not lost). Rule 6 (`load /= asg.max`) is applied exactly as written; it makes everything behind an
+   ASG see the per-instance load.
+7. **Lambda cold start.** The 800 ms is shown as an extra latency on the first request of every step. It
+   does not change utilisation or uptime.
+8. **Users lost** is `(1 − uptime/100) × peak_rps × 60 × 0.46`, rounded: one minute of the peak at a 46%
+   conversion, as in the brief. Revenue lost is that × ฿650.
+9. **Suggestion.** The engine tries, on copies of the graph, up to three changes in a row: ALB + ASG(2–6)
+   for an EC2 not behind an ALB, ASG(2–6) for one that is, a larger ASG max (6 → 10 → 20), a larger instance
+   (micro → small → large), adding CloudFront, and adding ElastiCache between compute and database. It picks
+   the cheapest design with the fewest changes that survives the peak with no node "hot", falls back to the
+   cheapest that merely survives, then to the biggest uptime gain, and otherwise shows none. The text and
+   the cost difference are built from that result. For the brief's example (Route 53 → t3.small → RDS
+   Single) the engine says **+$37/month**, not the +$38 in the brief: ALB $22 + a second t3.small $15 =
+   $37 with the given prices. The test asserts the computed number.
+10. **Single points of failure** (used in Resilience): an EC2 without ASG or a single-AZ RDS whose removal
+    cuts every path from the entry to the database. Managed services (Route 53, CloudFront, ALB, Lambda,
+    DynamoDB, ElastiCache, RDS Multi-AZ) count as already redundant. Resilience is uptime − 10 points per
+    single point of failure, between 0 and 100.
+11. **Cost score** counts a $0 design as 100. All three scores are clamped to 0–100 and rounded.
+12. **Scenarios.** The brief had one scenario; on request the sandbox now has a learning path of eight
+    (`src/lib/sandbox/scenarios.ts`), each teaching one idea: 1 first site (request path, do not overbuild),
+    2 load balancer + Auto Scaling, 3 high availability (no single point of failure), 4 Flash Sale (the
+    brief's own: $180, peak 4,000 req/s), 5 cache, 6 serverless (Lambda + DynamoDB), 7 CDN (even the ALB has
+    a limit), 8 a final level that needs everything. A level is passed when the run survives the peak, stays
+    within budget and, for levels 3 and 8, has no single point of failure (`goals.ts`). Passed levels are
+    kept in localStorage (`cloud-junior-sandbox-progress`). `scenarios.test.ts` checks with the real engine
+    that every level has a design that passes and that the obvious too-simple design fails. The downtime
+    line is shown in the brief only; it is expressed through the goals, not scored on its own.
+13. **Connections** can not point back to an earlier node (no loops), to the node itself, or twice to the
+    same node: traffic only flows forwards.
+14. **ASG limits.** min and max are whole numbers from 1 to 20, and max is never below min. Only compute
+    services (EC2 and Lambda) can scale.
+15. **Icons.** The spec table keeps its emoji in `icon`, but the UI draws SVG icons instead, so they look
+    the same on every device (this site already replaced emoji everywhere else).
+16. **Fonts.** The sandbox uses the site's Prompt font (with Noto Sans Thai as fallback) instead of the
+    Inter / JetBrains Mono in the brief, so it looks like the rest of CLOUD JUNIOR and loads no extra
+    fonts. Changing numbers keep `font-variant-numeric: tabular-nums`, so they still do not jiggle.
+17. **Packet speed.** Packets per connection rise with traffic (about 1 to 16 a second) up to the 120 on
+    screen limit; a packet takes 0.9 s to cross. The numbers are visual only.
+18. **Language.** The sandbox UI is Thai with technical terms in English, as the brief says; it does not
+    follow the site's EN/TH toggle.
+19. **Look.** The brief's dark tokens (`--bg:#0B1120` …) were replaced, on request, by the site's own
+    design: the sky background with clouds, white cards with a pale-blue outline and solid shadow, orange
+    "game" buttons, and the purple Exam Prepper banner for the page header. The token names are kept in
+    `sandbox.css` (scoped to `.sandbox-root`) with light values. State colours keep their meaning (green
+    ok, amber warm, red hot, dashed grey dead), with darker text shades so words pass contrast on white.
+20. **Lighthouse.** Measured locally against the production build (numbers above). The live site on Vercel
+    may differ with network conditions.

@@ -1,0 +1,517 @@
+/*
+ * Architecture Sandbox in the CLOUD JUNIOR look: the bright sky page behind, white cards with
+ * a pale-blue outline and a solid drop shadow, chunky "game" buttons, and the site's Prompt font.
+ * Everything is scoped to .sandbox-root so the rest of the site is untouched.
+ */
+
+.sandbox-root {
+  /* Surfaces and lines (the site's navy-tinted slate scale). */
+  --panel: #ffffff;
+  --panel-2: #f2f9ff;
+  --line: #c6e2f8;
+  --edge: #9cc8ee;
+  /* Brand and state colours. --*-text are darker so text on white passes contrast checks. */
+  /* The site's orange, one shade deeper so white text on it passes WCAG AA (5.2:1). */
+  --aws: #c2410c;
+  --ok: #16a34a;
+  --warm: #d97706;
+  --bad: #ef4444;
+  --ok-text: #15803d;
+  --warm-text: #b45309;
+  --bad-text: #dc2626;
+  --txt: #0b1f38;
+  --dim: #365b85;
+  --press: #0369a1;
+
+  color: var(--txt);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Numbers that change value never jiggle left and right. */
+.sandbox-root .sb-num {
+  font-variant-numeric: tabular-nums;
+}
+.sandbox-root .sb-dim {
+  color: var(--dim);
+}
+
+/* Keyboard focus: the site's orange ring, on every control. */
+.sandbox-root :focus-visible {
+  outline: 3px solid var(--aws);
+  outline-offset: 2px;
+}
+/*
+ * The step container only receives focus from code (tabIndex -1) so screen readers start at the
+ * new step. It is not a control, so it gets no ring (the site adds one to every focused element).
+ */
+.sandbox-root .sb-stage:focus,
+.sandbox-root .sb-stage:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.sandbox-root h2,
+.sandbox-root h3 {
+  color: var(--txt);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Cards, like the site's `rounded-xl bg-white shadow-md ring-1 ring-slate-200`. */
+.sb-panel {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  box-shadow: 0 5px 0 rgba(22, 80, 140, 0.18);
+}
+.sb-panel-2 {
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+}
+
+/* Secondary button: white, sky outline, solid shadow. */
+.sb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 1rem;
+  border: 2px solid #7dd3fc;
+  background: #ffffff;
+  color: #244567;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(22, 80, 140, 0.18);
+  transition:
+    background-color 0.15s,
+    transform 0.08s ease-out;
+}
+.sb-btn:hover:not(:disabled) {
+  background: #f0f9ff;
+}
+.sb-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(22, 80, 140, 0.18);
+}
+.sb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primary button: the site's orange "game" button with a thick bottom edge. */
+.sb-btn-primary {
+  background: var(--aws);
+  border-color: var(--aws);
+  color: #ffffff;
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 rgba(22, 80, 140, 0.25);
+}
+.sb-btn-primary:hover:not(:disabled) {
+  background: #9a3412;
+  border-color: #9a3412;
+  transform: translateY(-1px);
+}
+.sb-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 1px 0 rgba(22, 80, 140, 0.25);
+}
+.sb-btn-small {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+}
+/* A pressed toggle (editor mode), like the study filters. */
+.sb-btn[aria-pressed='true'] {
+  background: var(--press);
+  border-color: var(--press);
+  color: #ffffff;
+}
+
+.sb-input {
+  min-height: 2.4rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--edge);
+  background: #ffffff;
+  color: var(--txt);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.sb-input-num {
+  width: 3.6rem;
+  text-align: center;
+}
+
+/* Step indicator, as round pills. */
+.sb-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.sb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  color: var(--dim);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(22, 80, 140, 0.14);
+}
+.sb-step[aria-current='step'] {
+  background: var(--aws);
+  border-color: var(--aws);
+  color: #ffffff;
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 2px 0 rgba(22, 80, 140, 0.25);
+}
+.sb-step[data-done='true'] {
+  color: var(--txt);
+  border-color: var(--edge);
+}
+
+/* Step 1: learning path beside the brief (stacked on narrow screens). */
+.sb-brief {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .sb-brief {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+.sb-scn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 1rem;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  color: var(--txt);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(22, 80, 140, 0.12);
+}
+.sb-scn:hover {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+}
+.sb-scn[aria-pressed='true'] {
+  border-color: var(--press);
+  background: #e0f2fe;
+}
+.sb-scn-level {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: #e3f1fd;
+  color: var(--txt);
+  font-weight: 900;
+}
+.sb-scn[aria-pressed='true'] .sb-scn-level {
+  background: var(--press);
+  color: #ffffff;
+}
+.sb-scn-level[data-done='true'] {
+  background: #dcfce7;
+  color: var(--ok-text);
+}
+.sb-learn {
+  border: 2px solid #c4b5fd;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  background: #f5f3ff;
+}
+.sb-tag {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #c4b5fd;
+  color: #5b21b6;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.sb-hint summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--press);
+}
+.sb-goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+/* Money bar. */
+.sb-costbar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.8rem 1.2rem;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 5px 0 rgba(22, 80, 140, 0.18);
+}
+.sb-cost {
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--txt);
+}
+.sb-budget-ok {
+  color: var(--ok-text);
+}
+.sb-budget-over {
+  color: var(--bad-text);
+}
+.sb-meter {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #e3f1fd;
+  overflow: hidden;
+}
+.sb-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+/* Service cards on the canvas. */
+.sb-node {
+  width: 172px;
+  position: relative;
+  background: #ffffff;
+  color: var(--txt);
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.5rem 0.65rem 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  box-shadow: 0 3px 0 rgba(22, 80, 140, 0.16);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+.sb-node[data-selected='true'] {
+  border-color: #0284c7;
+}
+.sb-node[data-state='warm'] {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+.sb-node[data-state='hot'] {
+  border-color: var(--bad);
+  background: #fef2f2;
+  box-shadow:
+    0 3px 0 rgba(22, 80, 140, 0.16),
+    0 0 14px rgba(239, 68, 68, 0.45);
+}
+.sb-node[data-state='dead'] {
+  border-color: var(--edge);
+  border-style: dashed;
+  background: #f1f5f9;
+  box-shadow: none;
+}
+.sb-node[data-state='dead'] .sb-node-icon {
+  opacity: 0.28;
+}
+.sb-node[data-state='dead'] .sb-node-name {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.sb-node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sb-node-name {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.sb-node-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: #e0f2fe;
+}
+.sb-node-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 2px solid #e3f1fd;
+}
+.sb-state {
+  font-weight: 800;
+}
+.sb-state[data-state='ok'] {
+  color: var(--ok-text);
+}
+.sb-state[data-state='warm'] {
+  color: var(--warm-text);
+}
+.sb-state[data-state='hot'] {
+  color: var(--bad-text);
+}
+.sb-state[data-state='dead'] {
+  color: #b91c1c;
+}
+.sb-asg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 2px solid #e3f1fd;
+}
+.sb-asg .sb-input {
+  min-height: 1.7rem;
+  width: 2.8rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+}
+.sb-node-remove {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+.sb-node-remove:hover {
+  color: var(--bad-text);
+  background: #fee2e2;
+}
+.sandbox-root .sb-handle {
+  width: 11px;
+  height: 11px;
+  background: #0284c7;
+  border: 2px solid #ffffff;
+}
+
+/* Palette. */
+.sb-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 1rem;
+  border: 2px solid var(--line);
+  background: #ffffff;
+  color: var(--txt);
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  box-shadow: 0 2px 0 rgba(22, 80, 140, 0.12);
+}
+.sb-palette-item:hover {
+  border-color: #7dd3fc;
+  background: #f0f9ff;
+}
+
+/* React Flow in the light theme. */
+.sandbox-root .react-flow {
+  --xy-background-color: #f8fcff;
+  --xy-edge-stroke-default: #6b9bc9;
+  background: #f8fcff;
+}
+.sb-canvas {
+  height: min(70vh, 640px);
+  min-height: 420px;
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 5px 0 rgba(22, 80, 140, 0.18);
+}
+/* The run view needs less room than the editor: the live numbers are in the table below. */
+.sb-canvas[data-mode='simulate'] {
+  height: clamp(300px, 42vh, 440px);
+  min-height: 300px;
+}
+
+/* Tables. */
+.sb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.sb-table th,
+.sb-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 2px solid #e3f1fd;
+  text-align: left;
+  vertical-align: top;
+}
+.sb-table thead th {
+  color: var(--dim);
+  font-weight: 800;
+}
+.sb-table-wrap {
+  overflow-x: auto;
+}
+
+/* The permanent "numbers are made up" note, in the site's amber warning style. */
+.sb-disclaimer {
+  border: 2px solid #fcd34d;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandbox-root *,
+  .sandbox-root *::before,
+  .sandbox-root *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

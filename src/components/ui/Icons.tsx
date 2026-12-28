@@ -263,6 +263,40 @@ export function IconBolt(props: IconProps) {
   )
 }
 
+/** Exam Prepper: a student at a desk, writing on an exam paper with a pencil. */
+export function IconExamTaker(props: IconProps) {
+  return (
+    <Svg {...props}>
+      {/* Head and shoulders. */}
+      <circle cx="9" cy="5.6" r="3" fill="#ffd8a8" />
+      <path d="M6.2 4.6c.6-2 4.8-2.4 5.7-.2" fill="#6b4226" />
+      <path d="M3.5 14.5c0-3.3 2.4-5.3 5.5-5.3s5.5 2 5.5 5.3" fill="#38bdf8" />
+      {/* Exam paper with written lines and a tick. */}
+      <path d="M10.5 12.5l9-1.6 1.6 7.6-9 1.6z" fill="#ffffff" />
+      <path d="M12.6 14.6l4.4-.8M13 16.6l3.4-.6" stroke="#9cc8ee" strokeWidth={1.2} />
+      <path d="M17.8 15.6l.9.9 1.6-2" stroke="#16a34a" strokeWidth={1.3} />
+      {/* Pencil held over the paper. */}
+      <path d="M11.4 10.4l3.8-3.8 1.6 1.6-3.8 3.8-2.2.6z" fill="#ffd43b" />
+      <path d="M15.2 6.6l.9-.9 1.6 1.6-.9.9" fill="#ff8787" />
+      {/* Desk. */}
+      <path d="M2 20.5h20" strokeWidth={2} />
+    </Svg>
+  )
+}
+
+/** Architecture Sandbox: a yellow toy brick with two studs. */
+export function IconBrick(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="5.5" width="5" height="4" rx="1.2" fill="#ffd43b" />
+      <rect x="14" y="5.5" width="5" height="4" rx="1.2" fill="#ffd43b" />
+      <rect x="2.5" y="8.5" width="19" height="11" rx="2.2" fill="#ffd43b" />
+      <path d="M5.5 11.5h13" stroke="#fff3bf" strokeWidth={1.6} />
+      <path d="M4 16.8h16" stroke="#e8a300" strokeWidth={1.6} />
+    </Svg>
+  )
+}
+
 /** Celebration: a party popper with confetti. */
 export function IconParty(props: IconProps) {
   return (

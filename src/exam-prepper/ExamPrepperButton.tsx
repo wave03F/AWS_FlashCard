@@ -1,18 +1,10 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { IconBolt } from '../components/ui/Icons'
+import { IconExamTaker } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
 import { useExamBank } from './questions'
-
-function NewBadge() {
-  return (
-    <span className="rounded-full bg-sunny-300 px-1.5 py-0.5 text-[10px] font-black uppercase leading-none tracking-wide text-slate-900">
-      New
-    </span>
-  )
-}
 
 /** Compact, highlighted pill for the header; opens the exam setup dialog. */
 export function ExamPrepperHeaderButton() {
@@ -34,9 +26,8 @@ export function ExamPrepperHeaderButton() {
           isActive ? 'ring-4 ring-fuchsia-200' : '',
         ].join(' ')}
       >
-        <IconBolt className="h-4 w-4" />
+        <IconExamTaker className="h-5 w-5" />
         Exam Prepper
-        <NewBadge />
       </button>
       <ExamPrepperDialog open={open} onClose={() => setOpen(false)} />
     </>
@@ -63,13 +54,10 @@ export function ExamPrepperBanner() {
           aria-hidden="true"
           className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/20 ring-2 ring-white/40"
         >
-          <IconBolt className="h-10 w-10" />
+          <IconExamTaker className="h-11 w-11" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="text-2xl font-black tracking-tight sm:text-3xl">Exam Prepper</span>
-            <NewBadge />
-          </span>
+          <span className="text-2xl font-black tracking-tight sm:text-3xl">Exam Prepper</span>
           <span className="mt-1 block text-sm font-semibold text-white/90">
             {tr(
               `Exam-style question bank for ${course.code}${count > 0 ? ` · ${count} questions` : ''}`,

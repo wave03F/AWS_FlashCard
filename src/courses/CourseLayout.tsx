@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Header } from '../components/layout/Header'
@@ -44,7 +44,10 @@ function CourseShell({ course }: CourseLayoutProps) {
       <JourneyToasts />
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-        <Outlet />
+        {/* The header stays while the page's own code loads. */}
+        <Suspense fallback={<p role="status" className="p-8 text-center text-sm font-semibold text-slate-600">…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <Footer>
