@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Confetti } from '../components/ui/Confetti'
-import { IconBolt, IconMap, IconStopwatch } from '../components/ui/Icons'
+import { IconBolt, IconExamTaker, IconMap, IconStopwatch } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { useLang } from '../i18n/LanguageContext'
 import { EXAM_PREPPER_PATH, ExamPrepperDialog } from './ExamPrepperDialog'
@@ -135,7 +135,7 @@ function Intro({ bank }: { bank: readonly ExamQuestion[] }) {
     <div className="flex flex-col gap-5">
       <section className="prepper-glow rounded-2xl p-7 text-white shadow-lg sm:p-9">
         <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-white/85">
-          <IconBolt className="h-5 w-5" /> {course.name}
+          <IconExamTaker className="h-6 w-6" /> {course.name}
         </p>
         <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">Exam Prepper</h1>
         <p className="mt-2 max-w-2xl text-base font-medium text-white/90">

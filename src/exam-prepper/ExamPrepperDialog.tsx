@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IconBolt, IconMap, IconStopwatch } from '../components/ui/Icons'
+import { IconBolt, IconExamTaker, IconMap, IconStopwatch } from '../components/ui/Icons'
 import { useCourse, useCoursePath } from '../courses/CourseContext'
 import { COURSE_LOGOS } from '../courses/courseLogos'
 import { useLang } from '../i18n/LanguageContext'
@@ -143,7 +143,7 @@ export function ExamPrepperDialog({ open, onClose }: ExamPrepperDialogProps) {
         <img src={COURSE_LOGOS[course.id]} alt="" aria-hidden="true" className="h-12 w-12 shrink-0 drop-shadow-[0_3px_0_rgba(0,0,0,0.2)] sm:h-16 sm:w-16" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white/85">
-            <IconBolt className="h-4 w-4" /> Exam Prepper
+            <IconExamTaker className="h-5 w-5" /> Exam Prepper
           </p>
           <h2 id={titleId} className="mt-0.5 text-base font-black leading-tight sm:text-xl">
             {course.name} <span className="whitespace-nowrap">{course.code}</span>
