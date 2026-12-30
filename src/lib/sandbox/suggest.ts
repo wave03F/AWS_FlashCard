@@ -1,6 +1,6 @@
 import { addNode, ancestors, connect, disconnect, graphSignature, inEdges, nodeById, outEdges, setAsg } from './graph'
 import type { Evaluation, Suggestion } from './simulate'
-import { SPEC, isEc2 } from './spec'
+import { SPEC, isEc2, isLoadBalancer } from './spec'
 import type { ServiceType } from './spec'
 import type { Graph } from './types'
 
@@ -21,8 +21,10 @@ function comfortable(e: Evaluation): boolean {
   return healthy(e) && (peak?.nodes.every((n) => n.state !== 'hot') ?? true)
 }
 
+const isLoadBalancerType = (type: ServiceType | undefined): boolean => type !== undefined && isLoadBalancer(type)
+
 function hasLoadBalancerAhead(graph: Graph, id: string): boolean {
-  return [...ancestors(graph, id)].some((a) => nodeById(graph, a)?.type === 'alb')
+  return [...ancestors(graph, id)].some((a) => isLoadBalancerType(nodeById(graph, a)?.type))
 }
 
 /** Puts a new ALB in front of `id` and turns on auto scaling (2 to 6) for it. */

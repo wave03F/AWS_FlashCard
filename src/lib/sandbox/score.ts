@@ -1,6 +1,6 @@
 import { entryIds, reaches, removeNode } from './graph'
 import type { SimResult } from './simulate'
-import { SPEC } from './spec'
+import { SPEC, isDestination } from './spec'
 import type { Graph, Scenario } from './types'
 
 /** Penalty per single point of failure, in points of resilience. */
@@ -19,10 +19,10 @@ function servesTraffic(graph: Graph, entries: string[], targets: string[]): bool
  * DynamoDB, Multi-AZ RDS, Lambda) are treated as already redundant.
  */
 export function spofNodes(graph: Graph): string[] {
-  const hasData = graph.nodes.some((n) => SPEC[n.type].tier === 'data')
+  const hasData = graph.nodes.some((n) => isDestination(n.type))
   const leaves = graph.nodes.filter((n) => !graph.edges.some((e) => e.from === n.id)).map((n) => n.id)
   const targetsOf = (g: Graph) =>
-    hasData ? g.nodes.filter((n) => SPEC[n.type].tier === 'data').map((n) => n.id) : leaves.filter((id) => g.nodes.some((n) => n.id === id))
+    hasData ? g.nodes.filter((n) => isDestination(n.type)).map((n) => n.id) : leaves.filter((id) => g.nodes.some((n) => n.id === id))
   const entries = entryIds(graph)
   if (!servesTraffic(graph, entries, targetsOf(graph))) return []
 

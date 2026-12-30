@@ -100,10 +100,13 @@ const CASES: { scenario: Scenario; pass: Graph; fail: Graph; failsOn: string }[]
 ]
 
 describe('learning path', () => {
-  it('has eight scenarios in level order with unique ids', () => {
-    expect(SCENARIOS.map((s) => s.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+  it('has 22 scenarios in level order with unique ids: 8 basics, 6 tours, 8 reference', () => {
+    expect(SCENARIOS.map((s) => s.level)).toEqual(Array.from({ length: 22 }, (_, i) => i + 1))
     expect(new Set(SCENARIOS.map((s) => s.id)).size).toBe(SCENARIOS.length)
-    expect(CASES.map((c) => c.scenario.id)).toEqual(SCENARIOS.map((s) => s.id))
+    expect(SCENARIOS.filter((s) => s.track === 'basics').length).toBe(8)
+    expect(SCENARIOS.filter((s) => s.track === 'tour').length).toBe(6)
+    expect(SCENARIOS.filter((s) => s.track === 'reference').length).toBe(8)
+    expect(CASES.map((c) => c.scenario.id)).toEqual(SCENARIOS.filter((s) => s.track === 'basics').map((s) => s.id))
   })
 
   it('every scenario ramps traffic upwards and explains what it teaches', () => {
@@ -119,7 +122,9 @@ describe('learning path', () => {
 
   it('walks forward with nextScenario and falls back to the first for unknown ids', () => {
     expect(nextScenario('hello')?.id).toBe('scale-out')
-    expect(nextScenario('concert')).toBeNull()
+    expect(nextScenario('concert')?.id).toBe('tour-edge')
+    expect(nextScenario('tour-all')?.id).toBe('ref-static')
+    expect(nextScenario('ref-ingest')).toBeNull()
     expect(scenarioById('nope').id).toBe('hello')
   })
 

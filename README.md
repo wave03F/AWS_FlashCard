@@ -29,7 +29,7 @@ Two courses, each with its own progress, picked from the landing page.
 
 Also:
 
-- **Architecture Sandbox** (`/sandbox`): build an AWS architecture, then watch simulated traffic find where it breaks. Eight levels, from a first small site to a concert ticket system, teach load balancing, auto scaling, high availability, caching, serverless and CDN. See [Architecture Sandbox](#architecture-sandbox) below.
+- **Architecture Sandbox** (`/sandbox`): build an AWS architecture, then watch simulated traffic find where it breaks. Eight basics levels, from a first small site to a concert ticket system, teach load balancing, auto scaling, high availability, caching, serverless and CDN; six more "service tour" levels make the learner use all 18 services. See [Architecture Sandbox](#architecture-sandbox) below.
 - **English and Thai.** English by default, toggle in the header; the choice is remembered.
 - **No account needed.** Progress is stored in the browser's `localStorage`, separately per course.
 
@@ -186,7 +186,7 @@ The license covers the code and the original study content. It does **not** cove
 
 `/sandbox` is a mode for beginners: the learner assembles an AWS architecture, then a simulator ramps
 traffic up and shows where the design breaks. Seeing it break is the lesson, so **nothing ever blocks
-the run**, not even warnings. Eight levels build the basics one idea at a time (see
+the run**, not even warnings. 22 levels: eight build the basics one idea at a time, six tour every service, eight are common reference architectures (see
 [Learning path](#learning-path)). It is linked from a card at the bottom of the course picker.
 
 The flow is one state machine (`src/lib/sandbox/machine.ts`):
@@ -222,6 +222,37 @@ and are remembered in this browser (`cloud-junior-sandbox-progress`).
 | 7 | เว็บรีวิวที่ดังข้ามคืน (viral review site) | CDN (CloudFront); even an ALB has a limit | 55,000 | $200 |
 | 8 | ระบบขายตั๋วคอนเสิร์ต (concert tickets, final level) | Everything together, with no single point of failure | 60,000 | $300 |
 
+**Service tour (levels 9–14).** Each level lists the services it requires (`requires` in the scenario),
+shows a short guide card for each (what it is, when to use it, the trade-off; `serviceGuide.ts`), and adds
+a goal "use X and let traffic reach it" per service. The tours together cover all 18 services.
+
+| Level | Scenario | Requires | Peak | Budget |
+| :-: | --- | --- | --: | --: |
+| 9 | ทางเข้าของระบบ (entry) | Route 53, CloudFront, ALB, NLB | 8,000 req/s | $140 |
+| 10 | เลือกขนาดของ compute | t3.micro, t3.small, m6i.large, Lambda | 1,800 | $150 |
+| 11 | ฐานข้อมูล 4 แบบ (databases) | RDS Single, RDS Multi-AZ, Aurora, DynamoDB | 4,000 | $360 |
+| 12 | ที่เก็บข้อมูลและ cache (storage) | S3, EFS, ElastiCache | 3,000 | $240 |
+| 13 | API และข้อความ (messaging) | API Gateway, SNS, SQS | 8,000 | $90 |
+| 14 | ครบทุก service (capstone) | all 18 | 2,000 | $650 |
+
+Level 14 is a tour, not a recommended design; its lesson says so.
+
+**Reference architectures (levels 15–22).** Common AWS patterns as puzzles, built only from the 18
+services. Each has a design that passes and a tempting one that fails (`reference.test.ts`).
+
+| Level | Pattern | Built from | Peak | Budget |
+| :-: | --- | --- | --: | --: |
+| 15 | Static website | Route 53, CloudFront, S3 | 150,000 req/s | $30 |
+| 16 | Three-tier web app (no SPOF) | ALB, EC2 (ASG), RDS Multi-AZ | 2,400 | $170 |
+| 17 | Serverless REST API | API Gateway, Lambda, DynamoDB | 8,000 | $70 |
+| 18 | Queue-based load leveling | API Gateway, Lambda, SQS, RDS | 1,600 | $100 |
+| 19 | Fan-out notifications | API Gateway, Lambda, SNS, SQS, DynamoDB, S3 | 6,000 | $100 |
+| 20 | Photo sharing (no SPOF) | CloudFront, ALB, EC2, S3, ElastiCache, RDS Multi-AZ | 6,000 | $230 |
+| 21 | CMS with shared files (no SPOF) | ALB, EC2, EFS, RDS Multi-AZ | 6,000 | $300 |
+| 22 | Device data ingestion | NLB, EC2 (ASG), SQS, Lambda, DynamoDB, S3 | 30,000 | $220 |
+
+These are teaching simplifications on the sandbox's made-up numbers, not AWS reference sizing.
+
 A level is passed when the run survives the peak (uptime 100%, no node dead) and the monthly cost is
 within budget; levels 3 and 8 also need no single point of failure (`src/lib/sandbox/goals.ts`). There is
 still no single right design: for example level 2 can be passed by scaling out behind an ALB or by one
@@ -235,8 +266,8 @@ The spec asked for a Next.js layout; this project is Vite + React Router, so the
 | --- | --- |
 | `app/sandbox/page.tsx` | `src/pages/SandboxPage.tsx`, mounted by `src/bootstrap-sandbox.tsx` |
 | `components/sandbox/*` | `src/components/sandbox/*` (`SandboxShell`, `Palette`, `GraphCanvas`, `ListEditor`, `CostBar`, `ValidatePanel`, `Postmortem`, `ScoreCard`, plus `Brief` (level picker), `SimulateView`, `Disclaimer`, `SandboxBricks` (banner art)) |
-| `lib/sandbox/*` | `src/lib/sandbox/*` (`spec`, `simulate`, `validate`, `scenarios`, `useSandbox`, plus `graph`, `suggest`, `score`, `goals`, `progressStore`, `postmortem`, `packets`, `machine`) |
-| `__tests__/simulate.test.ts` | `src/__tests__/simulate.test.ts`, `sandbox.test.ts` and `scenarios.test.ts` |
+| `lib/sandbox/*` | `src/lib/sandbox/*` (`spec`, `simulate`, `validate`, `scenarios`, `useSandbox`, plus `graph`, `suggest`, `score`, `goals`, `serviceGuide`, `progressStore`, `postmortem`, `packets`, `machine`) |
+| `__tests__/simulate.test.ts` | `src/__tests__/simulate.test.ts`, `sandbox.test.ts`, `scenarios.test.ts`, `tours.test.ts` and `reference.test.ts` |
 
 The engine (`simulate.ts`, `suggest.ts`, `validate.ts`, `score.ts`, `goals.ts`, `packets.ts`, `machine.ts`)
 is plain TypeScript with no React or DOM, so it is covered by unit tests: a node dying, ASG spreading the
@@ -321,6 +352,18 @@ The brief said to decide unclear points and list them here instead of asking.
     kept in localStorage (`cloud-junior-sandbox-progress`). `scenarios.test.ts` checks with the real engine
     that every level has a design that passes and that the obvious too-simple design fails. The downtime
     line is shown in the brief only; it is expressed through the goals, not scored on its own.
+    **Service tour.** Levels 9–14 were added on request so the learner meets every service. The sandbox
+    went from 11 to 18 services (new: NLB, API Gateway, S3, EFS, Aurora, SQS, SNS). Their numbers are made
+    up like the rest (NLB 200,000 req/s $24; API Gateway 10,000 $14; S3 100,000 $3; EFS 6,000 $30; Aurora
+    4,500 $120; SQS and SNS 1,000,000 $4 and $2). EBS was left out because "requests per second" does not
+    describe a disk well. Services with no request capacity to simulate (IAM, KMS, CloudTrail and the like)
+    are not in the sandbox. New rules: **SNS fans out**, so every outgoing connection gets the full load
+    (requests are still split for uptime so nobody counts twice), which is why one small target can die;
+    **SQS defers** half of a burst (`offload` 0.5) and loses nothing; **storage** (S3, EFS) counts as a
+    destination like a database in the warnings and in single-point-of-failure checks; **NLB** counts as
+    a load balancer, like ALB. A required service only counts when traffic reaches it at the peak.
+    `tours.test.ts` runs a designed passing graph for every tour and checks that dropping any required
+    service fails its goal.
 13. **Connections** can not point back to an earlier node (no loops), to the node itself, or twice to the
     same node: traffic only flows forwards.
 14. **ASG limits.** min and max are whole numbers from 1 to 20, and max is never below min. Only compute

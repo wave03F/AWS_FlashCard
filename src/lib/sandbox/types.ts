@@ -54,4 +54,8 @@ export interface Scenario {
   hint: string
   /** Passing also needs a design with no single point of failure. */
   requireNoSpof?: boolean
+  /** 'basics' teaches design ideas; 'tour' makes the learner use specific services. */
+  track: 'basics' | 'tour' | 'reference'
+  /** Services the design must contain and send traffic to (tour levels). */
+  requires?: ServiceType[]
 }

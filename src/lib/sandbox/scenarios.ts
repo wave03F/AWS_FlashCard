@@ -4,6 +4,9 @@ import type { Scenario } from './types'
 export const DEFAULT_STEPS = [50, 400, 800, 1600, 2400, 4000]
 
 const COMMON = { revenuePerOrder: 650, conversion: 0.46, stepMs: 1200 } as const
+const BASICS = { ...COMMON, track: 'basics' } as const
+const TOUR = { ...COMMON, track: 'tour' } as const
+const REFERENCE = { ...COMMON, track: 'reference' } as const
 
 /**
  * The learning path: each scenario adds one idea on top of the ones before, and the last one
@@ -11,7 +14,7 @@ const COMMON = { revenuePerOrder: 650, conversion: 0.46, stepMs: 1200 } as const
  * tests in src/__tests__/scenarios.test.ts check that with the real engine.
  */
 export const HELLO: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'hello',
   level: 1,
   title: 'เว็บแรกของฉัน',
@@ -28,7 +31,7 @@ export const HELLO: Scenario = {
 }
 
 export const SCALE_OUT: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'scale-out',
   level: 2,
   title: 'โปรโมชันวันเงินเดือนออก',
@@ -45,7 +48,7 @@ export const SCALE_OUT: Scenario = {
 }
 
 export const HIGH_AVAILABILITY: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'high-availability',
   level: 3,
   title: 'ระบบจองคิวโรงพยาบาล',
@@ -63,7 +66,7 @@ export const HIGH_AVAILABILITY: Scenario = {
 }
 
 export const FLASH_SALE: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'flash-sale',
   level: 4,
   title: 'ร้านค้าออนไลน์ช่วง Flash Sale',
@@ -79,7 +82,7 @@ export const FLASH_SALE: Scenario = {
 }
 
 export const CACHE: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'cache',
   level: 5,
   title: 'แอปดูราคาทองคำ',
@@ -96,7 +99,7 @@ export const CACHE: Scenario = {
 }
 
 export const SERVERLESS: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'serverless',
   level: 6,
   title: 'API แจ้งเตือนพัสดุ',
@@ -113,7 +116,7 @@ export const SERVERLESS: Scenario = {
 }
 
 export const CDN: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'cdn',
   level: 7,
   title: 'เว็บรีวิวที่ดังข้ามคืน',
@@ -130,7 +133,7 @@ export const CDN: Scenario = {
 }
 
 export const FINAL_BOSS: Scenario = {
-  ...COMMON,
+  ...BASICS,
   id: 'concert',
   level: 8,
   title: 'ระบบขายตั๋วคอนเสิร์ต (ด่านบอส)',
@@ -147,8 +150,274 @@ export const FINAL_BOSS: Scenario = {
   requireNoSpof: true,
 }
 
+// --- Service tour: each level makes the learner use a group of services, and the traffic must reach them. ---
+
+export const TOUR_EDGE: Scenario = {
+  ...TOUR,
+  id: 'tour-edge',
+  level: 9,
+  title: 'ทัวร์ 1: ทางเข้าของระบบ',
+  story:
+    'บริษัทเปิดเว็บและแอปแชต ต้องมีทั้งชื่อโดเมน CDN และ load balancer สองแบบ: ALB สำหรับเว็บ (HTTP) และ NLB สำหรับแอปแชต (TCP) ลองต่อให้ครบทั้งหมดและให้ traffic ไหลผ่านทุกตัว',
+  normalRps: 800,
+  steps: [200, 800, 2000, 4000, 6000, 8000],
+  budget: 140,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['Route 53', 'CloudFront', 'ALB', 'NLB'],
+  lesson:
+    'ALB เข้าใจ HTTP และเลือกเส้นทางตามเนื้อหา NLB ทำงานระดับ TCP เร็วและรับโหลดสูงมาก เหมาะกับแอปที่ไม่ใช่เว็บ ส่วน CloudFront ลดโหลดที่ต้นทาง',
+  hint: 'Route 53 แตกเป็น 2 สาย: CloudFront → ALB → EC2 และ NLB → EC2 อย่าลืมเปิด ASG ให้ EC2',
+  requires: ['route53', 'cloudfront', 'alb', 'nlb'],
+}
+
+export const TOUR_COMPUTE: Scenario = {
+  ...TOUR,
+  id: 'tour-compute',
+  level: 10,
+  title: 'ทัวร์ 2: เลือกขนาดของ compute',
+  story:
+    'ทีมต้องรันงานหลายแบบ: เว็บหลัก งานภายในที่เบา งานหนักที่ต้องการเครื่องใหญ่ และฟังก์ชันสั้น ๆ ตามคำขอ ลองใช้ compute ทั้ง 4 แบบให้เหมาะกับงาน',
+  normalRps: 800,
+  steps: [100, 400, 800, 1200, 1500, 1800],
+  budget: 150,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['t3.micro', 't3.small', 'm6i.large', 'Lambda'],
+  lesson:
+    'เครื่องใหญ่ขึ้นรับงานได้มากขึ้นแต่ราคาก็ขึ้น เครื่องเล็กหลายตัวหลัง ASG ยืดหยุ่นกว่า ส่วน Lambda ไม่ต้องดูแลเครื่อง แต่มี cold start ในคำขอแรก',
+  hint: 'ใช้ Route 53 แยกไป ALB (ต่อ EC2 ทั้ง 3 ขนาด) และไป Lambda ตรง ๆ เปิด ASG ที่ t3.small',
+  requires: ['ec2_micro', 'ec2_small', 'ec2_large', 'lambda'],
+}
+
+export const TOUR_DATABASE: Scenario = {
+  ...TOUR,
+  id: 'tour-database',
+  level: 11,
+  title: 'ทัวร์ 3: ฐานข้อมูล 4 แบบ',
+  story:
+    'ระบบเดียวเก็บข้อมูลหลายประเภท: ข้อมูลหลักที่ต้องไม่หาย ข้อมูลที่โตเร็ว ข้อมูลที่รับโหลดสูง และข้อมูลทดลอง ลองต่อฐานข้อมูลทั้ง 4 แบบและเปรียบเทียบความจุกับราคา',
+  normalRps: 1000,
+  steps: [100, 500, 1000, 2000, 3000, 4000],
+  budget: 360,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['RDS Single-AZ', 'RDS Multi-AZ', 'Aurora', 'DynamoDB'],
+  lesson:
+    'RDS เหมาะกับงาน SQL ทั่วไป Multi-AZ แลกราคาเป็นความทนทาน Aurora รับโหลดได้มากกว่าแต่แพงกว่า DynamoDB เป็น NoSQL ที่รับโหลดสูงมากในราคาย่อมเยา',
+  hint: 'ต่อ EC2 (ASG) ไปที่ฐานข้อมูลทั้ง 4 ตัว traffic จะถูกแบ่งเท่า ๆ กัน ดูว่าตัวไหนรับโหลดของตัวเองไหวหรือไม่',
+  requires: ['rds_single', 'rds_multi', 'aurora', 'dynamodb'],
+}
+
+export const TOUR_STORAGE: Scenario = {
+  ...TOUR,
+  id: 'tour-storage',
+  level: 12,
+  title: 'ทัวร์ 4: ที่เก็บข้อมูลและ cache',
+  story:
+    'เว็บต้องเก็บรูปสินค้า แชร์ไฟล์ระหว่างเครื่อง และเร่งความเร็วด้วย cache ลองใช้ S3, EFS และ ElastiCache ให้ครบ',
+  normalRps: 800,
+  steps: [100, 400, 800, 1500, 2200, 3000],
+  budget: 240,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['S3', 'EFS', 'ElastiCache', 'Object vs File storage'],
+  lesson:
+    'S3 เก็บไฟล์แบบ object ราคาถูกและรับโหลดสูง EFS เป็นไฟล์ระบบที่หลายเครื่องเมานต์ร่วมกัน ความจุต่อหน่วยน้อยกว่าและแพงกว่ามาก Cache ลดงานของ database',
+  hint: 'EC2 ต่อไปที่ S3, EFS และ ElastiCache โดย ElastiCache ต่อไปที่ database อีกชั้น',
+  requires: ['s3', 'efs', 'elasticache'],
+}
+
+export const TOUR_INTEGRATION: Scenario = {
+  ...TOUR,
+  id: 'tour-integration',
+  level: 13,
+  title: 'ทัวร์ 5: API และข้อความ',
+  story:
+    'แอปรับคำสั่งซื้อผ่าน API เมื่อมีออเดอร์ต้องแจ้งทั้งอีเมลและคิวประมวลผลเบื้องหลัง ลองต่อ API Gateway, SNS และ SQS',
+  normalRps: 2500,
+  steps: [200, 1000, 2500, 4500, 6500, 8000],
+  budget: 90,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['API Gateway', 'SNS', 'SQS', 'Decoupling'],
+  lesson:
+    'API Gateway เป็นประตูหน้าของ API SNS ส่งข่าวเดียวถึงหลายปลายทางพร้อมกัน (fan-out) SQS พักงานไว้ให้ทำทีหลัง ทำให้ส่วนหน้าและส่วนหลังไม่ผูกกัน',
+  hint: 'API Gateway → Lambda → SNS แล้วแตกไป SQS และ Lambda อีกตัว จาก SQS ต่อ Lambda ไปที่ DynamoDB',
+  requires: ['api_gateway', 'sqs', 'sns'],
+}
+
+export const TOUR_ALL: Scenario = {
+  ...TOUR,
+  id: 'tour-all',
+  level: 14,
+  title: 'ทัวร์ 6: ครบทุก service (ด่านปิด)',
+  story:
+    'ด่านสุดท้ายของทัวร์: สร้างระบบที่ใช้ทั้ง 18 service ในแผนภาพเดียวและให้ traffic ไหลถึงทุกตัว นี่เป็นด่านฝึกให้รู้จักทุกชิ้น ไม่ใช่แบบที่แนะนำให้ใช้จริง',
+  normalRps: 800,
+  steps: [100, 300, 600, 1000, 1500, 2000],
+  budget: 650,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['รวมทุก service', 'เลือกให้เหมาะกับงาน'],
+  lesson:
+    'ระบบจริงไม่ควรใส่ทุก service เพียงเพื่อให้ครบ ให้เลือกเท่าที่โจทย์ต้องการ ด่านนี้เป็นทัวร์เพื่อให้เห็นหน้าที่ของแต่ละชิ้นและเส้นทางของ request',
+  hint: 'แบ่งเป็นหลายสายที่แตกจาก Route 53: CDN → S3/ALB, NLB, และ API Gateway → Lambda → SNS → SQS/Lambda',
+  requires: [
+    'route53', 'cloudfront', 'alb', 'nlb', 'ec2_micro', 'ec2_small', 'ec2_large', 'lambda', 'rds_single', 'rds_multi',
+    'aurora', 'dynamodb', 'elasticache', 's3', 'efs', 'api_gateway', 'sqs', 'sns',
+  ],
+}
+
+// --- Reference architectures: common patterns on AWS, each as a puzzle with the services it is built from. ---
+
+export const REF_STATIC: Scenario = {
+  ...REFERENCE,
+  id: 'ref-static',
+  level: 15,
+  title: 'เว็บ static บน S3 + CloudFront',
+  story:
+    'เว็บแนะนำสินค้าเป็นไฟล์ HTML/รูปล้วน ไม่มีเซิร์ฟเวอร์ แต่ตอนออกข่าวใหญ่คนเข้าหลักแสนต่อวินาที เก็บไฟล์ไว้ใน S3 อย่างเดียวจะรับไม่ไหว',
+  normalRps: 20000,
+  steps: [5000, 20000, 50000, 90000, 120000, 150000],
+  budget: 30,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['Static website', 'S3', 'CloudFront', 'Origin'],
+  lesson:
+    'รูปแบบเว็บ static ที่ถูกและทนที่สุดบน AWS คือ S3 เป็นต้นทาง ส่วน CloudFront อยู่หน้าเพื่อเก็บสำเนาไว้ใกล้ผู้ใช้ ไม่มีเซิร์ฟเวอร์ให้ดูแลและขยายได้เอง',
+  hint: 'Route 53 → CloudFront → S3 ลองเอา CloudFront ออกแล้วดูว่า S3 รับ 150,000 req/s ไหวหรือไม่',
+  requires: ['route53', 'cloudfront', 's3'],
+}
+
+export const REF_THREE_TIER: Scenario = {
+  ...REFERENCE,
+  id: 'ref-three-tier',
+  level: 16,
+  title: 'เว็บแอป 3 ชั้น (Three-tier)',
+  story:
+    'ระบบจองห้องพักมีส่วนหน้าเว็บ ส่วนตรรกะ และฐานข้อมูล แยกเป็นชั้นชัดเจน ต้องรับช่วงวันหยุดยาวและห้ามมีจุดที่พังแล้วล่มทั้งระบบ',
+  normalRps: 800,
+  steps: [200, 600, 1200, 1800, 2100, 2400],
+  budget: 170,
+  acceptableDowntime: 'ห้ามล่ม: ต้องไม่มี single point of failure',
+  concepts: ['Three-tier', 'ALB + ASG', 'RDS Multi-AZ', 'No SPOF'],
+  lesson:
+    'รูปแบบพื้นฐานที่สุดของเว็บแอป: load balancer, เซิร์ฟเวอร์หลาย instance ใน Auto Scaling Group และฐานข้อมูล Multi-AZ แต่ละชั้นขยายและสำรองได้อิสระ',
+  hint: 'Route 53 → ALB → t3.small (ASG 2–6) → RDS Multi-AZ',
+  requires: ['route53', 'alb', 'ec2_small', 'rds_multi'],
+  requireNoSpof: true,
+}
+
+export const REF_SERVERLESS_API: Scenario = {
+  ...REFERENCE,
+  id: 'ref-serverless-api',
+  level: 17,
+  title: 'REST API แบบ serverless',
+  story:
+    'แอปมือถือเรียก API เช็กสถานะออเดอร์ ปริมาณขึ้นลงมาก ทีมมีสามคนและไม่อยากดูแลเซิร์ฟเวอร์ ต้องจ่ายตามการใช้งานจริง',
+  normalRps: 2500,
+  steps: [200, 1000, 2500, 4500, 6500, 8000],
+  budget: 70,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['API Gateway', 'Lambda', 'DynamoDB', 'Serverless API'],
+  lesson:
+    'API Gateway + Lambda + DynamoDB เป็นรูปแบบ serverless ที่ใช้บ่อยที่สุด ไม่มีเครื่องให้ดูแล แต่ทุกชิ้นยังมีขีดจำกัด และฐานข้อมูลต้องรับ rate ที่ Lambda ส่งต่อได้ จึงใช้ DynamoDB แทน RDS',
+  hint: 'Route 53 → API Gateway → Lambda → DynamoDB ลองเปลี่ยนปลายทางเป็น RDS เพื่อดูว่าอะไรเกิดขึ้น',
+  requires: ['route53', 'api_gateway', 'lambda', 'dynamodb'],
+}
+
+export const REF_QUEUE_BUFFER: Scenario = {
+  ...REFERENCE,
+  id: 'ref-queue-buffer',
+  level: 18,
+  title: 'คิวพักงานหน้าฐานข้อมูล (Queue-based load leveling)',
+  story:
+    'ระบบรับออเดอร์เขียนลงฐานข้อมูล RDS ตัวเดียว ช่วงแคมเปญคำสั่งซื้อเข้ามาเป็นระลอก ฐานข้อมูลรับไม่ทัน ทั้งที่งานบางส่วนรอได้',
+  normalRps: 500,
+  steps: [100, 400, 800, 1200, 1500, 1600],
+  budget: 100,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['SQS', 'Load leveling', 'Decoupling', 'RDS'],
+  lesson:
+    'คิว (SQS) คั่นระหว่างส่วนรับคำสั่งกับส่วนเขียนข้อมูล ทำให้ฐานข้อมูลเห็นโหลดที่เรียบกว่าตอนมีระลอก (ในเกมนี้คิวเลื่อนงานครึ่งหนึ่งไปทำทีหลังและไม่ทำหาย) แลกกับผลลัพธ์ที่ไม่ทันที',
+  hint: 'Route 53 → API Gateway → Lambda → SQS → Lambda (ตัวเขียน) → RDS ลองเอา SQS ออกแล้วดู RDS',
+  requires: ['route53', 'api_gateway', 'lambda', 'sqs', 'rds_single'],
+}
+
+export const REF_FANOUT: Scenario = {
+  ...REFERENCE,
+  id: 'ref-fanout',
+  level: 19,
+  title: 'แจ้งเตือนแบบ fan-out',
+  story:
+    'เมื่อมีออเดอร์ใหม่ ระบบต้องส่งอีเมล เก็บประวัติลง S3 และส่งงานเข้าคิวประมวลผลพร้อมกัน โดยไม่ให้ส่วนรับออเดอร์ต้องรู้จักปลายทางเหล่านี้',
+  normalRps: 2000,
+  steps: [300, 1000, 2500, 4000, 5000, 6000],
+  budget: 100,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['SNS', 'Fan-out', 'SQS', 'Event-driven'],
+  lesson:
+    'SNS ส่งสำเนาข่าวเดียวให้ทุกปลายทาง ปลายทางจึงต้องรับโหลดเต็มจำนวนได้ทุกตัว ปลายทางที่เล็กเกินไป (เช่นเซิร์ฟเวอร์เดี่ยว) จะล่มก่อน จึงมักใช้ Lambda หรือคิวรับแทน',
+  hint: 'API Gateway → Lambda → SNS แล้วแยกเป็น SQS → Lambda → DynamoDB, Lambda (อีเมล) และ S3',
+  requires: ['api_gateway', 'lambda', 'sns', 'sqs', 'dynamodb', 's3'],
+}
+
+export const REF_PHOTO: Scenario = {
+  ...REFERENCE,
+  id: 'ref-photo',
+  level: 20,
+  title: 'เว็บแชร์รูปภาพ',
+  story:
+    'แอปแชร์รูปมีผู้ใช้เปิดดูฟีดพร้อมกันหลายพัน รูปเก็บเป็นไฟล์ ส่วนข้อมูลผู้ใช้เก็บในฐานข้อมูลที่ถูกถามซ้ำบ่อย และห้ามล่ม',
+  normalRps: 2000,
+  steps: [500, 1500, 3000, 4500, 5500, 6000],
+  budget: 230,
+  acceptableDowntime: 'ห้ามล่ม: ต้องไม่มี single point of failure',
+  concepts: ['CDN + S3', 'Cache-aside', 'ASG', 'Multi-AZ'],
+  lesson:
+    'รูปแบบเว็บที่ใช้จริง: CloudFront ดูดโหลดที่ขอบ, S3 เก็บรูป, เว็บหลาย instance หลัง ALB, ElastiCache ลดงานของฐานข้อมูล และ RDS Multi-AZ กันพัง',
+  hint: 'Route 53 → CloudFront → ALB → EC2 (ASG) แล้วแตกไป S3 กับ ElastiCache → RDS Multi-AZ',
+  requires: ['cloudfront', 'alb', 'ec2_small', 's3', 'elasticache', 'rds_multi'],
+  requireNoSpof: true,
+}
+
+export const REF_SHARED_FILES: Scenario = {
+  ...REFERENCE,
+  id: 'ref-shared-files',
+  level: 21,
+  title: 'เว็บ CMS ที่หลายเครื่องใช้ไฟล์ร่วมกัน',
+  story:
+    'เว็บข่าวรันบนหลายเซิร์ฟเวอร์ ต้องเห็นไฟล์อัปโหลดชุดเดียวกันแบบโฟลเดอร์ปกติ (ไม่ใช่ object) และห้ามมีเครื่องไหนเป็นจุดที่พังแล้วล่มทั้งระบบ',
+  normalRps: 2500,
+  steps: [500, 1500, 3000, 4500, 5500, 6000],
+  budget: 300,
+  acceptableDowntime: 'ห้ามล่ม: ต้องไม่มี single point of failure',
+  concepts: ['EFS', 'Shared file system', 'ASG', 'RDS Multi-AZ'],
+  lesson:
+    'เมื่อหลาย instance ต้องอ่านเขียนไฟล์ชุดเดียวกัน ใช้ EFS เมานต์ร่วมกัน (S3 เป็น object ไม่ใช่ไฟล์ระบบ) ต้นทุนต่อหน่วยสูงกว่า S3 มาก จึงใช้เมื่อจำเป็นเท่านั้น',
+  hint: 'Route 53 → ALB → m6i.large (ASG 2–4) แล้วต่อไป EFS และ RDS Multi-AZ',
+  requires: ['alb', 'ec2_large', 'efs', 'rds_multi'],
+  requireNoSpof: true,
+}
+
+export const REF_INGEST: Scenario = {
+  ...REFERENCE,
+  id: 'ref-ingest',
+  level: 22,
+  title: 'รับข้อมูลจากอุปกรณ์จำนวนมาก (Ingestion)',
+  story:
+    'อุปกรณ์เซนเซอร์หลายหมื่นเครื่องส่งข้อมูลเข้ามาทาง TCP พร้อมกัน ต้องรับให้ทัน พักไว้ในคิว แล้วค่อยบันทึกลงฐานข้อมูลและเก็บไฟล์ดิบไว้ใน S3',
+  normalRps: 10000,
+  steps: [1000, 5000, 10000, 20000, 25000, 30000],
+  budget: 220,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['NLB', 'Ingestion', 'SQS', 'DynamoDB + S3'],
+  lesson:
+    'การรับข้อมูลปริมาณมากมักเริ่มจาก NLB (TCP, รับโหลดสูง) ต่อกับ compute ที่ขยายได้ แล้วพักงานในคิวก่อนเขียนลงที่เก็บข้อมูล ทำให้ส่วนรับกับส่วนเก็บโตแยกกันได้',
+  hint: 'Route 53 → NLB → m6i.large (ASG 2–20) → SQS → Lambda → DynamoDB และ S3',
+  requires: ['nlb', 'ec2_large', 'sqs', 'lambda', 'dynamodb', 's3'],
+}
+
 /** In learning order. */
-export const SCENARIOS: readonly Scenario[] = [HELLO, SCALE_OUT, HIGH_AVAILABILITY, FLASH_SALE, CACHE, SERVERLESS, CDN, FINAL_BOSS]
+export const SCENARIOS: readonly Scenario[] = [
+  HELLO, SCALE_OUT, HIGH_AVAILABILITY, FLASH_SALE, CACHE, SERVERLESS, CDN, FINAL_BOSS,
+  TOUR_EDGE, TOUR_COMPUTE, TOUR_DATABASE, TOUR_STORAGE, TOUR_INTEGRATION, TOUR_ALL,
+  REF_STATIC, REF_THREE_TIER, REF_SERVERLESS_API, REF_QUEUE_BUFFER, REF_FANOUT, REF_PHOTO, REF_SHARED_FILES, REF_INGEST,
+]
 
 export function scenarioById(id: string): Scenario {
   return SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0]

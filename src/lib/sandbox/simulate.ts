@@ -142,9 +142,12 @@ function runStep(graph: Graph, rps: number, order: string[], entries: string[]):
     // 6. An auto scaling group spreads the load over its instances.
     if (node.asg !== undefined) load /= node.asg.max
     const outs = outEdges(graph, id)
+    // A fan-out service (SNS) gives every connection the full load; req is still split so
+    // the uptime figure does not count the same user twice.
+    const loadEach = spec.fanout === true ? load : load / outs.length
     for (const edge of outs) {
-      edgeRps.set(edge.id, req / outs.length)
-      addFlow(edge.to, load / outs.length, req / outs.length)
+      edgeRps.set(edge.id, spec.fanout === true ? req : req / outs.length)
+      addFlow(edge.to, loadEach, req / outs.length)
     }
   }
 

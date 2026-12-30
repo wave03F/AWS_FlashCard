@@ -1,7 +1,7 @@
 // Service table of the Architecture Sandbox. The numbers are made-up, scaled-down values for
 // teaching; see the disclaimer shown in the UI. Do not use them for real sizing or for exam answers.
 
-export type Tier = 'edge' | 'lb' | 'compute' | 'data' | 'cache'
+export type Tier = 'edge' | 'api' | 'lb' | 'compute' | 'integration' | 'cache' | 'data' | 'storage'
 
 export interface ServiceSpec {
   /** Requests per second one unit can take. */
@@ -16,6 +16,8 @@ export interface ServiceSpec {
   offload?: number
   /** Extra milliseconds on the first request of every step. */
   coldStart?: number
+  /** Sends a full copy of the traffic to every connection instead of splitting it (SNS). */
+  fanout?: boolean
 }
 
 export const SPEC = {
@@ -30,6 +32,13 @@ export const SPEC = {
   rds_multi: { cap: 900, cost: 96, label: 'RDS Multi-AZ', icon: '🗄️', tier: 'data' },
   dynamodb: { cap: 40000, cost: 28, label: 'DynamoDB', icon: '📊', tier: 'data' },
   elasticache: { cap: 90000, cost: 34, label: 'ElastiCache', icon: '💾', tier: 'cache', offload: 0.55 },
+  nlb: { cap: 200000, cost: 24, label: 'NLB', icon: '⚖️', tier: 'lb' },
+  api_gateway: { cap: 10000, cost: 14, label: 'API Gateway', icon: '🚪', tier: 'api' },
+  s3: { cap: 100000, cost: 3, label: 'S3', icon: '🪣', tier: 'storage' },
+  efs: { cap: 6000, cost: 30, label: 'EFS', icon: '📁', tier: 'storage' },
+  aurora: { cap: 4500, cost: 120, label: 'Aurora', icon: '🗄️', tier: 'data' },
+  sqs: { cap: 1e6, cost: 4, label: 'SQS', icon: '📨', tier: 'integration', offload: 0.5 },
+  sns: { cap: 1e6, cost: 2, label: 'SNS', icon: '📣', tier: 'integration', fanout: true },
 } as const satisfies Record<string, ServiceSpec>
 
 export type ServiceType = keyof typeof SPEC
@@ -43,10 +52,13 @@ export function specOf(type: ServiceType): ServiceSpec {
 
 export const TIER_LABEL: Record<Tier, string> = {
   edge: 'Edge / DNS',
+  api: 'API',
   lb: 'Load balancer',
   compute: 'Compute',
+  integration: 'Messaging',
   cache: 'Cache',
   data: 'Database',
+  storage: 'Storage',
 }
 
 /** One short Thai line per service, shown in the palette. */
@@ -62,6 +74,13 @@ export const SERVICE_BLURB: Record<ServiceType, string> = {
   rds_multi: 'ฐานข้อมูล 2 AZ สำรองอัตโนมัติ',
   dynamodb: 'ฐานข้อมูล NoSQL รับโหลดสูง',
   elasticache: 'Cache ในหน่วยความจำ ดูดโหลดจาก database',
+  nlb: 'Load balancer ระดับ TCP รับโหลดสูงมาก',
+  api_gateway: 'ประตูหน้าของ API จัดการ request ก่อนถึง backend',
+  s3: 'เก็บไฟล์และรูปภาพ รับโหลดสูง ราคาถูก',
+  efs: 'ไฟล์ระบบที่หลายเครื่องใช้ร่วมกัน',
+  aurora: 'ฐานข้อมูล SQL แบบ cloud รับโหลดได้มากกว่า RDS',
+  sqs: 'คิวพักงาน เลื่อนงานส่วนหนึ่งไปทำทีหลัง ไม่ทำหาย',
+  sns: 'ประกาศข่าวเดียว ส่งสำเนาถึงทุกปลายทาง',
 }
 
 export function isServiceType(value: unknown): value is ServiceType {
@@ -75,4 +94,15 @@ export function canAutoScale(type: ServiceType): boolean {
 
 export function isEc2(type: ServiceType): boolean {
   return type === 'ec2_micro' || type === 'ec2_small' || type === 'ec2_large'
+}
+
+/** Load balancers: ALB and NLB. */
+export function isLoadBalancer(type: ServiceType): boolean {
+  return type === 'alb' || type === 'nlb'
+}
+
+/** Where a request ends up: a database or a place to keep files. */
+export function isDestination(type: ServiceType): boolean {
+  const tier = SPEC[type].tier
+  return tier === 'data' || tier === 'storage'
 }

@@ -1,6 +1,11 @@
 import { ancestors, entryIds, nodeById, nodeName, reaches } from './graph'
-import { SPEC, isEc2 } from './spec'
+import { isDestination, isEc2, isLoadBalancer } from './spec'
 import type { Graph } from './types'
+
+function isLoadBalancerNode(graph: Graph, id: string): boolean {
+  const node = nodeById(graph, id)
+  return node !== undefined && isLoadBalancer(node.type)
+}
 
 export type WarningCode = 'empty' | 'no-db-path' | 'no-lb' | 'no-asg' | 'single-az'
 
@@ -28,14 +33,14 @@ export function validate(graph: Graph): Warning[] {
     return warnings
   }
 
-  const data = graph.nodes.filter((n) => SPEC[n.type].tier === 'data')
+  const data = graph.nodes.filter((n) => isDestination(n.type))
   const entries = entryIds(graph)
   const reachable = data.some((d) => entries.some((e) => reaches(graph, e, d.id)))
   if (!reachable) {
     warnings.push({
       id: 'no-db-path',
       code: 'no-db-path',
-      title: data.length === 0 ? 'ไม่มี database ใน architecture' : 'ไม่มีเส้นทางไปถึง database',
+      title: data.length === 0 ? 'ไม่มี database หรือที่เก็บข้อมูลใน architecture' : 'ไม่มีเส้นทางไปถึง database หรือที่เก็บข้อมูล',
       detail: 'request ไปไม่ถึงปลายทาง',
     })
   }
@@ -43,7 +48,7 @@ export function validate(graph: Graph): Warning[] {
   for (const node of graph.nodes) {
     if (!isEc2(node.type)) continue
     const name = nodeName(graph, node.id)
-    const behindLb = [...ancestors(graph, node.id)].some((a) => nodeById(graph, a)?.type === 'alb')
+    const behindLb = [...ancestors(graph, node.id)].some((a) => isLoadBalancerNode(graph, a))
     if (!behindLb) {
       warnings.push({
         id: `no-lb:${node.id}`,

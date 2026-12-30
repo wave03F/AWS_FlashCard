@@ -11,6 +11,9 @@ const TIER_COLOR: Record<Tier, string> = {
   compute: '#ea580c',
   data: '#059669',
   cache: '#db2777',
+  api: '#0891b2',
+  storage: '#4d7c0f',
+  integration: '#b45309',
 }
 
 function Svg({ className = 'h-5 w-5', children }: { className?: string; children: ReactNode }) {
@@ -60,6 +63,29 @@ export function ServiceIcon({ type, className }: { type: ServiceType; className?
       return (
         <Svg className={className}>
           <path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke={c} />
+        </Svg>
+      )
+    case 'api':
+      return (
+        <Svg className={className}>
+          <rect x="4" y="3" width="16" height="18" rx="2" stroke={c} />
+          <path d="M8 12h8M13 8l4 4-4 4" stroke={c} />
+        </Svg>
+      )
+    case 'storage':
+      return (
+        <Svg className={className}>
+          <path d="M4 7l1.6 12.2c.1 1 1.4 1.8 3 1.8h6.8c1.6 0 2.9-.8 3-1.8L20 7" stroke={c} />
+          <ellipse cx="12" cy="7" rx="8" ry="3" stroke={c} />
+        </Svg>
+      )
+    case 'integration':
+      return (
+        <Svg className={className}>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" stroke={c} />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" stroke={c} />
+          <rect x="8.5" y="14" width="7" height="7" rx="1.5" stroke={c} />
+          <path d="M6.5 10v2h11v-2M12 12v2" stroke={c} />
         </Svg>
       )
   }

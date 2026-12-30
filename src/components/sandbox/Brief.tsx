@@ -1,7 +1,15 @@
 import { peakOf } from '../../lib/sandbox/scenarios'
 import type { Progress } from '../../lib/sandbox/goals'
 import type { Scenario } from '../../lib/sandbox/types'
-import { CheckIcon } from './SandboxIcons'
+import { SERVICE_GUIDE } from '../../lib/sandbox/serviceGuide'
+import { SPEC } from '../../lib/sandbox/spec'
+import { CheckIcon, ServiceIcon } from './SandboxIcons'
+
+const TRACKS: { id: Scenario['track']; label: string }[] = [
+  { id: 'basics', label: 'พื้นฐาน' },
+  { id: 'tour', label: 'ทัวร์ service' },
+  { id: 'reference', label: 'สถาปัตยกรรมอ้างอิง' },
+]
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 
@@ -16,10 +24,12 @@ interface BriefProps {
 /** Step 1: pick a scenario from the learning path and read its brief. */
 export function Brief({ scenarios, scenario, progress, onPick, onStart }: BriefProps) {
   const passed = scenarios.filter((s) => progress[s.id] !== undefined).length
+  const required = scenario.requires ?? []
   const goals = [
     'รับ traffic ได้ถึง peak โดยไม่มี node ล่ม',
     `ค่าใช้จ่ายไม่เกินงบ $${scenario.budget}/เดือน`,
     ...(scenario.requireNoSpof === true ? ['ไม่มี single point of failure'] : []),
+    ...(required.length > 0 ? [`ใช้ ${required.map((t) => SPEC[t].label).join(', ')} และให้ traffic ไหลถึงทุกตัว`] : []),
   ]
 
   return (
@@ -31,8 +41,13 @@ export function Brief({ scenarios, scenario, progress, onPick, onStart }: BriefP
         <p className="sb-dim sb-num" style={{ fontSize: '0.8rem', marginTop: '0.15rem' }}>
           ผ่านแล้ว {passed}/{scenarios.length} ด่าน · เล่นด่านไหนก่อนก็ได้
         </p>
-        <ol style={{ display: 'grid', gap: '0.45rem', marginTop: '0.75rem', listStyle: 'none', padding: 0 }}>
-          {scenarios.map((s) => {
+        {TRACKS.map((track) => (
+        <div key={track.id}>
+        <h3 className="sb-dim" style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '0.9rem' }}>
+          {track.label}
+        </h3>
+        <ol style={{ display: 'grid', gap: '0.45rem', marginTop: '0.45rem', listStyle: 'none', padding: 0 }}>
+          {scenarios.filter((s) => s.track === track.id).map((s) => {
             const done = progress[s.id] !== undefined
             return (
               <li key={s.id}>
@@ -55,6 +70,8 @@ export function Brief({ scenarios, scenario, progress, onPick, onStart }: BriefP
             )
           })}
         </ol>
+        </div>
+        ))}
       </nav>
 
       <section className="sb-panel" aria-labelledby="sb-brief-h" style={{ display: 'grid', gap: '1.1rem', alignContent: 'start' }}>
@@ -107,6 +124,29 @@ export function Brief({ scenarios, scenario, progress, onPick, onStart }: BriefP
             ))}
           </ul>
         </div>
+
+        {required.length > 0 && (
+          <details className="sb-learn" open={required.length <= 5}>
+            <summary style={{ fontWeight: 800, cursor: 'pointer' }}>รู้จัก service ในด่านนี้ ({required.length})</summary>
+            <ul style={{ display: 'grid', gap: '0.6rem', marginTop: '0.6rem', listStyle: 'none', padding: 0 }}>
+              {required.map((type) => (
+                <li key={type} className="sb-panel-2" style={{ display: 'grid', gap: '0.15rem' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800 }}>
+                    <ServiceIcon type={type} className="h-5 w-5" />
+                    {SPEC[type].label}
+                  </span>
+                  <span style={{ fontSize: '0.88rem' }}>{SERVICE_GUIDE[type].summary}</span>
+                  <span style={{ fontSize: '0.85rem' }}>
+                    <strong>ใช้เมื่อ:</strong> {SERVICE_GUIDE[type].use}
+                  </span>
+                  <span className="sb-dim" style={{ fontSize: '0.85rem' }}>
+                    <strong>ข้อแลกเปลี่ยน:</strong> {SERVICE_GUIDE[type].trade}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         <details className="sb-hint">
           <summary>ขอคำใบ้</summary>
