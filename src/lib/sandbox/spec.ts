@@ -1,7 +1,10 @@
 // Service table of the Architecture Sandbox. The numbers are made-up, scaled-down values for
 // teaching; see the disclaimer shown in the UI. Do not use them for real sizing or for exam answers.
 
-export type Tier = 'edge' | 'api' | 'lb' | 'compute' | 'integration' | 'cache' | 'data' | 'storage'
+export type Tier = 'edge' | 'guard' | 'api' | 'lb' | 'compute' | 'integration' | 'cache' | 'data' | 'storage' | 'vault'
+
+/** volumetric = a flood of traffic (DDoS); application = bad requests that look like real ones (bots, scripts). */
+export type AttackKind = 'volumetric' | 'application'
 
 export interface ServiceSpec {
   /** Requests per second one unit can take. */
@@ -18,6 +21,8 @@ export interface ServiceSpec {
   coldStart?: number
   /** Sends a full copy of the traffic to every connection instead of splitting it (SNS). */
   fanout?: boolean
+  /** Share of attack traffic of each kind that this service stops (WAF, Shield, Cognito). */
+  filters?: Partial<Record<AttackKind, number>>
 }
 
 export const SPEC = {
@@ -39,6 +44,11 @@ export const SPEC = {
   aurora: { cap: 4500, cost: 120, label: 'Aurora', icon: '🗄️', tier: 'data' },
   sqs: { cap: 1e6, cost: 4, label: 'SQS', icon: '📨', tier: 'integration', offload: 0.5 },
   sns: { cap: 1e6, cost: 2, label: 'SNS', icon: '📣', tier: 'integration', fanout: true },
+  waf: { cap: 200000, cost: 8, label: 'WAF', icon: '🛡️', tier: 'guard', filters: { application: 0.9, volumetric: 0.3 } },
+  shield: { cap: 1e6, cost: 30, label: 'Shield', icon: '🛡️', tier: 'guard', filters: { volumetric: 0.9, application: 0.1 } },
+  cognito: { cap: 60000, cost: 12, label: 'Cognito', icon: '🪪', tier: 'guard', filters: { application: 0.8 } },
+  kms: { cap: 10000, cost: 1, label: 'KMS', icon: '🔑', tier: 'vault' },
+  secrets_manager: { cap: 10000, cost: 2, label: 'Secrets Manager', icon: '🔐', tier: 'vault' },
 } as const satisfies Record<string, ServiceSpec>
 
 export type ServiceType = keyof typeof SPEC
@@ -52,6 +62,8 @@ export function specOf(type: ServiceType): ServiceSpec {
 
 export const TIER_LABEL: Record<Tier, string> = {
   edge: 'Edge / DNS',
+  guard: 'Security (กรอง traffic)',
+  vault: 'Keys & secrets',
   api: 'API',
   lb: 'Load balancer',
   compute: 'Compute',
@@ -81,6 +93,11 @@ export const SERVICE_BLURB: Record<ServiceType, string> = {
   aurora: 'ฐานข้อมูล SQL แบบ cloud รับโหลดได้มากกว่า RDS',
   sqs: 'คิวพักงาน เลื่อนงานส่วนหนึ่งไปทำทีหลัง ไม่ทำหาย',
   sns: 'ประกาศข่าวเดียว ส่งสำเนาถึงทุกปลายทาง',
+  waf: 'Firewall ของเว็บ กรอง request ขยะและบอท',
+  shield: 'กัน DDoS ที่ส่ง traffic ท่วมมาก ๆ',
+  cognito: 'ตรวจตัวตนผู้ใช้ ตัด request ที่ไม่ได้ login',
+  kms: 'จัดการกุญแจเข้ารหัสข้อมูล',
+  secrets_manager: 'เก็บรหัสผ่านและ secret แทนการฝังในโค้ด',
 }
 
 export function isServiceType(value: unknown): value is ServiceType {

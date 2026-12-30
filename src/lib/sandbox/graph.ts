@@ -14,7 +14,7 @@ export function emptyGraph(): Graph {
 
 // --- Layout ---
 
-const COLUMN: Record<Tier, number> = { edge: 0, api: 1, lb: 2, compute: 3, integration: 4, cache: 5, data: 6, storage: 7 }
+const COLUMN: Record<Tier, number> = { edge: 0, guard: 1, api: 2, lb: 3, compute: 4, integration: 5, cache: 6, data: 7, storage: 8, vault: 9 }
 const COL_W = 236
 const ROW_H = 150
 

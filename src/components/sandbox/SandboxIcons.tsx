@@ -11,6 +11,8 @@ const TIER_COLOR: Record<Tier, string> = {
   compute: '#ea580c',
   data: '#059669',
   cache: '#db2777',
+  guard: '#dc2626',
+  vault: '#475569',
   api: '#0891b2',
   storage: '#4d7c0f',
   integration: '#b45309',
@@ -63,6 +65,21 @@ export function ServiceIcon({ type, className }: { type: ServiceType; className?
       return (
         <Svg className={className}>
           <path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke={c} />
+        </Svg>
+      )
+    case 'guard':
+      return (
+        <Svg className={className}>
+          <path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z" stroke={c} />
+          <path d="M8.5 12l2.5 2.5 4.5-5" stroke={c} />
+        </Svg>
+      )
+    case 'vault':
+      return (
+        <Svg className={className}>
+          <rect x="4" y="10" width="16" height="11" rx="2" stroke={c} />
+          <path d="M8 10V7a4 4 0 018 0v3" stroke={c} />
+          <circle cx="12" cy="15.5" r="1.2" fill={c} stroke="none" />
         </Svg>
       )
     case 'api':

@@ -190,14 +190,15 @@ describe('service tour levels', () => {
     })
   }
 
-  it('the tours together cover every service', () => {
-    const covered = new Set(tours.flatMap((s) => s.requires ?? []))
+  it('the tours and the security levels together cover every service', () => {
+    const covered = new Set(SCENARIOS.filter((s) => s.track === 'tour' || s.track === 'security').flatMap((s) => s.requires ?? []))
     for (const type of SERVICE_TYPES) expect(covered.has(type), type).toBe(true)
   })
 
-  it('the last tour needs all 18 services', () => {
-    expect(SERVICE_TYPES.length).toBe(18)
-    expect(new Set(scenarioById('tour-all').requires)).toEqual(new Set(SERVICE_TYPES))
+  it('the last tour needs all 18 core services (the 5 security services have their own levels)', () => {
+    const security = ['waf', 'shield', 'cognito', 'kms', 'secrets_manager']
+    expect(SERVICE_TYPES.length).toBe(23)
+    expect(new Set(scenarioById('tour-all').requires)).toEqual(new Set(SERVICE_TYPES.filter((t) => !security.includes(t))))
   })
 
   it('every service has a guide card and a palette blurb', () => {

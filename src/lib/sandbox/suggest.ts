@@ -1,7 +1,7 @@
 import { addNode, ancestors, connect, disconnect, graphSignature, inEdges, nodeById, outEdges, setAsg } from './graph'
 import type { Evaluation, Suggestion } from './simulate'
 import { SPEC, isEc2, isLoadBalancer } from './spec'
-import type { ServiceType } from './spec'
+import type { AttackKind, ServiceType } from './spec'
 import type { Graph } from './types'
 
 // Finds the cheapest set of changes that makes the learner's design survive the peak, by trying
@@ -39,9 +39,9 @@ function withLoadBalancerAndAsg(graph: Graph, id: string): Graph {
   return setAsg(next, id, { min: 2, max: ASG_STEPS[0] })
 }
 
-/** Puts a CDN right behind Route 53 (or in front of every entry when there is no Route 53). */
-function withCdn(graph: Graph): Graph {
-  const added = addNode(graph, 'cloudfront')
+/** Puts a service (the CDN, or a security filter) right behind Route 53, or in front of every entry when there is no Route 53. */
+function withCdn(graph: Graph, type: ServiceType = 'cloudfront'): Graph {
+  const added = addNode(graph, type)
   let next = added.graph
   const dns = graph.nodes.find((n) => n.type === 'route53' && inEdges(graph, n.id).length === 0)
   if (dns !== undefined) {
@@ -72,7 +72,7 @@ function withCache(graph: Graph): Graph {
 }
 
 /** Every single change worth trying on `graph`. */
-function candidateFixes(graph: Graph): Graph[] {
+function candidateFixes(graph: Graph, attack?: AttackKind): Graph[] {
   const fixes: Graph[] = []
   for (const node of graph.nodes) {
     if (!isEc2(node.type)) continue
@@ -91,6 +91,13 @@ function candidateFixes(graph: Graph): Graph[] {
     fixes.push({ ...graph, nodes: graph.nodes.map((n) => (n.id === node.id ? { ...n, type: 'dynamodb' as const } : n)) })
   }
   if (!graph.nodes.some((n) => n.type === 'cloudfront') && graph.nodes.length > 0) fixes.push(withCdn(graph))
+  // Under attack, the security services that know the kind of attack are worth trying.
+  if (attack !== undefined && graph.nodes.length > 0) {
+    const guards: ServiceType[] = attack === 'volumetric' ? ['shield', 'waf'] : ['waf', 'cognito']
+    for (const guard of guards) {
+      if (!graph.nodes.some((n) => n.type === guard)) fixes.push(withCdn(graph, guard))
+    }
+  }
   const hasCompute = graph.nodes.some((n) => SPEC[n.type].tier === 'compute')
   const hasData = graph.nodes.some((n) => SPEC[n.type].tier === 'data')
   if (hasCompute && hasData && !graph.nodes.some((n) => n.type === 'elasticache')) fixes.push(withCache(graph))
@@ -112,6 +119,9 @@ function describeChange(before: Graph, after: Graph): string {
   if (scaled?.asg !== undefined) adds.push(`ASG(${scaled.asg.min}–${scaled.asg.max})`)
   if (added.some((n) => n.type === 'cloudfront')) adds.push('CloudFront')
   if (added.some((n) => n.type === 'elasticache')) adds.push('ElastiCache')
+  for (const guard of ['shield', 'waf', 'cognito'] as const) {
+    if (added.some((n) => n.type === guard)) adds.push(SPEC[guard].label)
+  }
   const swaps = before.nodes.flatMap((n) => {
     const now = nodeById(after, n.id)
     return now !== undefined && now.type !== n.type ? [`เปลี่ยน ${SPEC[n.type].label} เป็น ${SPEC[now.type].label}`] : []
@@ -130,7 +140,7 @@ interface Candidate {
  * Tries up to three changes in a row, fewest changes first, and returns the cheapest design that
  * survives the peak. When nothing survives it returns the best improvement, or null.
  */
-export function findSuggestion(graph: Graph, base: Evaluation, evaluate: Evaluator): Suggestion | null {
+export function findSuggestion(graph: Graph, base: Evaluation, evaluate: Evaluator, attack?: AttackKind): Suggestion | null {
   const seen = new Set([graphSignature(graph)])
   let frontier: Graph[] = [graph]
   const survivors: Candidate[] = []
@@ -140,7 +150,7 @@ export function findSuggestion(graph: Graph, base: Evaluation, evaluate: Evaluat
   for (let depth = 0; depth < 3 && frontier.length > 0; depth += 1) {
     const next: Graph[] = []
     for (const current of frontier) {
-      for (const fixed of candidateFixes(current)) {
+      for (const fixed of candidateFixes(current, attack)) {
         const signature = graphSignature(fixed)
         if (seen.has(signature)) continue
         seen.add(signature)

@@ -30,6 +30,8 @@ export interface NodeSnapshot {
   reached: boolean
   /** Extra latency of the first request in this step (Lambda cold start), ms. */
   coldStartMs?: number
+  /** Attack requests per second this node stopped (WAF, Shield, Cognito). */
+  blocked?: number
 }
 
 export interface EdgeFlow {
@@ -81,6 +83,8 @@ interface Flow {
   load: number
   /** Real requests per second, so a lost share can be reported as a share of the users. */
   req: number
+  /** The part of `req` that is attack traffic. */
+  bad: number
 }
 
 interface StepOutcome {
@@ -90,19 +94,21 @@ interface StepOutcome {
   lostBy: Map<string, number>
 }
 
-function runStep(graph: Graph, rps: number, order: string[], entries: string[]): StepOutcome {
+function runStep(graph: Graph, rps: number, order: string[], entries: string[], attack: Scenario['attack']): StepOutcome {
   const incoming = new Map<string, Flow>()
-  const addFlow = (id: string, load: number, req: number) => {
-    const was = incoming.get(id) ?? { load: 0, req: 0 }
-    incoming.set(id, { load: was.load + load, req: was.req + req })
+  const addFlow = (id: string, load: number, req: number, bad: number) => {
+    const was = incoming.get(id) ?? { load: 0, req: 0, bad: 0 }
+    incoming.set(id, { load: was.load + load, req: was.req + req, bad: was.bad + bad })
   }
-  for (const id of entries) addFlow(id, rps / entries.length, rps / entries.length)
+  const badTotal = rps * (attack?.share ?? 0)
+  for (const id of entries) addFlow(id, rps / entries.length, rps / entries.length, badTotal / entries.length)
 
   const snapshots = new Map<string, NodeSnapshot>()
   const edgeRps = new Map<string, number>()
   const lostBy = new Map<string, number>()
-  // Nobody to receive the traffic at all (empty graph): every request is lost.
-  let lost = entries.length === 0 ? rps : 0
+  // Nobody to receive the traffic at all (empty graph): every real request is lost.
+  // Only requests from real users count as lost; attack traffic that dies is not a lost customer.
+  let lost = entries.length === 0 ? rps - badTotal : 0
 
   for (const id of order) {
     const node = nodeById(graph, id)
@@ -128,16 +134,27 @@ function runStep(graph: Graph, rps: number, order: string[], entries: string[]):
     })
     // 5. A node over its limit dies and stops the flow.
     if (state === 'dead') {
-      lost += inc.req
+      lost += inc.req - inc.bad
       lostBy.set(id, inc.req)
       continue
     }
     let load = inc.load
     let req = inc.req
+    let bad = inc.bad
+    // 1. A security service stops part of the attack traffic of the kind it knows.
+    const filter = attack === undefined ? undefined : spec.filters?.[attack.kind]
+    if (filter !== undefined && bad > 0 && req > 0) {
+      const removed = bad * filter
+      load *= (req - removed) / req
+      req -= removed
+      bad -= removed
+      snapshots.set(id, { ...(snapshots.get(id) as NodeSnapshot), blocked: removed })
+    }
     // 2. A CDN or cache absorbs part of the traffic before the next node sees it.
     if (spec.offload !== undefined) {
       load *= 1 - spec.offload
       req *= 1 - spec.offload
+      bad *= 1 - spec.offload
     }
     // 6. An auto scaling group spreads the load over its instances.
     if (node.asg !== undefined) load /= node.asg.max
@@ -147,7 +164,7 @@ function runStep(graph: Graph, rps: number, order: string[], entries: string[]):
     const loadEach = spec.fanout === true ? load : load / outs.length
     for (const edge of outs) {
       edgeRps.set(edge.id, spec.fanout === true ? req : req / outs.length)
-      addFlow(edge.to, loadEach, req / outs.length)
+      addFlow(edge.to, loadEach, req / outs.length, bad / outs.length)
     }
   }
 
@@ -167,8 +184,10 @@ function runStep(graph: Graph, rps: number, order: string[], entries: string[]):
 export function evaluate(graph: Graph, scenario: Scenario): Evaluation {
   const order = topoOrder(graph)
   const entries = entryIds(graph)
-  const outcomes = scenario.steps.map((rps) => runStep(graph, rps, order, entries))
+  const outcomes = scenario.steps.map((rps) => runStep(graph, rps, order, entries, scenario.attack))
   const peakRps = scenario.steps[scenario.steps.length - 1] ?? 0
+  // Uptime is measured on the requests of real users only.
+  const peakGood = peakRps * (1 - (scenario.attack?.share ?? 0))
   const last = outcomes[outcomes.length - 1]
 
   const deadAt: Record<string, number> = {}
@@ -191,7 +210,7 @@ export function evaluate(graph: Graph, scenario: Scenario): Evaluation {
   }
   // 7. Uptime is the share of requests that were not stuck in front of a dead node.
   const lost = last?.lost ?? 0
-  const uptime = peakRps === 0 || lost === 0 ? 100 : Math.min(Math.max(Math.round((1 - lost / peakRps) * 100), 0), 100)
+  const uptime = peakGood <= 0 || lost <= 0 ? 100 : Math.min(Math.max(Math.round((1 - lost / peakGood) * 100), 0), 100)
   return {
     timeline: outcomes.map((o) => o.step),
     uptime,
@@ -210,8 +229,10 @@ export function isHealthy(evaluation: Pick<Evaluation, 'bottleneckId' | 'uptime'
 /** Full result: the timeline, uptime, money and people lost, and a computed suggestion. */
 export function simulate(graph: Graph, scenario: Scenario): SimResult {
   const base = evaluate(graph, scenario)
-  const usersLost = Math.round((1 - base.uptime / 100) * base.peakRps * 60 * scenario.conversion)
-  const suggestion = isHealthy(base) || graph.nodes.length === 0 ? null : findSuggestion(graph, base, (g) => evaluate(g, scenario))
+  const peakGood = base.peakRps * (1 - (scenario.attack?.share ?? 0))
+  const usersLost = Math.round((1 - base.uptime / 100) * peakGood * 60 * scenario.conversion)
+  const suggestion =
+    isHealthy(base) || graph.nodes.length === 0 ? null : findSuggestion(graph, base, (g) => evaluate(g, scenario), scenario.attack?.kind)
   return {
     ...base,
     usersLost,

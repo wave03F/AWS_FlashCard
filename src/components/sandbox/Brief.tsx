@@ -9,6 +9,7 @@ const TRACKS: { id: Scenario['track']; label: string }[] = [
   { id: 'basics', label: 'พื้นฐาน' },
   { id: 'tour', label: 'ทัวร์ service' },
   { id: 'reference', label: 'สถาปัตยกรรมอ้างอิง' },
+  { id: 'security', label: 'ความปลอดภัย' },
 ]
 
 const fmt = (n: number) => n.toLocaleString('en-US')
@@ -90,6 +91,14 @@ export function Brief({ scenarios, scenario, progress, onPick, onStart }: BriefP
           {[
             { label: 'traffic ปกติ', value: `${fmt(scenario.normalRps)} req/s` },
             { label: 'traffic peak', value: `${fmt(peakOf(scenario))} req/s` },
+            ...(scenario.attack === undefined
+              ? []
+              : [
+                  {
+                    label: 'traffic โจมตี',
+                    value: `${Math.round(scenario.attack.share * 100)}% (${scenario.attack.kind === 'volumetric' ? 'ท่วม / DDoS' : 'request ขยะ / บอท'})`,
+                  },
+                ]),
             { label: 'งบต่อเดือน', value: `$${scenario.budget}` },
             { label: 'downtime ที่ยอมรับได้', value: scenario.acceptableDowntime },
           ].map((item) => (

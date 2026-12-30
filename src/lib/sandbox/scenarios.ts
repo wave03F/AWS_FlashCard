@@ -7,6 +7,7 @@ const COMMON = { revenuePerOrder: 650, conversion: 0.46, stepMs: 1200 } as const
 const BASICS = { ...COMMON, track: 'basics' } as const
 const TOUR = { ...COMMON, track: 'tour' } as const
 const REFERENCE = { ...COMMON, track: 'reference' } as const
+const SECURITY = { ...COMMON, track: 'security' } as const
 
 /**
  * The learning path: each scenario adds one idea on top of the ones before, and the last one
@@ -412,11 +413,128 @@ export const REF_INGEST: Scenario = {
   requires: ['nlb', 'ec2_large', 'sqs', 'lambda', 'dynamodb', 's3'],
 }
 
+// --- Security: some of the traffic is an attack. Security services stop the kind of attack they know. ---
+
+export const SEC_DDOS: Scenario = {
+  ...SECURITY,
+  id: 'sec-ddos',
+  level: 23,
+  title: 'เว็บถูก DDoS',
+  story:
+    'เว็บของคุณกลายเป็นเป้าของกลุ่มที่ส่ง traffic ท่วมเข้ามา 95% ของทุก request เป็นการโจมตี ผู้ใช้จริงมีแค่หลักพัน ถ้าสู้ด้วยการเพิ่มเครื่องอย่างเดียวจะแพงเกินงบ',
+  normalRps: 800,
+  steps: [3000, 12000, 30000, 60000, 90000, 120000],
+  budget: 150,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['DDoS', 'Shield', 'Volumetric attack', 'CloudFront'],
+  lesson:
+    'การโจมตีแบบท่วม (volumetric) ควรถูกกรองที่ด่านหน้าสุดด้วย Shield ก่อนถึงระบบ ไม่ใช่รับไว้แล้วขยายเครื่องตาม ซึ่งแพงกว่ามากและ ALB ก็มีขีดจำกัดของตัวเอง uptime วัดจากผู้ใช้จริงเท่านั้น',
+  hint: 'Route 53 → Shield → CloudFront → ALB → t3.small (ASG 2–8) → RDS ลองเอา Shield ออกแล้วดูว่า ALB รับไหวไหม',
+  attack: { share: 0.95, kind: 'volumetric' },
+  requires: ['shield', 'alb', 'ec2_small'],
+}
+
+export const SEC_WAF: Scenario = {
+  ...SECURITY,
+  id: 'sec-waf',
+  level: 24,
+  title: 'บอทยิง request ขยะ',
+  story:
+    'เว็บถูกบอทและสคริปต์ยิง request ที่หน้าตาเหมือนผู้ใช้จริง 95% ของ traffic ไม่ใช่คนจริง Shield ไม่ช่วยมากเพราะไม่ใช่การท่วมแบบธรรมดา',
+  normalRps: 2000,
+  steps: [2000, 8000, 20000, 40000, 60000, 80000],
+  budget: 170,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['WAF', 'Application attack', 'Bots', 'Layer 7'],
+  lesson:
+    'WAF กรอง request ระดับแอป (layer 7) ได้ดีกว่า Shield ต้องวางหน้า load balancer เพื่อให้ ALB และเซิร์ฟเวอร์เห็นแต่ request ที่ผ่านแล้ว ถูกกว่าการขยายเครื่องรับขยะ',
+  hint: 'Route 53 → WAF → ALB → t3.small (ASG 2–20) → RDS Multi-AZ',
+  attack: { share: 0.95, kind: 'application' },
+  requires: ['waf', 'alb', 'rds_multi'],
+}
+
+export const SEC_AUTH: Scenario = {
+  ...SECURITY,
+  id: 'sec-auth',
+  level: 25,
+  title: 'API ที่ต้อง login',
+  story:
+    'API ของแอปธนาคารต้องให้เฉพาะผู้ใช้ที่ login แล้วเรียกได้ แต่มีสคริปต์ยิงเข้ามาโดยไม่มีตัวตนเลย 90% ของ traffic API Gateway รับได้แค่หลักหมื่น',
+  normalRps: 4000,
+  steps: [1000, 5000, 10000, 18000, 25000, 30000],
+  budget: 80,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['Cognito', 'Authentication', 'API Gateway', 'Unauthenticated requests'],
+  lesson:
+    'ตรวจตัวตนก่อนถึง backend ด้วย Cognito ทำให้ request นิรนามถูกตัดทิ้งตั้งแต่ด่านหน้า ไม่ไปกิน API Gateway, Lambda และฐานข้อมูล (ในเกมนี้ Cognito ตัดได้ 80% ของ request ที่ไม่มีตัวตน)',
+  hint: 'Route 53 → Cognito → API Gateway → Lambda → DynamoDB',
+  attack: { share: 0.9, kind: 'application' },
+  requires: ['cognito', 'api_gateway', 'lambda', 'dynamodb'],
+}
+
+export const SEC_ENCRYPT: Scenario = {
+  ...SECURITY,
+  id: 'sec-encrypt',
+  level: 26,
+  title: 'เข้ารหัสข้อมูลลูกค้าด้วย KMS',
+  story:
+    'ระบบเก็บข้อมูลลูกค้าและไฟล์เอกสารบัตรประชาชน ข้อกำหนดบังคับให้ข้อมูลที่เก็บต้องเข้ารหัสด้วยกุญแจที่คุมสิทธิ์ได้ และห้ามมีจุดที่พังแล้วล่มทั้งระบบ',
+  normalRps: 1500,
+  steps: [300, 1000, 2000, 3000, 3600, 4000],
+  budget: 180,
+  acceptableDowntime: 'ห้ามล่ม: ต้องไม่มี single point of failure',
+  concepts: ['KMS', 'Encryption at rest', 'S3', 'RDS Multi-AZ'],
+  lesson:
+    'KMS เก็บและคุมกุญแจที่ S3 และ RDS ใช้เข้ารหัสข้อมูลที่เก็บ ทุกการเข้าหรือถอดรหัสคือการเรียก KMS ซึ่งมีโควตาต่อวินาที จึงต้องนับเป็นส่วนหนึ่งของ traffic (ในเกมนี้ KMS รับ request ที่แอปส่งไปหาเหมือน service อื่น)',
+  hint: 'Route 53 → ALB → t3.small (ASG 2–6) แล้วต่อไป RDS Multi-AZ, S3 และ KMS',
+  requires: ['kms', 's3', 'rds_multi', 'alb'],
+  requireNoSpof: true,
+}
+
+export const SEC_SECRETS: Scenario = {
+  ...SECURITY,
+  id: 'sec-secrets',
+  level: 27,
+  title: 'เก็บรหัสผ่านฐานข้อมูลใน Secrets Manager',
+  story:
+    'ทีมเคยฝังรหัสผ่านฐานข้อมูลไว้ในโค้ด Lambda แล้วหลุดขึ้น GitHub ตอนนี้ต้องย้ายไปเก็บใน Secrets Manager และให้ Lambda ดึงตอนทำงาน',
+  normalRps: 2500,
+  steps: [300, 1000, 2500, 4000, 5000, 6000],
+  budget: 170,
+  acceptableDowntime: 'ไม่ควรล่ม',
+  concepts: ['Secrets Manager', 'Credentials', 'Aurora', 'Least privilege'],
+  lesson:
+    'อย่าฝัง secret ในโค้ด ให้เก็บใน Secrets Manager แล้วดึงมาตอนทำงาน มีโควตาและค่าใช้จ่ายต่อการเรียก จึงควร cache secret ไว้ใน Lambda แทนการเรียกทุก request',
+  hint: 'Route 53 → API Gateway → Lambda แล้วต่อไป Secrets Manager และ Aurora',
+  requires: ['secrets_manager', 'api_gateway', 'lambda', 'aurora'],
+}
+
+export const SEC_LAYERED: Scenario = {
+  ...SECURITY,
+  id: 'sec-layered',
+  level: 28,
+  title: 'ป้องกันหลายชั้น (Defense in depth)',
+  story:
+    'ระบบขายตั๋วถูกโจมตี 90% ของ traffic เป็น request ขยะ ต้องกรองที่ขอบ ใช้ CDN ลดโหลด แยกชั้น เข้ารหัสข้อมูล และห้ามมีจุดที่พังแล้วล่มทั้งระบบ ใช้ทุกอย่างที่เรียนมา',
+  normalRps: 4000,
+  steps: [2000, 10000, 25000, 40000, 50000, 60000],
+  budget: 230,
+  acceptableDowntime: 'ห้ามล่ม: ต้องไม่มี single point of failure',
+  concepts: ['Defense in depth', 'Shield + WAF', 'KMS', 'Multi-AZ'],
+  lesson:
+    'ความปลอดภัยไม่ได้มาจากชิ้นเดียว แต่มาจากหลายชั้นซ้อนกัน: Shield และ WAF กรองที่ขอบ, CloudFront ลดโหลด, ALB และ ASG กระจายงาน, Multi-AZ กันพัง และ KMS เข้ารหัสข้อมูลที่เก็บ',
+  hint: 'Route 53 → Shield → WAF → CloudFront → ALB → t3.small (ASG 2–6) → RDS Multi-AZ และ KMS',
+  attack: { share: 0.9, kind: 'application' },
+  requires: ['shield', 'waf', 'cloudfront', 'alb', 'ec2_small', 'rds_multi', 'kms'],
+  requireNoSpof: true,
+}
+
 /** In learning order. */
 export const SCENARIOS: readonly Scenario[] = [
   HELLO, SCALE_OUT, HIGH_AVAILABILITY, FLASH_SALE, CACHE, SERVERLESS, CDN, FINAL_BOSS,
   TOUR_EDGE, TOUR_COMPUTE, TOUR_DATABASE, TOUR_STORAGE, TOUR_INTEGRATION, TOUR_ALL,
   REF_STATIC, REF_THREE_TIER, REF_SERVERLESS_API, REF_QUEUE_BUFFER, REF_FANOUT, REF_PHOTO, REF_SHARED_FILES, REF_INGEST,
+  SEC_DDOS, SEC_WAF, SEC_AUTH, SEC_ENCRYPT, SEC_SECRETS, SEC_LAYERED,
 ]
 
 export function scenarioById(id: string): Scenario {

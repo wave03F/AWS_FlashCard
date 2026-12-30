@@ -5,7 +5,7 @@ import { ServiceIcon } from './SandboxIcons'
 /** Data type used while dragging a service from the palette onto the canvas. */
 export const DRAG_MIME = 'application/x-sandbox-service'
 
-const TIER_ORDER: Tier[] = ['edge', 'api', 'lb', 'compute', 'integration', 'cache', 'data', 'storage']
+const TIER_ORDER: Tier[] = ['edge', 'guard', 'api', 'lb', 'compute', 'integration', 'cache', 'data', 'storage', 'vault']
 
 /** Services you can drag onto the canvas, or add with a click or the keyboard. */
 export function Palette({ onAdd }: { onAdd: (type: ServiceType) => void }) {

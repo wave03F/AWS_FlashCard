@@ -186,7 +186,7 @@ The license covers the code and the original study content. It does **not** cove
 
 `/sandbox` is a mode for beginners: the learner assembles an AWS architecture, then a simulator ramps
 traffic up and shows where the design breaks. Seeing it break is the lesson, so **nothing ever blocks
-the run**, not even warnings. 22 levels: eight build the basics one idea at a time, six tour every service, eight are common reference architectures (see
+the run**, not even warnings. 28 levels: eight build the basics one idea at a time, six tour the core services, eight are common reference architectures, six are about security (see
 [Learning path](#learning-path)). It is linked from a card at the bottom of the course picker.
 
 The flow is one state machine (`src/lib/sandbox/machine.ts`):
@@ -253,6 +253,18 @@ services. Each has a design that passes and a tempting one that fails (`referenc
 
 These are teaching simplifications on the sandbox's made-up numbers, not AWS reference sizing.
 
+**Security (levels 23–28).** In these levels part of the traffic is an attack (`attack` on the scenario:
+`share` of every request, and a `kind`). Five services were added for them, so the sandbox now has 23.
+
+| Level | Scenario | Attack | Needs | Budget |
+| :-: | --- | --- | --- | --: |
+| 23 | DDoS | 95% volumetric | Shield, ALB, EC2 | $150 |
+| 24 | Bots sending junk requests | 95% application | WAF, ALB, RDS Multi-AZ | $170 |
+| 25 | API that needs a login | 90% application | Cognito, API Gateway, Lambda, DynamoDB | $80 |
+| 26 | Encrypt customer data | none | KMS, S3, RDS Multi-AZ, ALB (no SPOF) | $180 |
+| 27 | Keep DB passwords in a vault | none | Secrets Manager, API Gateway, Lambda, Aurora | $170 |
+| 28 | Defense in depth | 90% application | Shield, WAF, CloudFront, ALB, EC2, RDS Multi-AZ, KMS (no SPOF) | $230 |
+
 A level is passed when the run survives the peak (uptime 100%, no node dead) and the monthly cost is
 within budget; levels 3 and 8 also need no single point of failure (`src/lib/sandbox/goals.ts`). There is
 still no single right design: for example level 2 can be passed by scaling out behind an ALB or by one
@@ -267,7 +279,7 @@ The spec asked for a Next.js layout; this project is Vite + React Router, so the
 | `app/sandbox/page.tsx` | `src/pages/SandboxPage.tsx`, mounted by `src/bootstrap-sandbox.tsx` |
 | `components/sandbox/*` | `src/components/sandbox/*` (`SandboxShell`, `Palette`, `GraphCanvas`, `ListEditor`, `CostBar`, `ValidatePanel`, `Postmortem`, `ScoreCard`, plus `Brief` (level picker), `SimulateView`, `Disclaimer`, `SandboxBricks` (banner art)) |
 | `lib/sandbox/*` | `src/lib/sandbox/*` (`spec`, `simulate`, `validate`, `scenarios`, `useSandbox`, plus `graph`, `suggest`, `score`, `goals`, `serviceGuide`, `progressStore`, `postmortem`, `packets`, `machine`) |
-| `__tests__/simulate.test.ts` | `src/__tests__/simulate.test.ts`, `sandbox.test.ts`, `scenarios.test.ts`, `tours.test.ts` and `reference.test.ts` |
+| `__tests__/simulate.test.ts` | `src/__tests__/simulate.test.ts`, `sandbox.test.ts`, `scenarios.test.ts`, `tours.test.ts`, `reference.test.ts` and `security.test.ts` |
 
 The engine (`simulate.ts`, `suggest.ts`, `validate.ts`, `score.ts`, `goals.ts`, `packets.ts`, `machine.ts`)
 is plain TypeScript with no React or DOM, so it is covered by unit tests: a node dying, ASG spreading the
@@ -364,6 +376,22 @@ The brief said to decide unclear points and list them here instead of asking.
     a load balancer, like ALB. A required service only counts when traffic reaches it at the peak.
     `tours.test.ts` runs a designed passing graph for every tour and checks that dropping any required
     service fails its goal.
+    **Attack traffic and security services.** Levels 23–28 were added on request. Five services were added:
+    WAF (cap 200,000 req/s, $8), Shield (1,000,000, $30, priced like Shield Advanced), Cognito (60,000, $12),
+    KMS (10,000, $1) and Secrets Manager (10,000, $2). A scenario can say that a share of its requests is an
+    attack, of one kind: **volumetric** (a flood) or **application** (bots, junk requests that look real).
+    WAF, Shield and Cognito are in-line filters that remove part of the attack of each kind: WAF stops 90% of
+    application and 30% of volumetric, Shield 90% of volumetric and 10% of application, Cognito 80% of
+    application (requests with no identity). The numbers are made up. Filtering happens after a node's own
+    capacity check, so a filter can die from the flood it was meant to stop. Attack traffic follows the same
+    paths and is absorbed by CloudFront and ElastiCache like any traffic. **Uptime and "users lost" count
+    real users only**: attack requests that die are not lost customers, but a node that dies from them still
+    fails the "survive" goal. KMS and Secrets Manager have no filtering; like S3 or a cache they are leaf
+    services the app calls, with a quota (the design is simplified: in real life they are called by the
+    services, not placed on the request path). IAM, CloudTrail and GuardDuty are still not in the sandbox,
+    because they have no request capacity to simulate. When an attack kills a design, the suggestion also
+    tries WAF, Shield or Cognito that fit the kind of attack. `security.test.ts` runs a passing and a failing
+    design for every level.
 13. **Connections** can not point back to an earlier node (no loops), to the node itself, or twice to the
     same node: traffic only flows forwards.
 14. **ASG limits.** min and max are whole numbers from 1 to 20, and max is never below min. Only compute

@@ -1,4 +1,4 @@
-import type { ServiceType } from './spec'
+import type { AttackKind, ServiceType } from './spec'
 
 export interface AsgConfig {
   min: number
@@ -55,7 +55,9 @@ export interface Scenario {
   /** Passing also needs a design with no single point of failure. */
   requireNoSpof?: boolean
   /** 'basics' teaches design ideas; 'tour' makes the learner use specific services. */
-  track: 'basics' | 'tour' | 'reference'
+  track: 'basics' | 'tour' | 'reference' | 'security'
   /** Services the design must contain and send traffic to (tour levels). */
   requires?: ServiceType[]
+  /** Part of the traffic is an attack. `share` of every step's requests is bad (0 to 0.99). */
+  attack?: { share: number; kind: AttackKind }
 }
