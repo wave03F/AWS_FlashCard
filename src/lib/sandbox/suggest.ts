@@ -1,4 +1,6 @@
 import { addNode, ancestors, connect, disconnect, graphSignature, inEdges, nodeById, outEdges, setAsg } from './graph'
+import type { Lang } from './lang'
+import { pick } from './lang'
 import type { Evaluation, Suggestion } from './simulate'
 import { SPEC, isEc2, isLoadBalancer } from './spec'
 import type { AttackKind, ServiceType } from './spec'
@@ -107,7 +109,7 @@ function candidateFixes(graph: Graph, attack?: AttackKind): Graph[] {
 const money = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1))
 
 /** Describes what changed between the learner's graph and the fixed one, in Thai. */
-function describeChange(before: Graph, after: Graph): string {
+function describeChange(before: Graph, after: Graph, lang: Lang): string {
   const known = new Set(before.nodes.map((n) => n.id))
   const added = after.nodes.filter((n) => !known.has(n.id))
   const adds: string[] = []
@@ -124,10 +126,14 @@ function describeChange(before: Graph, after: Graph): string {
   }
   const swaps = before.nodes.flatMap((n) => {
     const now = nodeById(after, n.id)
-    return now !== undefined && now.type !== n.type ? [`เปลี่ยน ${SPEC[n.type].label} เป็น ${SPEC[now.type].label}`] : []
+    return now !== undefined && now.type !== n.type
+      ? [pick(lang, `change ${SPEC[n.type].label} to ${SPEC[now.type].label}`, `เปลี่ยน ${SPEC[n.type].label} เป็น ${SPEC[now.type].label}`)]
+      : []
   })
-  const parts = [adds.length > 0 ? `ใส่ ${adds.join(' + ')}` : '', swaps.join(' และ ')].filter((p) => p !== '')
-  return `ถ้า${parts.join(' และ')}`
+  const parts = [adds.length > 0 ? pick(lang, `add ${adds.join(' + ')}`, `ใส่ ${adds.join(' + ')}`) : '', swaps.join(pick(lang, ' and ', ' และ '))].filter(
+    (p) => p !== '',
+  )
+  return pick(lang, `If you ${parts.join(' and ')}`, `ถ้า${parts.join(' และ')}`)
 }
 
 interface Candidate {
@@ -179,8 +185,10 @@ export function findSuggestion(graph: Graph, base: Evaluation, evaluate: Evaluat
   if (chosen === null) return null
   const deltaCost = Math.round((chosen.cost - base.monthlyCost) * 100) / 100
   const sign = deltaCost < 0 ? '−' : '+'
+  const amount = `${sign}$${money(Math.abs(deltaCost))}`
   return {
-    text: `${describeChange(graph, chosen.graph)} → uptime ${chosen.uptime}% · ${sign}$${money(Math.abs(deltaCost))}/เดือน`,
+    text: `${describeChange(graph, chosen.graph, 'th')} → uptime ${chosen.uptime}% · ${amount}/เดือน`,
+    textEn: `${describeChange(graph, chosen.graph, 'en')} → uptime ${chosen.uptime}% · ${amount}/month`,
     deltaCost,
     newUptime: chosen.uptime,
   }

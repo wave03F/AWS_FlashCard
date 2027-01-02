@@ -1,5 +1,7 @@
 import { entryIds, monthlyCost, nodeById, nodeName, outEdges, topoOrder } from './graph'
 import { specOf } from './spec'
+import type { Lang } from './lang'
+import { pick } from './lang'
 import { findSuggestion } from './suggest'
 import type { Graph, Scenario } from './types'
 
@@ -49,7 +51,10 @@ export interface TimelineStep {
 }
 
 export interface Suggestion {
+  /** The suggestion in Thai. */
   text: string
+  /** The same suggestion in English. */
+  textEn: string
   deltaCost: number
   newUptime: number
 }
@@ -242,7 +247,7 @@ export function simulate(graph: Graph, scenario: Scenario): SimResult {
 }
 
 /** Short Thai sentences about what changed at `index`, for the live region and the log. */
-export function describeStep(graph: Graph, result: Pick<SimResult, 'timeline'>, index: number): string[] {
+export function describeStep(graph: Graph, result: Pick<SimResult, 'timeline'>, index: number, lang: Lang = 'th'): string[] {
   const step = result.timeline[index]
   if (step === undefined) return []
   const before = index > 0 ? result.timeline[index - 1] : undefined
@@ -253,9 +258,9 @@ export function describeStep(graph: Graph, result: Pick<SimResult, 'timeline'>, 
     const name = nodeName(graph, snapshot.id)
     const rate = step.rps.toLocaleString('en-US')
     const cpu = `${Math.round(snapshot.util * 100)}%`
-    if (snapshot.state === 'dead') events.push(`${name} ล่มที่ ${rate} req/s (โหลด ${cpu})`)
-    else if (snapshot.state === 'hot') events.push(`${name} เริ่มร้อนที่ ${rate} req/s (${cpu})`)
-    else if (snapshot.state === 'warm') events.push(`${name} เริ่มอุ่นที่ ${rate} req/s (${cpu})`)
+    if (snapshot.state === 'dead') events.push(pick(lang, `${name} went down at ${rate} req/s (load ${cpu})`, `${name} ล่มที่ ${rate} req/s (โหลด ${cpu})`))
+    else if (snapshot.state === 'hot') events.push(pick(lang, `${name} got hot at ${rate} req/s (${cpu})`, `${name} เริ่มร้อนที่ ${rate} req/s (${cpu})`))
+    else if (snapshot.state === 'warm') events.push(pick(lang, `${name} warmed up at ${rate} req/s (${cpu})`, `${name} เริ่มอุ่นที่ ${rate} req/s (${cpu})`))
   }
   return events
 }

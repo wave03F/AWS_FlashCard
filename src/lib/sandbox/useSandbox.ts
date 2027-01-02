@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useReducer, useRef } from 'react'
+import { useLang } from '../../i18n/LanguageContext'
 import { addNode, connect, disconnect, emptyGraph, monthlyCost, moveNode, removeNode, setAsg } from './graph'
 import { nextPhase } from './machine'
 import type { Phase, PhaseEvent } from './machine'
 import { SCENARIOS, scenarioById } from './scenarios'
+import { localizeScenario } from './scenarioText'
 import { simulate } from './simulate'
 import type { SimResult } from './simulate'
 import type { ServiceType } from './spec'
@@ -44,6 +46,7 @@ export function useSandbox(initialScenario: string = SCENARIOS[0].id) {
     result: null,
     scenarioId: scenarioById(initialScenario).id,
   } satisfies State)
+  const { lang } = useLang()
   const graphRef = useRef(state.graph)
   graphRef.current = state.graph
 
@@ -57,9 +60,9 @@ export function useSandbox(initialScenario: string = SCENARIOS[0].id) {
       removeNode: (id: string) => edit((g) => removeNode(g, id)),
       moveNode: (id: string, x: number, y: number) => edit((g) => moveNode(g, id, x, y)),
       setAsg: (id: string, asg: AsgConfig | null) => edit((g) => setAsg(g, id, asg)),
-      /** Returns an error message in Thai, or null when the connection was made. */
+      /** Returns an error message in the visitor's language, or null when the connection was made. */
       connect: (from: string, to: string): string | null => {
-        const attempt = connect(graphRef.current, from, to)
+        const attempt = connect(graphRef.current, from, to, lang)
         if (attempt.error !== undefined) return attempt.error
         edit((g) => connect(g, from, to).graph)
         return null
@@ -67,14 +70,15 @@ export function useSandbox(initialScenario: string = SCENARIOS[0].id) {
       disconnect: (edgeId: string) => edit((g) => disconnect(g, edgeId)),
       clear: () => edit(() => emptyGraph()),
     }),
-    [edit],
+    [edit, lang],
   )
 
-  const scenario = scenarioById(state.scenarioId)
-  const warnings = useMemo(() => validate(state.graph), [state.graph])
+  const scenario = useMemo(() => localizeScenario(scenarioById(state.scenarioId), lang), [state.scenarioId, lang])
+  const scenarios = useMemo(() => SCENARIOS.map((s) => localizeScenario(s, lang)), [lang])
+  const warnings = useMemo(() => validate(state.graph, lang), [state.graph, lang])
   const cost = useMemo(() => monthlyCost(state.graph), [state.graph])
 
-  return { phase: state.phase, graph: state.graph, result: state.result, scenario, scenarios: SCENARIOS, warnings, cost, send, chooseScenario, ...actions }
+  return { phase: state.phase, graph: state.graph, result: state.result, scenario, scenarios, warnings, cost, send, chooseScenario, ...actions }
 }
 
 export type SandboxApi = ReturnType<typeof useSandbox>

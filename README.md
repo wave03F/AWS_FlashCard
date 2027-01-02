@@ -211,6 +211,17 @@ BRIEF → BUILD → VALIDATE → SIMULATE → POSTMORTEM → SCORE
 Defined in `src/lib/sandbox/scenarios.ts`. Levels can be played in any order; passed ones get a tick
 and are remembered in this browser (`cloud-junior-sandbox-progress`).
 
+The level picker (`Brief.tsx`) is a map, so a path of 28 levels stays short: four track cards (basics, tour,
+reference, security) with how many levels are passed, a "continue" button for the first level not passed yet,
+and below them only the levels of the selected track (at most 8). In the design step the service palette
+scrolls inside its own panel so 23 services are never taller than the canvas.
+
+A short "how to play" guide (`HowToPlay.tsx`, a native `<dialog>`, so focus trap and Esc come from the
+browser) opens by itself on the first visit and after that from the "วิธีเล่น" buttons in the level picker and
+the design step. It covers the six steps, the four node colours and the mechanics that are not obvious (Auto
+Scaling min and max, offload, SNS fan-out, attack traffic). The first visit is remembered in `localStorage`
+(`cloud-junior-sandbox-howto-seen`). An empty canvas also shows a one-line hint on where to start.
+
 | Level | Scenario | Teaches | Peak | Budget |
 | :-: | --- | --- | --: | --: |
 | 1 | เว็บแรกของฉัน (a first small site) | The request path DNS → server → database; do not overbuild | 200 req/s | $70 |
@@ -403,8 +414,16 @@ The brief said to decide unclear points and list them here instead of asking.
     fonts. Changing numbers keep `font-variant-numeric: tabular-nums`, so they still do not jiggle.
 17. **Packet speed.** Packets per connection rise with traffic (about 1 to 16 a second) up to the 120 on
     screen limit; a packet takes 0.9 s to cross. The numbers are visual only.
-18. **Language.** The sandbox UI is Thai with technical terms in English, as the brief says; it does not
-    follow the site's EN/TH toggle.
+18. **Language.** The sandbox was first written in Thai, as the brief says, and now follows the site's EN/TH
+    choice (English by default, stored in `cloud-junior-lang`), with the same toggle at the top of the page.
+    All words are in two languages: the level texts in `scenarioText.ts` (English) and `scenarios.ts` (Thai),
+    the service cards and palette lines in `serviceText.ts` and `serviceGuide.ts`, and the screens through
+    `tr(en, th)`. The engine functions that write sentences (`validate`, `goalsFor`, `describeStep`,
+    `explainBottleneck`, `connect`) take a `lang` that defaults to Thai; the suggestion carries both `text`
+    (Thai) and `textEn`. `i18n.test.ts` checks that no English text contains a Thai character, that every
+    level and service has English words, and that the engine sentences follow the language. The sandbox still
+    mounts without the router, with only the small language provider added. The baht sign in the lost revenue
+    figure is kept in both languages.
 19. **Look.** The brief's dark tokens (`--bg:#0B1120` …) were replaced, on request, by the site's own
     design: the sky background with clouds, white cards with a pale-blue outline and solid shadow, orange
     "game" buttons, and the purple Exam Prepper banner for the page header. The token names are kept in

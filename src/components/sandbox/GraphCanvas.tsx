@@ -3,6 +3,7 @@ import type { DragEvent } from 'react'
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, applyNodeChanges, useReactFlow, useViewport } from '@xyflow/react'
 import type { Connection, Edge, EdgeChange, Node, NodeChange, NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { useLang } from '../../i18n/LanguageContext'
 import { DEFAULT_ASG, NODE_W, nodeName } from '../../lib/sandbox/graph'
 import { advance, alphaOf, spawn } from '../../lib/sandbox/packets'
 import type { Packet } from '../../lib/sandbox/packets'
@@ -12,7 +13,7 @@ import type { ServiceType } from '../../lib/sandbox/spec'
 import type { AsgConfig, Graph } from '../../lib/sandbox/types'
 import { DRAG_MIME } from './Palette'
 import { CloseIcon, ServiceIcon } from './SandboxIcons'
-import { STATE_LABEL } from './stateLabels'
+import { stateLabel } from './stateLabels'
 import './sandbox.css'
 
 type ServiceNodeData = {
@@ -27,6 +28,7 @@ type ServiceNodeData = {
 type ServiceNode = Node<ServiceNodeData, 'service'>
 
 function ServiceNodeView({ id, data, selected }: NodeProps<ServiceNode>) {
+  const { lang, tr } = useLang()
   const spec = SPEC[data.type]
   const snap = data.snapshot
   return (
@@ -38,11 +40,13 @@ function ServiceNodeView({ id, data, selected }: NodeProps<ServiceNode>) {
         </span>
         <div style={{ minWidth: 0 }}>
           <div className="sb-node-name">{data.name}</div>
-          <div className="sb-num sb-dim">${spec.cost}/เดือน</div>
+          <div className="sb-num sb-dim">
+            ${spec.cost}/{tr('month', 'เดือน')}
+          </div>
         </div>
       </div>
       {data.editable && (
-        <button type="button" className="sb-node-remove nodrag nopan" aria-label={`ลบ ${data.name}`} onClick={() => data.onRemove(id)}>
+        <button type="button" className="sb-node-remove nodrag nopan" aria-label={`${tr('Remove', 'ลบ')} ${data.name}`} onClick={() => data.onRemove(id)}>
           <CloseIcon className="h-3.5 w-3.5" />
         </button>
       )}
@@ -51,14 +55,14 @@ function ServiceNodeView({ id, data, selected }: NodeProps<ServiceNode>) {
           {snap.reached ? (
             <>
               <span className="sb-state" data-state={snap.state}>
-                {STATE_LABEL[snap.state]}
+                {stateLabel(snap.state, lang)}
               </span>
               <span className="sb-num">CPU {Math.round(snap.util * 100)}%</span>
               <span className="sb-num">{snap.state === 'dead' ? 'timeout' : `${snap.latency} ms`}</span>
               {snap.coldStartMs !== undefined && <span className="sb-num sb-dim">+{snap.coldStartMs} ms cold start</span>}
             </>
           ) : (
-            <span className="sb-dim">ไม่มี traffic</span>
+            <span className="sb-dim">{tr('No traffic', 'ไม่มี traffic')}</span>
           )}
         </div>
       )}
@@ -214,6 +218,7 @@ const noop = () => undefined
 
 function Inner({ graph, mode, step, playing = false, onAdd, onRemove = noop, onMove = noop, onAsg = noop, onConnect, onDisconnect = noop }: GraphCanvasProps) {
   const editable = mode === 'build'
+  const { tr } = useLang()
   const { screenToFlowPosition, fitView } = useReactFlow()
   const [rfNodes, setRfNodes] = useState<ServiceNode[]>([])
   const [selectedEdges, setSelectedEdges] = useState<ReadonlySet<string>>(new Set())
@@ -309,9 +314,9 @@ function Inner({ graph, mode, step, playing = false, onAdd, onRemove = noop, onM
     (connection: Connection) => {
       if (onConnect === undefined || connection.source === null || connection.target === null) return
       const error = onConnect(connection.source, connection.target)
-      setMessage(error ?? 'เชื่อมแล้ว')
+      setMessage(error ?? tr('Connected', 'เชื่อมแล้ว'))
     },
-    [onConnect],
+    [onConnect, tr],
   )
 
   const handleDrop = useCallback(
@@ -327,7 +332,7 @@ function Inner({ graph, mode, step, playing = false, onAdd, onRemove = noop, onM
 
   return (
     <div>
-      <div className="sb-canvas" data-mode={mode} role="region" aria-label="ผัง architecture (ใช้โหมดรายการแทนได้ ถ้าไม่สะดวกใช้เมาส์)">
+      <div className="sb-canvas" data-mode={mode} role="region" aria-label={tr('Architecture diagram (use the list mode instead if a mouse is not convenient)', 'ผัง architecture (ใช้โหมดรายการแทนได้ ถ้าไม่สะดวกใช้เมาส์)')}>
         <ReactFlow
           nodes={rfNodes}
           edges={edges}

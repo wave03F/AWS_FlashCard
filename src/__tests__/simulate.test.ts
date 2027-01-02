@@ -204,6 +204,7 @@ describe('simulate: suggestion (computed, not canned)', () => {
     // ALB $22 + two t3.small $30 − the one t3.small $15 = +$37.
     expect(result.suggestion).toEqual({
       text: 'ถ้าใส่ ALB + ASG(2–6) → uptime 100% · +$37/เดือน',
+      textEn: 'If you add ALB + ASG(2–6) → uptime 100% · +$37/month',
       deltaCost: 37,
       newUptime: 100,
     })

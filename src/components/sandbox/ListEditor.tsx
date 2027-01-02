@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useLang } from '../../i18n/LanguageContext'
 import { DEFAULT_ASG, nodeName } from '../../lib/sandbox/graph'
 import { SERVICE_TYPES, SPEC, canAutoScale } from '../../lib/sandbox/spec'
 import type { ServiceType } from '../../lib/sandbox/spec'
@@ -20,6 +21,7 @@ interface ListEditorProps {
  * connect and remove, all with the keyboard. It is the default on narrow screens.
  */
 export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconnect }: ListEditorProps) {
+  const { tr } = useLang()
   const ids = { add: useId(), from: useId(), to: useId() }
   const [type, setType] = useState<ServiceType>('ec2_small')
   const [from, setFrom] = useState('')
@@ -32,18 +34,21 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
 
   const confirmConnect = () => {
     if (fromId === '' || toId === '') {
-      setMessage('เลือก node ต้นทางและปลายทางก่อน')
+      setMessage(tr('Choose a source and a destination node first', 'เลือก node ต้นทางและปลายทางก่อน'))
       return
     }
     const error = onConnect(fromId, toId)
-    setMessage(error ?? `เชื่อม ${nodeName(graph, fromId)} → ${nodeName(graph, toId)} แล้ว`)
+    setMessage(
+      error ??
+        tr(`Connected ${nodeName(graph, fromId)} → ${nodeName(graph, toId)}`, `เชื่อม ${nodeName(graph, fromId)} → ${nodeName(graph, toId)} แล้ว`),
+    )
   }
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
       <section className="sb-panel" aria-labelledby={`${ids.add}-h`}>
         <h2 id={`${ids.add}-h`} style={{ fontSize: '1rem' }}>
-          เพิ่ม service
+          {tr('Add a service', 'เพิ่ม service')}
         </h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'end', marginTop: '0.6rem' }}>
           <div>
@@ -53,7 +58,7 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
             <select id={ids.add} className="sb-input" value={type} onChange={(event) => setType(event.target.value as ServiceType)}>
               {SERVICE_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {SPEC[t].label} · ${SPEC[t].cost}/เดือน
+                  {SPEC[t].label} · ${SPEC[t].cost}/{tr('month', 'เดือน')}
                 </option>
               ))}
             </select>
@@ -63,21 +68,21 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
             className="sb-btn sb-btn-primary"
             onClick={() => {
               onAdd(type)
-              setMessage(`เพิ่ม ${SPEC[type].label} แล้ว`)
+              setMessage(tr(`Added ${SPEC[type].label}`, `เพิ่ม ${SPEC[type].label} แล้ว`))
             }}
           >
-            เพิ่ม
+            {tr('Add', 'เพิ่ม')}
           </button>
         </div>
       </section>
 
-      <section className="sb-panel" aria-label="รายการ node">
+      <section className="sb-panel" aria-label={tr('Node list', 'รายการ node')}>
         <h2 style={{ fontSize: '1rem' }}>
-          Node ใน architecture <span className="sb-num sb-dim">({graph.nodes.length})</span>
+          {tr('Nodes in the architecture', 'Node ใน architecture')} <span className="sb-num sb-dim">({graph.nodes.length})</span>
         </h2>
         {graph.nodes.length === 0 ? (
           <p className="sb-dim" style={{ marginTop: '0.5rem' }}>
-            ยังไม่มี node เริ่มจากเพิ่ม service ด้านบน
+            {tr('No nodes yet. Start by adding a service above', 'ยังไม่มี node เริ่มจากเพิ่ม service ด้านบน')}
           </p>
         ) : (
           <ul style={{ display: 'grid', gap: '0.5rem', marginTop: '0.6rem', listStyle: 'none', padding: 0 }}>
@@ -89,8 +94,8 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
                 <span style={{ flex: '1 1 8rem' }}>
                   <strong>{nodeName(graph, node.id)}</strong>
                   <span className="sb-num sb-dim" style={{ display: 'block', fontSize: '0.78rem' }}>
-                    ${SPEC[node.type].cost}/เดือน
-                    {node.asg !== undefined && ` × ${node.asg.min} (ขั้นต่ำ)`}
+                    ${SPEC[node.type].cost}/{tr('month', 'เดือน')}
+                    {node.asg !== undefined && ` × ${node.asg.min} ${tr('(minimum)', '(ขั้นต่ำ)')}`}
                   </span>
                 </span>
                 {canAutoScale(node.type) && (
@@ -137,10 +142,11 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
                   onClick={() => {
                     const name = nodeName(graph, node.id)
                     onRemove(node.id)
-                    setMessage(`ลบ ${name} แล้ว`)
+                    setMessage(tr(`Removed ${name}`, `ลบ ${name} แล้ว`))
                   }}
                 >
-                  ลบ<span className="sr-only"> {nodeName(graph, node.id)}</span>
+                  {tr('Remove', 'ลบ')}
+                  <span className="sr-only"> {nodeName(graph, node.id)}</span>
                 </button>
               </li>
             ))}
@@ -150,18 +156,18 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
 
       <section className="sb-panel" aria-labelledby={`${ids.from}-h`}>
         <h2 id={`${ids.from}-h`} style={{ fontSize: '1rem' }}>
-          เชื่อม node
+          {tr('Connect nodes', 'เชื่อม node')}
         </h2>
         <p className="sb-dim" style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>
-          traffic ไหลจากต้นทางไปปลายทาง เช่น Route 53 → ALB → EC2 → RDS
+          {tr('Traffic flows from the source to the destination, for example Route 53 → ALB → EC2 → RDS', 'traffic ไหลจากต้นทางไปปลายทาง เช่น Route 53 → ALB → EC2 → RDS')}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'end', marginTop: '0.6rem' }}>
           <div>
             <label htmlFor={ids.from} className="sb-dim" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700 }}>
-              จาก
+              {tr('From', 'จาก')}
             </label>
             <select id={ids.from} className="sb-input" value={fromId} onChange={(event) => setFrom(event.target.value)}>
-              <option value="">เลือก node</option>
+              <option value="">{tr('Choose a node', 'เลือก node')}</option>
               {graph.nodes.map((n) => (
                 <option key={n.id} value={n.id}>
                   {nodeName(graph, n.id)}
@@ -174,10 +180,10 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
           </span>
           <div>
             <label htmlFor={ids.to} className="sb-dim" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700 }}>
-              ไป
+              {tr('To', 'ไป')}
             </label>
             <select id={ids.to} className="sb-input" value={toId} onChange={(event) => setTo(event.target.value)}>
-              <option value="">เลือก node</option>
+              <option value="">{tr('Choose a node', 'เลือก node')}</option>
               {graph.nodes.map((n) => (
                 <option key={n.id} value={n.id}>
                   {nodeName(graph, n.id)}
@@ -186,16 +192,16 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
             </select>
           </div>
           <button type="button" className="sb-btn sb-btn-primary" onClick={confirmConnect}>
-            ยืนยันการเชื่อม
+            {tr('Confirm connection', 'ยืนยันการเชื่อม')}
           </button>
         </div>
 
         <h3 style={{ fontSize: '0.9rem', marginTop: '1rem' }}>
-          เส้นเชื่อม <span className="sb-num sb-dim">({graph.edges.length})</span>
+          {tr('Connections', 'เส้นเชื่อม')} <span className="sb-num sb-dim">({graph.edges.length})</span>
         </h3>
         {graph.edges.length === 0 ? (
           <p className="sb-dim" style={{ marginTop: '0.3rem', fontSize: '0.85rem' }}>
-            ยังไม่มีเส้นเชื่อม
+            {tr('No connections yet', 'ยังไม่มีเส้นเชื่อม')}
           </p>
         ) : (
           <ul style={{ display: 'grid', gap: '0.4rem', marginTop: '0.4rem', listStyle: 'none', padding: 0 }}>
@@ -209,10 +215,11 @@ export function ListEditor({ graph, onAdd, onRemove, onAsg, onConnect, onDisconn
                     className="sb-btn sb-btn-small"
                     onClick={() => {
                       onDisconnect(edge.id)
-                      setMessage(`ลบเส้นเชื่อม ${label} แล้ว`)
+                      setMessage(tr(`Removed connection ${label}`, `ลบเส้นเชื่อม ${label} แล้ว`))
                     }}
                   >
-                    ลบ<span className="sr-only"> เส้นเชื่อม {label}</span>
+                    {tr('Remove', 'ลบ')}
+                    <span className="sr-only"> {tr('connection', 'เส้นเชื่อม')} {label}</span>
                   </button>
                 </li>
               )

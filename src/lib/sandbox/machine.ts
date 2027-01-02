@@ -33,3 +33,12 @@ export const PHASE_LABEL: Record<Phase, string> = {
   POSTMORTEM: 'ชันสูตร',
   SCORE: 'คะแนน',
 }
+
+export const PHASE_LABEL_EN: Record<Phase, string> = {
+  BRIEF: 'Brief',
+  BUILD: 'Design',
+  VALIDATE: 'Check',
+  SIMULATE: 'Simulate',
+  POSTMORTEM: 'Post-mortem',
+  SCORE: 'Score',
+}

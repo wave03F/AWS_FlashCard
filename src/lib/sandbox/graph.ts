@@ -1,3 +1,5 @@
+import type { Lang } from './lang'
+import { pick } from './lang'
 import { SPEC, canAutoScale } from './spec'
 import type { ServiceType, Tier } from './spec'
 import type { AsgConfig, Graph, SandboxEdge, SandboxNode } from './types'
@@ -83,13 +85,15 @@ export function reaches(graph: Graph, from: string, to: string): boolean {
 export type ConnectResult = { graph: Graph; error?: undefined } | { graph: Graph; error: string }
 
 /** Adds a connection. Rejects self-links, duplicates, unknown nodes and loops (traffic only flows forwards). */
-export function connect(graph: Graph, from: string, to: string): ConnectResult {
-  if (from === to) return { graph, error: 'เชื่อม node เข้ากับตัวเองไม่ได้' }
+export function connect(graph: Graph, from: string, to: string, lang: Lang = 'th'): ConnectResult {
+  if (from === to) return { graph, error: pick(lang, 'A node cannot be connected to itself', 'เชื่อม node เข้ากับตัวเองไม่ได้') }
   if (!graph.nodes.some((n) => n.id === from) || !graph.nodes.some((n) => n.id === to)) {
-    return { graph, error: 'ไม่พบ node ที่เลือก' }
+    return { graph, error: pick(lang, 'Selected node not found', 'ไม่พบ node ที่เลือก') }
   }
-  if (graph.edges.some((e) => e.from === from && e.to === to)) return { graph, error: 'เส้นเชื่อมนี้มีอยู่แล้ว' }
-  if (reaches(graph, to, from)) return { graph, error: 'เชื่อมแล้วจะเป็นวงวน traffic ต้องไหลไปข้างหน้าเท่านั้น' }
+  if (graph.edges.some((e) => e.from === from && e.to === to)) return { graph, error: pick(lang, 'This connection already exists', 'เส้นเชื่อมนี้มีอยู่แล้ว') }
+  if (reaches(graph, to, from)) {
+    return { graph, error: pick(lang, 'This would make a loop: traffic can only flow forwards', 'เชื่อมแล้วจะเป็นวงวน traffic ต้องไหลไปข้างหน้าเท่านั้น') }
+  }
   const edge: SandboxEdge = { id: `e${graph.seq}`, from, to }
   return { graph: { ...graph, edges: [...graph.edges, edge], seq: graph.seq + 1 } }
 }
